@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_remote_display/services/frame_capture_service.dart';
 import 'package:flutter_remote_display/services/stream_deck_layout.dart';
@@ -32,25 +33,26 @@ class StreamDeckScope extends InheritedWidget {
       captureService != oldWidget.captureService;
 }
 
+int _nextPointer = 1;
+
 /// A single key on the Stream Deck grid.
 ///
 /// Positions itself inside a [Stack] based on (col, row). Subscribes
-/// to [StreamDeckClient.events] and calls [onKeyDown]/[onKeyUp] when
-/// matching events arrive.
+/// to [StreamDeckClient.events] and synthesises [PointerDownEvent] /
+/// [PointerUpEvent] so the [child] can use standard [GestureDetector]
+/// callbacks (onTap, onLongPress, etc.).
 class StreamDeckKey extends StatefulWidget {
   const StreamDeckKey({
     super.key,
     required this.col,
     required this.row,
-    this.onKeyDown,
-    this.onKeyUp,
+    this.onSettings,
     required this.child,
   });
 
   final int col;
   final int row;
-  final VoidCallback? onKeyDown;
-  final VoidCallback? onKeyUp;
+  final ValueChanged<Map<String, dynamic>>? onSettings;
   final Widget child;
 
   @override
@@ -59,6 +61,7 @@ class StreamDeckKey extends StatefulWidget {
 
 class _StreamDeckKeyState extends State<StreamDeckKey> {
   StreamSubscription<Map<String, dynamic>>? _sub;
+  int? _activePointer;
 
   @override
   void didChangeDependencies() {
@@ -87,12 +90,54 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
 
     switch (event) {
       case 'keyDown':
-        widget.onKeyDown?.call();
-        _requestFrame();
+        _injectPointerDown();
       case 'keyUp':
-        widget.onKeyUp?.call();
-        _requestFrame();
+        _injectPointerUp();
+      case 'willAppear':
+      case 'didReceiveSettings':
+        final settings =
+            payload['settings'] as Map<String, dynamic>? ?? {};
+        widget.onSettings?.call(settings);
     }
+  }
+
+  void _injectPointerDown() {
+    final pointer = _nextPointer++;
+    _activePointer = pointer;
+    final center = _keyCenter();
+    GestureBinding.instance.handlePointerEvent(
+      PointerDownEvent(
+        pointer: pointer,
+        position: center,
+        kind: PointerDeviceKind.touch,
+      ),
+    );
+    _requestFrame();
+  }
+
+  void _injectPointerUp() {
+    final pointer = _activePointer;
+    if (pointer == null) return;
+    _activePointer = null;
+    final center = _keyCenter();
+    GestureBinding.instance.handlePointerEvent(
+      PointerUpEvent(
+        pointer: pointer,
+        position: center,
+        kind: PointerDeviceKind.touch,
+      ),
+    );
+    _requestFrame();
+  }
+
+  Offset _keyCenter() {
+    final origin =
+        StreamDeckLayout.keyOrigin(widget.col, widget.row);
+    return origin +
+        const Offset(
+          StreamDeckLayout.keySize / 2,
+          StreamDeckLayout.keySize / 2,
+        );
   }
 
   void _requestFrame() {
@@ -128,6 +173,7 @@ class StreamDeckDial extends StatefulWidget {
     this.onDialDown,
     this.onDialUp,
     this.onTouchTap,
+    this.onSettings,
     required this.child,
   });
 
@@ -136,6 +182,7 @@ class StreamDeckDial extends StatefulWidget {
   final VoidCallback? onDialDown;
   final VoidCallback? onDialUp;
   final ValueChanged<Offset>? onTouchTap;
+  final ValueChanged<Map<String, dynamic>>? onSettings;
   final Widget child;
 
   @override
@@ -194,6 +241,11 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
               );
         widget.onTouchTap?.call(pos);
         _requestFrame();
+      case 'willAppear':
+      case 'didReceiveSettings':
+        final settings =
+            payload['settings'] as Map<String, dynamic>? ?? {};
+        widget.onSettings?.call(settings);
     }
   }
 

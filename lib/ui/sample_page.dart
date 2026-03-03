@@ -45,7 +45,7 @@ class _SamplePageState extends State<SamplePage> {
     (label: 'MIC', icon: Icons.mic, color: Color(0xFFE53935)),
   ];
 
-  void _handleKeyUp(int index) {
+  void _handleKeyTap(int index) {
     switch (index) {
       case 1:
         setState(() => _counter--);
@@ -89,14 +89,16 @@ class _SamplePageState extends State<SamplePage> {
                   return StreamDeckKey(
                     col: col,
                     row: row,
-                    onKeyUp: () => _handleKeyUp(index),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: color, width: 2),
+                    child: GestureDetector(
+                      onTap: () => _handleKeyTap(index),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: color, width: 2),
+                        ),
+                        child: _buildKeyChild(index, color),
                       ),
-                      child: _buildKeyChild(index, color),
                     ),
                   );
                 },

@@ -42,6 +42,7 @@ class FrameCaptureService {
   final Map<String, TileRegion> _regions = {};
   final Map<String, int> _tileHashes = {};
   bool _requestPending = false;
+  int _continuousRequestors = 0;
 
   Stream<TileFrame> get tiles => _tileController.stream;
 
@@ -72,6 +73,15 @@ class FrameCaptureService {
     });
   }
 
+  void startContinuousCapture() {
+    _continuousRequestors++;
+  }
+
+  void stopContinuousCapture() {
+    _continuousRequestors =
+        (_continuousRequestors - 1).clamp(0, _continuousRequestors);
+  }
+
   void dispose() {
     _capturing = false;
     _tileController.close();
@@ -83,6 +93,9 @@ class FrameCaptureService {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _frameScheduled = false;
       if (!_capturing) return;
+      if (_continuousRequestors > 0) {
+        _tileHashes.clear();
+      }
       _captureFrame();
       _scheduleFrameCheck();
     });

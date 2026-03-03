@@ -166,6 +166,8 @@ class StreamDeckClient {
           _handleWillAppear(msg);
         case 'willDisappear':
           _handleWillDisappear(msg);
+        case 'didReceiveSettings':
+          _handleSettings(msg);
       }
 
       _eventController.add(msg);
@@ -186,12 +188,15 @@ class StreamDeckClient {
     final col = (coords['column'] as num?)?.toInt() ?? 0;
     final row = (coords['row'] as num?)?.toInt() ?? 0;
 
+    final settings =
+        payload['settings'] as Map<String, dynamic>? ?? {};
     _contexts[context] = ActionContext(
       contextId: context,
       action: msg['action'] as String? ?? '',
       controller: controller,
       column: col,
       row: row,
+      settings: settings,
     );
     _log.info(
       'Action appeared: $controller at ($col, $row) '
@@ -204,6 +209,18 @@ class StreamDeckClient {
         layout: 'assets/layouts/canvas.json',
       );
     }
+  }
+
+  void _handleSettings(Map<String, dynamic> msg) {
+    final context = msg['context'] as String?;
+    final payload = msg['payload'] as Map<String, dynamic>?;
+    if (context == null || payload == null) return;
+    final existing = _contexts[context];
+    if (existing == null) return;
+    final settings =
+        payload['settings'] as Map<String, dynamic>? ?? {};
+    _contexts[context] = existing.copyWith(settings: settings);
+    _log.info('Settings updated: context=$context');
   }
 
   void _handleWillDisappear(Map<String, dynamic> msg) {
@@ -228,6 +245,7 @@ class ActionContext {
     required this.controller,
     required this.column,
     required this.row,
+    this.settings = const {},
   });
 
   final String contextId;
@@ -235,7 +253,19 @@ class ActionContext {
   final String controller;
   final int column;
   final int row;
+  final Map<String, dynamic> settings;
 
   bool get isKeypad => controller == 'Keypad';
   bool get isEncoder => controller == 'Encoder';
+
+  ActionContext copyWith({Map<String, dynamic>? settings}) {
+    return ActionContext(
+      contextId: contextId,
+      action: action,
+      controller: controller,
+      column: column,
+      row: row,
+      settings: settings ?? this.settings,
+    );
+  }
 }

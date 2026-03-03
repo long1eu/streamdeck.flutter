@@ -40,7 +40,7 @@ void _handleClient(WebSocket ws) {
 
     if (event == 'registerPlugin') {
       print('[server] Plugin registered: ${msg['uuid']}');
-      _sendAppearEvents(ws);
+      _sendAppearEvents(ws, page: 1);
       return;
     }
 
@@ -75,21 +75,21 @@ void _handleClient(WebSocket ws) {
     print('[server] recv: $data');
   });
 
-  // Send test events after a delay.
   _scheduleTestEvents(ws);
 }
 
-void _sendAppearEvents(WebSocket ws) {
+void _sendAppearEvents(WebSocket ws, {required int page}) {
   // 8 keys (4x2)
   for (var row = 0; row < 2; row++) {
     for (var col = 0; col < 4; col++) {
       _send(ws, {
         'event': 'willAppear',
         'action': 'eu.long1.flutter.tapper',
-        'context': 'key_${col}_$row',
+        'context': 'p${page}_key_${col}_$row',
         'payload': {
           'controller': 'Keypad',
           'coordinates': {'column': col, 'row': row},
+          'settings': {'page': page, 'label': 'P$page K$col:$row'},
         },
       });
     }
@@ -100,7 +100,38 @@ void _sendAppearEvents(WebSocket ws) {
     _send(ws, {
       'event': 'willAppear',
       'action': 'eu.long1.flutter.tapper',
-      'context': 'enc_$col',
+      'context': 'p${page}_enc_$col',
+      'payload': {
+        'controller': 'Encoder',
+        'coordinates': {'column': col, 'row': 0},
+        'settings': {'page': page, 'sensitivity': 5},
+      },
+    });
+  }
+
+  print('[server] Sent willAppear page $page (8 keys + 4 encoders)');
+}
+
+void _sendDisappearEvents(WebSocket ws, {required int page}) {
+  for (var row = 0; row < 2; row++) {
+    for (var col = 0; col < 4; col++) {
+      _send(ws, {
+        'event': 'willDisappear',
+        'action': 'eu.long1.flutter.tapper',
+        'context': 'p${page}_key_${col}_$row',
+        'payload': {
+          'controller': 'Keypad',
+          'coordinates': {'column': col, 'row': row},
+        },
+      });
+    }
+  }
+
+  for (var col = 0; col < 4; col++) {
+    _send(ws, {
+      'event': 'willDisappear',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p${page}_enc_$col',
       'payload': {
         'controller': 'Encoder',
         'coordinates': {'column': col, 'row': 0},
@@ -108,40 +139,64 @@ void _sendAppearEvents(WebSocket ws) {
     });
   }
 
-  print('[server] Sent willAppear for 8 keys + 4 encoders');
+  print('[server] Sent willDisappear page $page');
 }
 
 void _scheduleTestEvents(WebSocket ws) {
+  // t=3s: keyDown + keyUp on ADD key (tap via pointer synthesis)
   Timer(const Duration(seconds: 3), () {
+    print('[server] Sending keyDown on key (2,0) — ADD');
+    _send(ws, {
+      'event': 'keyDown',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p1_key_2_0',
+      'payload': {
+        'coordinates': {'column': 2, 'row': 0},
+      },
+    });
+  });
+  Timer(const Duration(milliseconds: 3100), () {
     print('[server] Sending keyUp on key (2,0) — ADD');
     _send(ws, {
       'event': 'keyUp',
       'action': 'eu.long1.flutter.tapper',
-      'context': 'key_2_0',
+      'context': 'p1_key_2_0',
       'payload': {
         'coordinates': {'column': 2, 'row': 0},
       },
     });
   });
 
+  // t=4s: second ADD tap
   Timer(const Duration(seconds: 4), () {
-    print('[server] Sending keyUp on key (2,0) — ADD');
+    print('[server] Sending keyDown+keyUp on key (2,0) — ADD');
+    _send(ws, {
+      'event': 'keyDown',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p1_key_2_0',
+      'payload': {
+        'coordinates': {'column': 2, 'row': 0},
+      },
+    });
+  });
+  Timer(const Duration(milliseconds: 4100), () {
     _send(ws, {
       'event': 'keyUp',
       'action': 'eu.long1.flutter.tapper',
-      'context': 'key_2_0',
+      'context': 'p1_key_2_0',
       'payload': {
         'coordinates': {'column': 2, 'row': 0},
       },
     });
   });
 
+  // t=5s: dial rotate
   Timer(const Duration(seconds: 5), () {
     print('[server] Sending dialRotate on encoder 0 (+3)');
     _send(ws, {
       'event': 'dialRotate',
       'action': 'eu.long1.flutter.tapper',
-      'context': 'enc_0',
+      'context': 'p1_enc_0',
       'payload': {
         'coordinates': {'column': 0, 'row': 0},
         'ticks': 3,
@@ -149,27 +204,71 @@ void _scheduleTestEvents(WebSocket ws) {
     });
   });
 
+  // t=6s: didReceiveSettings on key (0,0)
   Timer(const Duration(seconds: 6), () {
-    print('[server] Sending dialRotate on encoder 2 (-5)');
+    print('[server] Sending didReceiveSettings on key (0,0)');
     _send(ws, {
-      'event': 'dialRotate',
+      'event': 'didReceiveSettings',
       'action': 'eu.long1.flutter.tapper',
-      'context': 'enc_2',
+      'context': 'p1_key_0_0',
       'payload': {
-        'coordinates': {'column': 2, 'row': 0},
-        'ticks': -5,
+        'coordinates': {'column': 0, 'row': 0},
+        'settings': {'page': 1, 'label': 'UPDATED'},
       },
     });
   });
 
+  // t=7s: RESET tap
   Timer(const Duration(seconds: 7), () {
-    print('[server] Sending keyUp on key (3,0) — RESET');
+    print('[server] Sending keyDown+keyUp on key (3,0) — RESET');
+    _send(ws, {
+      'event': 'keyDown',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p1_key_3_0',
+      'payload': {
+        'coordinates': {'column': 3, 'row': 0},
+      },
+    });
+  });
+  Timer(const Duration(milliseconds: 7100), () {
     _send(ws, {
       'event': 'keyUp',
       'action': 'eu.long1.flutter.tapper',
-      'context': 'key_3_0',
+      'context': 'p1_key_3_0',
       'payload': {
         'coordinates': {'column': 3, 'row': 0},
+      },
+    });
+  });
+
+  // t=9s: page switch — disappear page 1, appear page 2
+  Timer(const Duration(seconds: 9), () {
+    print('[server] === PAGE SWITCH: 1 → 2 ===');
+    _sendDisappearEvents(ws, page: 1);
+  });
+  Timer(const Duration(milliseconds: 9200), () {
+    _sendAppearEvents(ws, page: 2);
+  });
+
+  // t=11s: tap ADD on page 2 to verify new contexts work
+  Timer(const Duration(seconds: 11), () {
+    print('[server] Sending keyDown+keyUp on page 2 key (2,0)');
+    _send(ws, {
+      'event': 'keyDown',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p2_key_2_0',
+      'payload': {
+        'coordinates': {'column': 2, 'row': 0},
+      },
+    });
+  });
+  Timer(const Duration(milliseconds: 11100), () {
+    _send(ws, {
+      'event': 'keyUp',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p2_key_2_0',
+      'payload': {
+        'coordinates': {'column': 2, 'row': 0},
       },
     });
   });
