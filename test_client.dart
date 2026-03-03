@@ -272,6 +272,76 @@ void _scheduleTestEvents(WebSocket ws) {
       },
     });
   });
+
+  // t=13s: mixed page — only 3 keys + 2 encoders belong to us
+  Timer(const Duration(seconds: 13), () {
+    print('[server] === PAGE SWITCH: 2 → 3 (mixed) ===');
+    _sendDisappearEvents(ws, page: 2);
+  });
+  Timer(const Duration(milliseconds: 13200), () {
+    _sendMixedAppearEvents(ws, page: 3);
+  });
+
+  // t=15s: tap on mixed page key (0,0) — counter display
+  Timer(const Duration(seconds: 15), () {
+    print('[server] Sending keyDown+keyUp on page 3 key (2,0)');
+    _send(ws, {
+      'event': 'keyDown',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p3_key_2_0',
+      'payload': {
+        'coordinates': {'column': 2, 'row': 0},
+      },
+    });
+  });
+  Timer(const Duration(milliseconds: 15100), () {
+    _send(ws, {
+      'event': 'keyUp',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p3_key_2_0',
+      'payload': {
+        'coordinates': {'column': 2, 'row': 0},
+      },
+    });
+  });
+}
+
+/// Sends willAppear for only some slots — simulates a page where
+/// other plugins own the remaining keys/encoders.
+void _sendMixedAppearEvents(WebSocket ws, {required int page}) {
+  // Only 3 keys: (0,0), (2,0), (1,1)
+  const slots = [(0, 0), (2, 0), (1, 1)];
+  for (final (col, row) in slots) {
+    _send(ws, {
+      'event': 'willAppear',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p${page}_key_${col}_$row',
+      'payload': {
+        'controller': 'Keypad',
+        'coordinates': {'column': col, 'row': row},
+        'settings': {'page': page, 'label': 'P$page K$col:$row'},
+      },
+    });
+  }
+
+  // Only 2 encoders: 0 and 3
+  for (final col in [0, 3]) {
+    _send(ws, {
+      'event': 'willAppear',
+      'action': 'eu.long1.flutter.tapper',
+      'context': 'p${page}_enc_$col',
+      'payload': {
+        'controller': 'Encoder',
+        'coordinates': {'column': col, 'row': 0},
+        'settings': {'page': page, 'sensitivity': 5},
+      },
+    });
+  }
+
+  print(
+    '[server] Sent willAppear page $page '
+    '(3 keys + 2 encoders — mixed)',
+  );
 }
 
 void _send(WebSocket ws, Map<String, dynamic> msg) {

@@ -2,11 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('StreamDeckClient');
 
-class StreamDeckClient {
+class StreamDeckClient extends ChangeNotifier {
   StreamDeckClient({required this.port, required this.pluginUUID, required this.registerEvent, required this.info});
 
   factory StreamDeckClient.fromArgs(List<String> args) {
@@ -104,9 +105,11 @@ class StreamDeckClient {
     _contexts.clear();
   }
 
+  @override
   void dispose() {
     disconnect();
     _eventController.close();
+    super.dispose();
   }
 
   void _send(Map<String, dynamic> message) {
@@ -162,10 +165,8 @@ class StreamDeckClient {
       row: row,
       settings: settings,
     );
-    _log.info(
-      'Action appeared: $controller at ($col, $row) '
-      'context=$context',
-    );
+    _log.info('Action appeared: $controller at ($col, $row) context=$context');
+    notifyListeners();
 
     if (controller == 'Encoder') {
       setFeedbackLayout(context: context, layout: 'assets/layouts/canvas.json');
@@ -188,6 +189,7 @@ class StreamDeckClient {
     if (context == null) return;
     _contexts.remove(context);
     _log.info('Action disappeared: context=$context');
+    notifyListeners();
   }
 
   void _handleDisconnect() {
