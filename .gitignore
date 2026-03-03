@@ -47,3 +47,5 @@ app.*.map.json
 # macOS build artifacts
 macos/DerivedData/
 macos/Flutter/ephemeral/
+
+.claude/settings.local.json

@@ -22,9 +22,11 @@ class StreamDeckController {
 
   StreamSubscription<Map<String, dynamic>>? _clientSub;
   StreamSubscription<TileFrame>? _tileSub;
+  Timer? _rebuildDebounce;
 
   Future<void> connect() async {
     _log.info('Connecting...');
+    client.onDisconnect = _handleDisconnect;
     await client.connect();
     _log.info('Connected');
 
@@ -37,13 +39,28 @@ class StreamDeckController {
     });
   }
 
+  void _handleDisconnect() {
+    _log.warning('Stream Deck disconnected, stopping capture');
+    capture.stop();
+    _clientSub?.cancel();
+    _clientSub = null;
+  }
+
   void _handleClientEvent(Map<String, dynamic> msg) {
     final event = msg['event'] as String?;
     switch (event) {
       case 'willAppear':
       case 'willDisappear':
-        _rebuildRegions();
+        _scheduleRebuild();
     }
+  }
+
+  void _scheduleRebuild() {
+    _rebuildDebounce?.cancel();
+    _rebuildDebounce = Timer(
+      const Duration(milliseconds: 50),
+      _rebuildRegions,
+    );
   }
 
   void _handleTile(TileFrame tile) {
@@ -122,6 +139,7 @@ class StreamDeckController {
   }
 
   void dispose() {
+    _rebuildDebounce?.cancel();
     _clientSub?.cancel();
     _tileSub?.cancel();
     capture.dispose();

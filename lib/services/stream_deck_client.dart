@@ -60,6 +60,7 @@ class StreamDeckClient {
   final _contexts = <String, ActionContext>{};
   final _eventController =
       StreamController<Map<String, dynamic>>.broadcast();
+  void Function()? onDisconnect;
 
   Stream<Map<String, dynamic>> get events => _eventController.stream;
   Map<String, ActionContext> get activeContexts =>
@@ -68,7 +69,12 @@ class StreamDeckClient {
 
   Future<void> connect() async {
     _log.info('Connecting to ws://localhost:$port');
-    _socket = await WebSocket.connect('ws://localhost:$port');
+    try {
+      _socket = await WebSocket.connect('ws://localhost:$port');
+    } on SocketException catch (e) {
+      _log.severe('Connection failed: $e');
+      rethrow;
+    }
     _log.info('Connected to Stream Deck on port $port');
 
     _socket!.add(jsonEncode({
@@ -80,7 +86,10 @@ class StreamDeckClient {
     _socket!.listen(
       _handleMessage,
       onDone: _handleDisconnect,
-      onError: (_) => _handleDisconnect(),
+      onError: (Object e) {
+        _log.warning('WebSocket error: $e');
+        _handleDisconnect();
+      },
     );
   }
 
@@ -134,9 +143,15 @@ class StreamDeckClient {
   }
 
   void _send(Map<String, dynamic> message) {
+    final socket = _socket;
+    if (socket == null) return;
     final event = message['event'];
     _log.fine('SD send: $event');
-    _socket?.add(jsonEncode(message));
+    try {
+      socket.add(jsonEncode(message));
+    } on StateError catch (e) {
+      _log.warning('Send failed ($event): $e');
+    }
   }
 
   void _handleMessage(dynamic data) {
@@ -201,6 +216,8 @@ class StreamDeckClient {
   void _handleDisconnect() {
     _log.info('Disconnected from Stream Deck');
     _socket = null;
+    _contexts.clear();
+    onDisconnect?.call();
   }
 }
 
