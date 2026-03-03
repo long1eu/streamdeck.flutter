@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PLUGIN_ID="com.long1eu.flutter-display"
+PLUGIN_ID="eu.long1.flutter"
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUTPUT_DIR="${PROJECT_DIR}/build/${PLUGIN_ID}.sdPlugin"
 

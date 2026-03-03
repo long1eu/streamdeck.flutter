@@ -1,11 +1,29 @@
+import 'dart:developer';
 import 'dart:io';
 
-final _logFile = File('/tmp/flutter_sd_debug.log');
+import 'package:logging/logging.dart';
 
-void sdLog(String message) {
-  final ts = DateTime.now().toIso8601String();
-  _logFile.writeAsStringSync(
-    '[$ts] $message\n',
-    mode: FileMode.append,
-  );
+late IOSink _logSink;
+
+void initLogging() {
+  _logSink = File('app.log').openWrite(mode: FileMode.append);
+  Logger.root.level = Level.ALL;
+  Logger.root.onRecord.listen((record) {
+    final line =
+        '[${record.time.toIso8601String()}] '
+        '${record.loggerName}: ${record.message}';
+
+    _logSink.writeln(line);
+
+    log(
+      record.message,
+      time: record.time,
+      sequenceNumber: record.sequenceNumber,
+      level: record.level.value,
+      name: record.loggerName,
+      zone: record.zone,
+      error: record.error,
+      stackTrace: record.stackTrace,
+    );
+  });
 }

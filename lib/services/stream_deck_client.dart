@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_remote_display/services/logger.dart';
+import 'package:logging/logging.dart';
+
+final _log = Logger('StreamDeckClient');
 
 class StreamDeckClient {
   StreamDeckClient({
@@ -55,9 +57,9 @@ class StreamDeckClient {
   final Map<String, dynamic> info;
 
   WebSocket? _socket;
+  final _contexts = <String, ActionContext>{};
   final _eventController =
       StreamController<Map<String, dynamic>>.broadcast();
-  final _contexts = <String, ActionContext>{};
 
   Stream<Map<String, dynamic>> get events => _eventController.stream;
   Map<String, ActionContext> get activeContexts =>
@@ -65,15 +67,15 @@ class StreamDeckClient {
   bool get isConnected => _socket != null;
 
   Future<void> connect() async {
-    sdLog('Connecting to ws://localhost:$port');
+    _log.info('Connecting to ws://localhost:$port');
     _socket = await WebSocket.connect('ws://localhost:$port');
-    sdLog('Connected to Stream Deck on port $port');
+    _log.info('Connected to Stream Deck on port $port');
 
     _socket!.add(jsonEncode({
       'event': registerEvent,
       'uuid': pluginUUID,
     }));
-    sdLog('Sent registration: $registerEvent');
+    _log.info('Sent registration: $registerEvent');
 
     _socket!.listen(
       _handleMessage,
@@ -98,28 +100,13 @@ class StreamDeckClient {
 
   void setFeedback({
     required String context,
-    required String key,
     required String base64Png,
   }) {
     _send({
       'event': 'setFeedback',
       'context': context,
       'payload': {
-        key: 'data:image/png;base64,$base64Png',
-      },
-    });
-  }
-
-  void setTitle({
-    required String context,
-    required String title,
-  }) {
-    _send({
-      'event': 'setTitle',
-      'context': context,
-      'payload': {
-        'title': title,
-        'target': 0,
+        'canvas': 'data:image/png;base64,$base64Png',
       },
     });
   }
@@ -131,9 +118,7 @@ class StreamDeckClient {
     _send({
       'event': 'setFeedbackLayout',
       'context': context,
-      'payload': {
-        'layout': layout,
-      },
+      'payload': {'layout': layout},
     });
   }
 
@@ -150,13 +135,13 @@ class StreamDeckClient {
 
   void _send(Map<String, dynamic> message) {
     final event = message['event'];
-    sdLog('SD send: $event');
+    _log.fine('SD send: $event');
     _socket?.add(jsonEncode(message));
   }
 
   void _handleMessage(dynamic data) {
     if (data is! String) return;
-    sdLog('SD recv: $data');
+    _log.fine('SD recv: $data');
     try {
       final msg = jsonDecode(data) as Map<String, dynamic>;
       final event = msg['event'] as String?;
@@ -179,7 +164,8 @@ class StreamDeckClient {
     final payload = msg['payload'] as Map<String, dynamic>?;
     if (context == null || payload == null) return;
 
-    final controller = payload['controller'] as String? ?? 'Keypad';
+    final controller =
+        payload['controller'] as String? ?? 'Keypad';
     final coords =
         payload['coordinates'] as Map<String, dynamic>? ?? {};
     final col = (coords['column'] as num?)?.toInt() ?? 0;
@@ -192,21 +178,28 @@ class StreamDeckClient {
       column: col,
       row: row,
     );
-    sdLog(
+    _log.info(
       'Action appeared: $controller at ($col, $row) '
       'context=$context',
     );
+
+    if (controller == 'Encoder') {
+      setFeedbackLayout(
+        context: context,
+        layout: 'assets/layouts/canvas.json',
+      );
+    }
   }
 
   void _handleWillDisappear(Map<String, dynamic> msg) {
     final context = msg['context'] as String?;
     if (context == null) return;
     _contexts.remove(context);
-    sdLog('Action disappeared: context=$context');
+    _log.info('Action disappeared: context=$context');
   }
 
   void _handleDisconnect() {
-    sdLog('Disconnected from Stream Deck');
+    _log.info('Disconnected from Stream Deck');
     _socket = null;
   }
 }

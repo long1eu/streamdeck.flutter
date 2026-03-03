@@ -5,21 +5,21 @@
   "SDKVersion": 3,
   "Description": "Renders Flutter UI on Stream Deck keys and touchscreen",
   "Category": "long1eu",
-  "CategoryIcon": "assets/imgs/plugin-icon",
-  "Icon": "assets/imgs/marketplace",
-  "Version": "0.2.0.0",
+  "CategoryIcon": "flutter_remote_display.app/Contents/Frameworks/App.framework/Resources/flutter_assets/assets/imgs/plugin-icon",
+  "Icon": "flutter_remote_display.app/Contents/Frameworks/App.framework/Resources/flutter_assets/assets/imgs/marketplace",
+  "Version": "0.3.0",
   "Actions": [
     {
       "UUID": "eu.long1.flutter.tapper",
       "Name": "Tapper",
       "Tooltip": "Tracks daily usage from a REST endpoint.",
-      "Icon": "assets/imgs/tapper-icon",
+      "Icon": "flutter_remote_display.app/Contents/Frameworks/App.framework/Resources/flutter_assets/assets/imgs/tapper-icon",
       "Controllers": [
         "Keypad",
         "Encoder"
       ],
       "Encoder": {
-        "layout": "assets/layouts/canvas.json",
+        "layout": "flutter_remote_display.app/Contents/Frameworks/App.framework/Resources/flutter_assets/assets/layouts/canvas.json",
         "TriggerDescription": {
           "Rotate": "Scroll",
           "Push": "Press",
@@ -31,7 +31,7 @@
       },
       "States": [
         {
-          "Image": "assets/imgs/tapper-icon"
+          "Image": "flutter_remote_display.app/Contents/Frameworks/App.framework/Resources/flutter_assets/assets/imgs/tapper-icon"
         }
       ]
     }

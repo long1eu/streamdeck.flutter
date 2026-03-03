@@ -5,37 +5,31 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:logging/logging.dart';
+
+final _log = Logger('FrameCapture');
 
 class TileFrame {
-  const TileFrame({
-    required this.contextId,
-    required this.base64Png,
-  });
+  const TileFrame({required this.contextId, required this.base64Png});
 
   final String contextId;
   final String base64Png;
 }
 
 class TileRegion {
-  const TileRegion({
-    required this.contextId,
-    required this.rect,
-    required this.controller,
-  });
+  const TileRegion({required this.contextId, required this.rect, required this.controller});
 
   final String contextId;
   final ui.Rect rect;
   final String controller;
 
   bool get isKeypad => controller == 'Keypad';
+
   bool get isEncoder => controller == 'Encoder';
 }
 
 class FrameCaptureService {
-  FrameCaptureService({
-    required this.boundaryKey,
-    this.maxFps = 10,
-  });
+  FrameCaptureService({required this.boundaryKey, this.maxFps = 10});
 
   final GlobalKey boundaryKey;
   final int maxFps;
@@ -99,72 +93,49 @@ class FrameCaptureService {
 
     _lastFrameTime = now;
 
+    final sw = Stopwatch()..start();
     final image = await boundary.toImage(pixelRatio: 2.0);
+    _log.info('image size: ${image.width}x${image.height}');
+    final captureMs = sw.elapsedMilliseconds;
 
+    sw.reset();
     for (final entry in _regions.entries) {
       await _sliceTile(image, entry.key, entry.value);
     }
+    final sliceMs = sw.elapsedMilliseconds;
 
     image.dispose();
+    _log.info('frame: capture=${captureMs}ms slice=${sliceMs}ms total=${captureMs + sliceMs}ms');
   }
 
-  Future<void> _sliceTile(
-    ui.Image fullImage,
-    String contextId,
-    TileRegion region,
-  ) async {
+  Future<void> _sliceTile(ui.Image fullImage, String contextId, TileRegion region) async {
     final rect = region.rect;
-    final pixelRect = ui.Rect.fromLTWH(
-      rect.left * 2.0,
-      rect.top * 2.0,
-      rect.width * 2.0,
-      rect.height * 2.0,
-    );
+    final pixelRect = ui.Rect.fromLTWH(rect.left * 2.0, rect.top * 2.0, rect.width * 2.0, rect.height * 2.0);
 
     final srcLeft = pixelRect.left.toInt().clamp(0, fullImage.width);
     final srcTop = pixelRect.top.toInt().clamp(0, fullImage.height);
-    final srcWidth = pixelRect.width
-        .toInt()
-        .clamp(0, fullImage.width - srcLeft);
-    final srcHeight = pixelRect.height
-        .toInt()
-        .clamp(0, fullImage.height - srcTop);
+    final srcWidth = pixelRect.width.toInt().clamp(0, fullImage.width - srcLeft);
+    final srcHeight = pixelRect.height.toInt().clamp(0, fullImage.height - srcTop);
 
-    if (srcWidth <= 0 || srcHeight <= 0) return;
+    if (srcWidth <= 0 || srcHeight <= 0) {
+      return;
+    }
 
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(
-      recorder,
-      Rect.fromLTWH(
-        0,
-        0,
-        pixelRect.width,
-        pixelRect.height,
-      ),
-    );
+    final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, pixelRect.width, pixelRect.height));
 
     canvas.drawImageRect(
       fullImage,
-      Rect.fromLTWH(
-        srcLeft.toDouble(),
-        srcTop.toDouble(),
-        srcWidth.toDouble(),
-        srcHeight.toDouble(),
-      ),
+      Rect.fromLTWH(srcLeft.toDouble(), srcTop.toDouble(), srcWidth.toDouble(), srcHeight.toDouble()),
       Rect.fromLTWH(0, 0, pixelRect.width, pixelRect.height),
       Paint(),
     );
 
     final picture = recorder.endRecording();
-    final tileImage = await picture.toImage(
-      pixelRect.width.toInt(),
-      pixelRect.height.toInt(),
-    );
+    final tileImage = await picture.toImage(pixelRect.width.toInt(), pixelRect.height.toInt());
     picture.dispose();
 
-    final byteData = await tileImage.toByteData(
-      format: ui.ImageByteFormat.png,
-    );
+    final byteData = await tileImage.toByteData(format: ui.ImageByteFormat.png);
     tileImage.dispose();
 
     if (byteData == null) return;
@@ -175,10 +146,7 @@ class FrameCaptureService {
     if (_tileHashes[contextId] == hash) return;
     _tileHashes[contextId] = hash;
 
-    _tileController.add(TileFrame(
-      contextId: contextId,
-      base64Png: base64Encode(bytes),
-    ));
+    _tileController.add(TileFrame(contextId: contextId, base64Png: base64Encode(bytes)));
   }
 
   RenderRepaintBoundary? _findBoundary() {

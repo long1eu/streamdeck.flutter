@@ -47,6 +47,3 @@ app.*.map.json
 # macOS build artifacts
 macos/DerivedData/
 macos/Flutter/ephemeral/
-
-# Test artifacts
-test_frame.png

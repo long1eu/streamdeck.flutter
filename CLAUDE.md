@@ -50,12 +50,16 @@ The app receives CLI args from the Stream Deck app: `-port`, `-pluginUUID`, `-re
 |---|---|---|
 | keyCols | 4 | Key columns |
 | keyRows | 2 | Key rows |
-| keySize | 144 | Logical px per key side |
-| encoderWidth | 200 | Logical px per encoder touch strip width |
-| encoderHeight | 100 | Logical px per encoder touch strip height |
-| encoderTop | 288 | Y offset where encoder strip starts (keyRows * keySize) |
+| keySize | 122 | Key side (px) |
+| keyMarginLeft | 12 | Left margin to first key |
+| keyMarginTop | 11 | Top margin to first key |
+| keyGapH | 97 | Horizontal gap between keys |
+| keyGapV | 38 | Vertical gap between key rows |
+| touchSlotWidth | 200 | Touchscreen slot width (800 / 4) |
+| touchHeight | 100 | Touchscreen strip height |
+| touchTop | 380 | Y offset where touchscreen starts |
 
-Total canvas: **576 x 388** logical pixels (1152 x 776 @2x).
+Total canvas: **800 x 480** logical pixels (1600 x 960 @2x).
 
 ## Commands
 
@@ -89,8 +93,8 @@ dart run test_client.dart
 bash scripts/build_plugin.sh
 
 # Install (symlink into SD plugins dir)
-ln -sf "$(pwd)/build/com.long1eu.flutter-display.sdPlugin" \
-  ~/Library/Application\ Support/com.elgato.StreamDeck/Plugins/com.long1eu.flutter-display.sdPlugin
+ln -sf "$(pwd)/build/eu.long1.flutter.sdPlugin" \
+  ~/Library/Application\ Support/com.elgato.StreamDeck/Plugins/eu.long1.flutter.sdPlugin
 ```
 
 Then restart the Stream Deck app.
