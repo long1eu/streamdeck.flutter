@@ -13,6 +13,15 @@ class SamplePage extends StatefulWidget {
 
 class SamplePageState extends State<SamplePage> {
   int _counter = 0;
+  final _encoderValues = [0.7, 0.5, 0.3, 0.9];
+
+  void handleDialRotate(int col, int ticks) {
+    if (col < 0 || col >= _encoderValues.length) return;
+    setState(() {
+      _encoderValues[col] =
+          (_encoderValues[col] + ticks * 0.05).clamp(0.0, 1.0);
+    });
+  }
 
   void handleKeyPress(int col, int row) {
     final index = row * StreamDeckLayout.keyCols + col;
@@ -48,6 +57,7 @@ class SamplePageState extends State<SamplePage> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: cols * size,
@@ -136,34 +146,15 @@ class SamplePageState extends State<SamplePage> {
   }
 
   static const _encoderConfigs = [
-    (
-      label: 'VOL',
-      icon: Icons.volume_up,
-      color: Color(0xFF1E88E5),
-      value: 0.7,
-    ),
-    (
-      label: 'BRT',
-      icon: Icons.brightness_6,
-      color: Color(0xFFFB8C00),
-      value: 0.5,
-    ),
-    (
-      label: 'BAL',
-      icon: Icons.tune,
-      color: Color(0xFF43A047),
-      value: 0.3,
-    ),
-    (
-      label: 'MIC',
-      icon: Icons.mic,
-      color: Color(0xFFE53935),
-      value: 0.9,
-    ),
+    (label: 'VOL', icon: Icons.volume_up, color: Color(0xFF1E88E5)),
+    (label: 'BRT', icon: Icons.brightness_6, color: Color(0xFFFB8C00)),
+    (label: 'BAL', icon: Icons.tune, color: Color(0xFF43A047)),
+    (label: 'MIC', icon: Icons.mic, color: Color(0xFFE53935)),
   ];
 
   Widget _buildEncoder(int index) {
     final cfg = _encoderConfigs[index];
+    final value = _encoderValues[index];
     return Container(
       margin: const EdgeInsets.all(2),
       decoration: BoxDecoration(
@@ -192,13 +183,13 @@ class SamplePageState extends State<SamplePage> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                _encoderBar(cfg.color, cfg.value),
+                _encoderBar(cfg.color, value),
               ],
             ),
           ),
           const SizedBox(width: 8),
           Text(
-            '${(cfg.value * 100).toInt()}%',
+            '${(value * 100).toInt()}%',
             style: TextStyle(
               color: cfg.color.withValues(alpha: 0.8),
               fontSize: 12,

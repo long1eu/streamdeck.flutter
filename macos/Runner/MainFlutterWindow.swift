@@ -7,9 +7,14 @@ class MainFlutterWindow: NSWindow {
     project.dartEntrypointArguments = Array(CommandLine.arguments.dropFirst())
 
     let flutterViewController = FlutterViewController(project: project)
-    let windowFrame = self.frame
     self.contentViewController = flutterViewController
-    self.setFrame(windowFrame, display: true)
+
+    // Lock window to canvas size: max(4*144, 4*200) x (2*144 + 100)
+    let canvasSize = NSSize(width: 800, height: 388)
+    self.setContentSize(canvasSize)
+    self.contentMinSize = canvasSize
+    self.contentMaxSize = canvasSize
+    self.styleMask.remove(.resizable)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 

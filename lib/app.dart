@@ -55,8 +55,9 @@ class _StreamDeckAppState extends State<StreamDeckApp> {
           _rebuildRegions();
         case 'keyUp':
           _handleKeyUp(msg);
-        case 'touchTap':
         case 'dialRotate':
+          _handleDialRotate(msg);
+        case 'touchTap':
         case 'dialDown':
         case 'dialUp':
           _inputService.handleStreamDeckEvent(msg);
@@ -118,6 +119,20 @@ class _StreamDeckAppState extends State<StreamDeckApp> {
     _captureService.requestFrame();
   }
 
+  void _handleDialRotate(Map<String, dynamic> msg) {
+    final payload =
+        msg['payload'] as Map<String, dynamic>? ?? {};
+    final coords =
+        payload['coordinates'] as Map<String, dynamic>? ?? {};
+    final col = (coords['column'] as num?)?.toInt() ?? 0;
+    final ticks = (payload['ticks'] as num?)?.toInt() ?? 0;
+    sdLog('_handleDialRotate: col=$col ticks=$ticks');
+    _pageKey.currentState?.handleDialRotate(col, ticks);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _captureService.requestFrame();
+    });
+  }
+
   void _handleKeyUp(Map<String, dynamic> msg) {
     final payload =
         msg['payload'] as Map<String, dynamic>? ?? {};
@@ -166,8 +181,11 @@ class _StreamDeckAppState extends State<StreamDeckApp> {
 
   @override
   Widget build(BuildContext context) {
-    const totalWidth =
+    const keyWidth =
         StreamDeckLayout.keyCols * StreamDeckLayout.keySize;
+    const encWidth =
+        StreamDeckLayout.keyCols * StreamDeckLayout.encoderWidth;
+    const totalWidth = keyWidth > encWidth ? keyWidth : encWidth;
     const totalHeight = StreamDeckLayout.encoderTop +
         StreamDeckLayout.encoderHeight;
 
