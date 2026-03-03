@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_remote_display/services/stream_deck_layout.dart';
+import 'package:flutter_remote_display/services/stream_deck_client.dart';
 import 'package:flutter_remote_display/services/stream_deck_handler.dart';
 import 'package:flutter_remote_display/ui/dials/encoder_dial.dart';
 import 'package:flutter_remote_display/ui/keys/counter_display_key.dart';
@@ -14,7 +14,7 @@ class SamplePage extends StatefulWidget {
 
 class _SamplePageState extends State<SamplePage> {
   int _counter = 0;
-  final _encoderValues = [0.7, 0.5, 0.3, 0.9];
+  final _encoderValues = <int, double>{};
 
   static const _keyColors = [
     Color(0xFFE53935),
@@ -45,7 +45,8 @@ class _SamplePageState extends State<SamplePage> {
     (label: 'MIC', icon: Icons.mic, color: Color(0xFFE53935)),
   ];
 
-  void _handleKeyTap(int index) {
+  void _handleKeyTap(int col, int row) {
+    final index = row * 4 + col;
     switch (index) {
       case 1:
         setState(() => _counter--);
@@ -57,64 +58,86 @@ class _SamplePageState extends State<SamplePage> {
   }
 
   void _handleDialRotate(int col, int ticks) {
-    if (col < 0 || col >= _encoderValues.length) return;
     setState(() {
-      _encoderValues[col] = (_encoderValues[col] + ticks * 0.05).clamp(0.0, 1.0);
+      final current = _encoderValues[col] ?? 0.5;
+      _encoderValues[col] =
+          (current + ticks * 0.05).clamp(0.0, 1.0);
     });
   }
 
   Widget _buildKeyChild(int index, Color color) {
-    final cfg = _keyConfigs[index];
+    final cfg = _keyConfigs[index % _keyConfigs.length];
     if (cfg.icon == null) {
-      return CounterDisplayKey(counter: _counter, color: color);
+      return CounterDisplayKey(
+        counter: _counter,
+        color: color,
+      );
     }
-    return IconLabelKey(icon: cfg.icon!, label: cfg.label!, color: color);
+    return IconLabelKey(
+      icon: cfg.icon!,
+      label: cfg.label!,
+      color: color,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    const cols = StreamDeckLayout.keyCols;
-    const rows = StreamDeckLayout.keyRows;
+    final client = StreamDeckScope.of(context).client;
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          for (int row = 0; row < rows; row++)
-            for (int col = 0; col < cols; col++)
-              Builder(
-                builder: (context) {
-                  final index = row * cols + col;
-                  final color = _keyColors[index % _keyColors.length];
-                  return StreamDeckKey(
-                    col: col,
-                    row: row,
-                    child: GestureDetector(
-                      onTap: () => _handleKeyTap(index),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: color, width: 2),
-                        ),
-                        child: _buildKeyChild(index, color),
-                      ),
-                    ),
-                  );
-                },
-              ),
-          for (int i = 0; i < cols; i++)
-            Builder(
-              builder: (context) {
-                final cfg = _encoderConfigs[i];
-                return StreamDeckDial(
-                  col: i,
-                  onDialRotate: (ticks) => _handleDialRotate(i, ticks),
-                  child: EncoderDial(label: cfg.label, icon: cfg.icon, color: cfg.color, value: _encoderValues[i]),
-                );
-              },
-            ),
-        ],
+      body: ListenableBuilder(
+        listenable: client,
+        builder: (context, _) {
+          final contexts = client.activeContexts;
+          return Stack(
+            children: [
+              for (final ac in contexts.values)
+                if (ac.isKeypad) _buildKey(ac),
+              for (final ac in contexts.values)
+                if (ac.isEncoder) _buildDial(ac),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildKey(ActionContext ac) {
+    final index = ac.row * 4 + ac.column;
+    final color = _keyColors[index % _keyColors.length];
+    return StreamDeckKey(
+      key: ValueKey('key_${ac.column}_${ac.row}'),
+      col: ac.column,
+      row: ac.row,
+      child: GestureDetector(
+        onTap: () => _handleKeyTap(ac.column, ac.row),
+        child: Container(
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: color, width: 2),
+          ),
+          child: _buildKeyChild(index, color),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDial(ActionContext ac) {
+    final cfg = _encoderConfigs[
+        ac.column % _encoderConfigs.length];
+    final value = _encoderValues[ac.column] ?? 0.5;
+    return StreamDeckDial(
+      key: ValueKey('enc_${ac.column}'),
+      col: ac.column,
+      onDialRotate: (ticks) =>
+          _handleDialRotate(ac.column, ticks),
+      child: EncoderDial(
+        label: cfg.label,
+        icon: cfg.icon,
+        color: cfg.color,
+        value: value,
       ),
     );
   }
