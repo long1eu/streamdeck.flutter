@@ -29,9 +29,7 @@ void main(List<String> args) {
     exit(1);
   }
 
-  final capture = FrameCaptureService(
-    boundaryKey: GlobalKey(),
-  );
+  final capture = FrameCaptureService();
   final controller = StreamDeckController(
     client: client,
     capture: capture,

@@ -17,22 +17,9 @@ class TileFrame {
   final String base64Png;
 }
 
-class TileRegion {
-  const TileRegion({required this.contextId, required this.rect, required this.controller});
-
-  final String contextId;
-  final ui.Rect rect;
-  final String controller;
-
-  bool get isKeypad => controller == 'Keypad';
-
-  bool get isEncoder => controller == 'Encoder';
-}
-
 class FrameCaptureService {
-  FrameCaptureService({required this.boundaryKey, this.maxFps = 10});
+  FrameCaptureService({this.maxFps = 10});
 
-  final GlobalKey boundaryKey;
   final int maxFps;
 
   final _tileController = StreamController<TileFrame>.broadcast();
@@ -40,18 +27,30 @@ class FrameCaptureService {
   bool _frameScheduled = false;
   DateTime _lastFrameTime = DateTime.fromMillisecondsSinceEpoch(0);
 
-  final Map<String, TileRegion> _regions = {};
+  final Map<String, GlobalKey> _boundaries = {};
   final Map<String, int> _tileHashes = {};
-  bool _requestPending = false;
+  final Set<String> _dirty = {};
   int _continuousRequestors = 0;
 
   Stream<TileFrame> get tiles => _tileController.stream;
 
-  void setRegions(Map<String, TileRegion> regions) {
-    _regions
-      ..clear()
-      ..addAll(regions);
-    _tileHashes.clear();
+  void registerTile(String contextId, GlobalKey boundaryKey) {
+    _boundaries[contextId] = boundaryKey;
+    _tileHashes.remove(contextId);
+    _dirty.add(contextId);
+    _log.fine('registerTile: $contextId');
+  }
+
+  void unregisterTile(String contextId) {
+    _boundaries.remove(contextId);
+    _tileHashes.remove(contextId);
+    _dirty.remove(contextId);
+    _log.fine('unregisterTile: $contextId');
+  }
+
+  void markDirty(String contextId) {
+    if (!_boundaries.containsKey(contextId)) return;
+    _dirty.add(contextId);
   }
 
   void start() {
@@ -62,15 +61,6 @@ class FrameCaptureService {
 
   void stop() {
     _capturing = false;
-  }
-
-  void requestFrame() {
-    if (_requestPending) return;
-    _requestPending = true;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      _requestPending = false;
-      _captureFrame();
-    });
   }
 
   void startContinuousCapture() {
@@ -102,146 +92,124 @@ class FrameCaptureService {
     final now = DateTime.now();
     final minInterval = Duration(milliseconds: 1000 ~/ maxFps);
     if (now.difference(_lastFrameTime) < minInterval) return;
-    if (_regions.isEmpty) return;
 
-    final boundary = _findBoundary();
-    if (boundary == null) return;
-
+    // Determine which tiles to capture.
+    Set<String> targets;
+    if (_continuousRequestors > 0) {
+      targets = _boundaries.keys.toSet();
+    } else if (_dirty.isNotEmpty) {
+      targets = Set.of(_dirty);
+    } else {
+      return;
+    }
+    _dirty.clear();
     _lastFrameTime = now;
 
     final sw = Stopwatch()..start();
-    final image = await boundary.toImage(pixelRatio: 2.0);
-    final captureMs = sw.elapsedMilliseconds;
+    var sent = 0;
+    var captureUs = 0;
+    var hashUs = 0;
+    var pngUs = 0;
+    for (final contextId in targets) {
+      final t = await _captureTile(contextId);
+      if (t != null) {
+        sent++;
+        captureUs += t.captureUs;
+        hashUs += t.hashUs;
+        pngUs += t.pngUs;
+      }
+    }
+    final totalMs = sw.elapsedMilliseconds;
+    _log.info(
+      'frame: ${totalMs}ms '
+      'capture=${(captureUs / 1000).toStringAsFixed(1)}ms '
+      'hash=${(hashUs / 1000).toStringAsFixed(1)}ms '
+      'png=${(pngUs / 1000).toStringAsFixed(1)}ms '
+      'sent=$sent/${targets.length} '
+      'tiles=${_boundaries.length}',
+    );
+  }
 
-    // Get raw RGBA once — used to hash tile regions cheaply.
+  Future<_TileTiming?> _captureTile(String contextId) async {
+    final key = _boundaries[contextId];
+    if (key == null) return null;
+
+    final boundary = _findBoundary(key);
+    if (boundary == null) return null;
+
+    final sw = Stopwatch()..start();
+    final image = await boundary.toImage(pixelRatio: 2.0);
+    final captureUs = sw.elapsedMicroseconds;
+
+    // Hash raw RGBA to detect changes cheaply.
     sw.reset();
     final rawData = await image.toByteData(
       format: ui.ImageByteFormat.rawRgba,
     );
-    final rawMs = sw.elapsedMilliseconds;
-
     if (rawData == null) {
       image.dispose();
-      return;
+      return null;
     }
 
     final rawBytes = rawData.buffer.asUint8List();
-    final stride = image.width * 4; // bytes per row (RGBA)
+    final hash = _hashBytes(rawBytes);
+    final hashUs = sw.elapsedMicroseconds;
 
-    // Check which tiles changed, PNG-encode only those.
-    sw.reset();
-    var sent = 0;
-    for (final entry in _regions.entries) {
-      final changed = await _sliceTile(
-        image,
-        rawBytes,
-        stride,
-        entry.key,
-        entry.value,
-      );
-      if (changed) sent++;
+    if (_tileHashes[contextId] == hash) {
+      image.dispose();
+      return null;
     }
-    final sliceMs = sw.elapsedMilliseconds;
-
-    image.dispose();
-    _log.fine(
-      'frame: capture=${captureMs}ms raw=${rawMs}ms '
-      'slice=${sliceMs}ms sent=$sent/${_regions.length}',
-    );
-  }
-
-  /// Returns true if the tile was sent (i.e., it changed).
-  Future<bool> _sliceTile(
-    ui.Image fullImage,
-    Uint8List rawBytes,
-    int stride,
-    String contextId,
-    TileRegion region,
-  ) async {
-    final rect = region.rect;
-    final left = (rect.left * 2.0).toInt().clamp(0, fullImage.width);
-    final top = (rect.top * 2.0).toInt().clamp(0, fullImage.height);
-    final w = (rect.width * 2.0).toInt().clamp(
-          0,
-          fullImage.width - left,
-        );
-    final h = (rect.height * 2.0).toInt().clamp(
-          0,
-          fullImage.height - top,
-        );
-
-    if (w <= 0 || h <= 0) return false;
-
-    // Hash raw RGBA pixels for this region (fast, no encoding).
-    final hash = _hashRegion(rawBytes, stride, left, top, w, h);
-    if (_tileHashes[contextId] == hash) return false;
     _tileHashes[contextId] = hash;
 
     // Only PNG-encode tiles that actually changed.
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(
-      recorder,
-      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-    );
-    canvas.drawImageRect(
-      fullImage,
-      Rect.fromLTWH(
-        left.toDouble(),
-        top.toDouble(),
-        w.toDouble(),
-        h.toDouble(),
-      ),
-      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-      Paint(),
-    );
-
-    final picture = recorder.endRecording();
-    final tileImage = await picture.toImage(w, h);
-    picture.dispose();
-
-    final pngData = await tileImage.toByteData(
+    sw.reset();
+    final pngData = await image.toByteData(
       format: ui.ImageByteFormat.png,
     );
-    tileImage.dispose();
+    image.dispose();
+    final pngUs = sw.elapsedMicroseconds;
 
-    if (pngData == null) return false;
+    if (pngData == null) return null;
 
-    final pngBytes = pngData.buffer.asUint8List();
     _tileController.add(
       TileFrame(
         contextId: contextId,
-        base64Png: base64Encode(pngBytes),
+        base64Png: base64Encode(pngData.buffer.asUint8List()),
       ),
     );
-    return true;
+    return _TileTiming(
+      captureUs: captureUs,
+      hashUs: hashUs,
+      pngUs: pngUs,
+    );
   }
 
-  /// FNV-1a hash over the raw RGBA pixels of a sub-rect.
-  static int _hashRegion(
-    Uint8List rawBytes,
-    int stride,
-    int left,
-    int top,
-    int w,
-    int h,
-  ) {
+  static int _hashBytes(Uint8List bytes) {
     const fnvOffset = 0x811c9dc5;
     const fnvPrime = 0x01000193;
     var hash = fnvOffset;
-    final rowBytes = w * 4;
-    for (var row = 0; row < h; row++) {
-      final rowStart = (top + row) * stride + left * 4;
-      for (var i = 0; i < rowBytes; i++) {
-        hash ^= rawBytes[rowStart + i];
-        hash = (hash * fnvPrime) & 0xFFFFFFFF;
-      }
+    for (var i = 0; i < bytes.length; i++) {
+      hash ^= bytes[i];
+      hash = (hash * fnvPrime) & 0xFFFFFFFF;
     }
     return hash;
   }
 
-  RenderRepaintBoundary? _findBoundary() {
-    final context = boundaryKey.currentContext;
+  static RenderRepaintBoundary? _findBoundary(GlobalKey key) {
+    final context = key.currentContext;
     if (context == null) return null;
     return context.findRenderObject() as RenderRepaintBoundary?;
   }
+}
+
+class _TileTiming {
+  const _TileTiming({
+    required this.captureUs,
+    required this.hashUs,
+    required this.pngUs,
+  });
+
+  final int captureUs;
+  final int hashUs;
+  final int pngUs;
 }

@@ -37,10 +37,9 @@ int _nextPointer = 1;
 
 /// A single key on the Stream Deck grid.
 ///
-/// Positions itself inside a [Stack] based on (col, row). Subscribes
-/// to [StreamDeckClient.events] and synthesises [PointerDownEvent] /
-/// [PointerUpEvent] so the [child] can use standard [GestureDetector]
-/// callbacks (onTap, onLongPress, etc.).
+/// Positions itself inside a [Stack] based on (col, row). Wraps child
+/// in a [RepaintBoundary] for per-tile capture. Synthesises pointer
+/// events so the [child] can use standard [GestureDetector] callbacks.
 class StreamDeckKey extends StatefulWidget {
   const StreamDeckKey({
     super.key,
@@ -60,8 +59,10 @@ class StreamDeckKey extends StatefulWidget {
 }
 
 class _StreamDeckKeyState extends State<StreamDeckKey> {
+  final _boundaryKey = GlobalKey();
   StreamSubscription<Map<String, dynamic>>? _sub;
   int? _activePointer;
+  String? _contextId;
 
   @override
   void didChangeDependencies() {
@@ -69,12 +70,45 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     _sub?.cancel();
     final scope = StreamDeckScope.of(context);
     _sub = scope.client.events.listen(_onEvent);
+    _updateRegistration(scope);
   }
 
   @override
   void dispose() {
+    _unregister();
     _sub?.cancel();
     super.dispose();
+  }
+
+  void _updateRegistration(StreamDeckScope scope) {
+    final newId = _findContextId(scope.client);
+    if (newId == _contextId) return;
+    _unregister();
+    _contextId = newId;
+    if (newId != null) {
+      scope.captureService.registerTile(newId, _boundaryKey);
+    }
+  }
+
+  void _unregister() {
+    if (_contextId != null) {
+      StreamDeckScope.of(context)
+          .captureService
+          .unregisterTile(_contextId!);
+      _contextId = null;
+    }
+  }
+
+  String? _findContextId(StreamDeckClient client) {
+    for (final entry in client.activeContexts.entries) {
+      final ac = entry.value;
+      if (ac.isKeypad &&
+          ac.column == widget.col &&
+          ac.row == widget.row) {
+        return entry.key;
+      }
+    }
+    return null;
   }
 
   void _onEvent(Map<String, dynamic> msg) {
@@ -89,15 +123,21 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     if (col != widget.col || row != widget.row) return;
 
     switch (event) {
+      case 'willAppear':
+        _updateRegistration(StreamDeckScope.of(context));
+        final settings =
+            payload['settings'] as Map<String, dynamic>? ?? {};
+        widget.onSettings?.call(settings);
       case 'keyDown':
         _injectPointerDown();
       case 'keyUp':
         _injectPointerUp();
-      case 'willAppear':
       case 'didReceiveSettings':
         final settings =
             payload['settings'] as Map<String, dynamic>? ?? {};
         widget.onSettings?.call(settings);
+      case 'willDisappear':
+        _unregister();
     }
   }
 
@@ -112,7 +152,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
         kind: PointerDeviceKind.touch,
       ),
     );
-    _requestFrame();
+    _markDirty();
   }
 
   void _injectPointerUp() {
@@ -127,7 +167,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
         kind: PointerDeviceKind.touch,
       ),
     );
-    _requestFrame();
+    _markDirty();
   }
 
   Offset _keyCenter() {
@@ -140,9 +180,11 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
         );
   }
 
-  void _requestFrame() {
+  void _markDirty() {
+    final id = _contextId;
+    if (id == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      StreamDeckScope.of(context).captureService.requestFrame();
+      StreamDeckScope.of(context).captureService.markDirty(id);
     });
   }
 
@@ -155,16 +197,19 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
       top: origin.dy,
       width: StreamDeckLayout.keySize,
       height: StreamDeckLayout.keySize,
-      child: widget.child,
+      child: RepaintBoundary(
+        key: _boundaryKey,
+        child: widget.child,
+      ),
     );
   }
 }
 
 /// A single encoder/dial slot on the Stream Deck touchscreen strip.
 ///
-/// Positions itself inside a [Stack] based on column index. Subscribes
-/// to [StreamDeckClient.events] and calls the matching callback when
-/// events arrive.
+/// Positions itself inside a [Stack] based on column index. Wraps child
+/// in a [RepaintBoundary] for per-tile capture. Subscribes to events
+/// and calls the matching callback.
 class StreamDeckDial extends StatefulWidget {
   const StreamDeckDial({
     super.key,
@@ -190,7 +235,9 @@ class StreamDeckDial extends StatefulWidget {
 }
 
 class _StreamDeckDialState extends State<StreamDeckDial> {
+  final _boundaryKey = GlobalKey();
   StreamSubscription<Map<String, dynamic>>? _sub;
+  String? _contextId;
 
   @override
   void didChangeDependencies() {
@@ -198,12 +245,43 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
     _sub?.cancel();
     final scope = StreamDeckScope.of(context);
     _sub = scope.client.events.listen(_onEvent);
+    _updateRegistration(scope);
   }
 
   @override
   void dispose() {
+    _unregister();
     _sub?.cancel();
     super.dispose();
+  }
+
+  void _updateRegistration(StreamDeckScope scope) {
+    final newId = _findContextId(scope.client);
+    if (newId == _contextId) return;
+    _unregister();
+    _contextId = newId;
+    if (newId != null) {
+      scope.captureService.registerTile(newId, _boundaryKey);
+    }
+  }
+
+  void _unregister() {
+    if (_contextId != null) {
+      StreamDeckScope.of(context)
+          .captureService
+          .unregisterTile(_contextId!);
+      _contextId = null;
+    }
+  }
+
+  String? _findContextId(StreamDeckClient client) {
+    for (final entry in client.activeContexts.entries) {
+      final ac = entry.value;
+      if (ac.isEncoder && ac.column == widget.col) {
+        return entry.key;
+      }
+    }
+    return null;
   }
 
   void _onEvent(Map<String, dynamic> msg) {
@@ -217,17 +295,22 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
     if (col != widget.col) return;
 
     switch (event) {
+      case 'willAppear':
+        _updateRegistration(StreamDeckScope.of(context));
+        final settings =
+            payload['settings'] as Map<String, dynamic>? ?? {};
+        widget.onSettings?.call(settings);
       case 'dialRotate':
         final ticks =
             (payload['ticks'] as num?)?.toInt() ?? 0;
         widget.onDialRotate?.call(ticks);
-        _requestFrame();
+        _markDirty();
       case 'dialDown':
         widget.onDialDown?.call();
-        _requestFrame();
+        _markDirty();
       case 'dialUp':
         widget.onDialUp?.call();
-        _requestFrame();
+        _markDirty();
       case 'touchTap':
         final tapPos = payload['tapPos'] as List<dynamic>?;
         final pos = tapPos != null && tapPos.length >= 2
@@ -240,18 +323,21 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
                 StreamDeckLayout.touchHeight / 2,
               );
         widget.onTouchTap?.call(pos);
-        _requestFrame();
-      case 'willAppear':
+        _markDirty();
       case 'didReceiveSettings':
         final settings =
             payload['settings'] as Map<String, dynamic>? ?? {};
         widget.onSettings?.call(settings);
+      case 'willDisappear':
+        _unregister();
     }
   }
 
-  void _requestFrame() {
+  void _markDirty() {
+    final id = _contextId;
+    if (id == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      StreamDeckScope.of(context).captureService.requestFrame();
+      StreamDeckScope.of(context).captureService.markDirty(id);
     });
   }
 
@@ -262,7 +348,10 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
       top: StreamDeckLayout.touchTop,
       width: StreamDeckLayout.touchSlotWidth,
       height: StreamDeckLayout.touchHeight,
-      child: widget.child,
+      child: RepaintBoundary(
+        key: _boundaryKey,
+        child: widget.child,
+      ),
     );
   }
 }
