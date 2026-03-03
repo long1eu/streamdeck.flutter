@@ -11,24 +11,21 @@ class StreamDeckApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      key: controller.capture.boundaryKey,
-      child: SizedBox(
-        width: StreamDeckLayout.canvasWidth,
-        height: StreamDeckLayout.canvasHeight,
-        child: StreamDeckScope(
-          client: controller.client,
-          captureService: controller.capture,
-          child: MaterialApp(
-            title: 'SD Flutter Display',
-            debugShowCheckedModeBanner: false,
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: Colors.deepPurple,
-              ),
+    return SizedBox(
+      width: StreamDeckLayout.canvasWidth,
+      height: StreamDeckLayout.canvasHeight,
+      child: StreamDeckScope(
+        client: controller.client,
+        captureService: controller.capture,
+        child: MaterialApp(
+          title: 'SD Flutter Display',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: Colors.deepPurple,
             ),
-            home: const SamplePage(),
           ),
+          home: const SamplePage(),
         ),
       ),
     );
