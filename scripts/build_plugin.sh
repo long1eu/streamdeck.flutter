@@ -13,8 +13,12 @@ echo "Assembling sdPlugin bundle..."
 rm -rf "$OUTPUT_DIR"
 mkdir -p "$OUTPUT_DIR"
 
-cp "${PROJECT_DIR}/streamdeck-plugin/manifest.json" "$OUTPUT_DIR/"
+cp "${PROJECT_DIR}/streamdeck/manifest.json" "$OUTPUT_DIR/"
 cp -R "${PROJECT_DIR}/assets" "$OUTPUT_DIR/"
 cp -R "${PROJECT_DIR}/build/macos/Build/Products/Release/flutter_remote_display.app" "$OUTPUT_DIR/"
+
+# Link and restart
+streamdeck link "$OUTPUT_DIR"
+streamdeck restart "$PLUGIN_ID"
 
 echo "Done: ${OUTPUT_DIR}"

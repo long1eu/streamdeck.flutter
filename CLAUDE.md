@@ -24,7 +24,7 @@ lib/
     stream_deck_client.dart          # WebSocket client, SD protocol, context tracking
     frame_capture_service.dart       # RepaintBoundary capture, tile slicing, change detection
     input_injection_service.dart     # SD event → Flutter gesture mapping, layout constants
-streamdeck-plugin/
+streamdeck/
   manifest.json                      # SD plugin manifest (Keypad + Encoder actions)
 assets/
   imgs/                              # Plugin/action icons
