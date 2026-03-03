@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -66,7 +67,6 @@ class FrameCaptureService {
   void requestFrame() {
     if (_requestPending) return;
     _requestPending = true;
-    _tileHashes.clear();
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _requestPending = false;
       _captureFrame();
@@ -93,9 +93,6 @@ class FrameCaptureService {
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _frameScheduled = false;
       if (!_capturing) return;
-      if (_continuousRequestors > 0) {
-        _tileHashes.clear();
-      }
       _captureFrame();
       _scheduleFrameCheck();
     });
@@ -114,58 +111,132 @@ class FrameCaptureService {
 
     final sw = Stopwatch()..start();
     final image = await boundary.toImage(pixelRatio: 2.0);
-    _log.info('image size: ${image.width}x${image.height}');
     final captureMs = sw.elapsedMilliseconds;
 
+    // Get raw RGBA once — used to hash tile regions cheaply.
     sw.reset();
+    final rawData = await image.toByteData(
+      format: ui.ImageByteFormat.rawRgba,
+    );
+    final rawMs = sw.elapsedMilliseconds;
+
+    if (rawData == null) {
+      image.dispose();
+      return;
+    }
+
+    final rawBytes = rawData.buffer.asUint8List();
+    final stride = image.width * 4; // bytes per row (RGBA)
+
+    // Check which tiles changed, PNG-encode only those.
+    sw.reset();
+    var sent = 0;
     for (final entry in _regions.entries) {
-      await _sliceTile(image, entry.key, entry.value);
+      final changed = await _sliceTile(
+        image,
+        rawBytes,
+        stride,
+        entry.key,
+        entry.value,
+      );
+      if (changed) sent++;
     }
     final sliceMs = sw.elapsedMilliseconds;
 
     image.dispose();
-    _log.info('frame: capture=${captureMs}ms slice=${sliceMs}ms total=${captureMs + sliceMs}ms');
+    _log.fine(
+      'frame: capture=${captureMs}ms raw=${rawMs}ms '
+      'slice=${sliceMs}ms sent=$sent/${_regions.length}',
+    );
   }
 
-  Future<void> _sliceTile(ui.Image fullImage, String contextId, TileRegion region) async {
+  /// Returns true if the tile was sent (i.e., it changed).
+  Future<bool> _sliceTile(
+    ui.Image fullImage,
+    Uint8List rawBytes,
+    int stride,
+    String contextId,
+    TileRegion region,
+  ) async {
     final rect = region.rect;
-    final pixelRect = ui.Rect.fromLTWH(rect.left * 2.0, rect.top * 2.0, rect.width * 2.0, rect.height * 2.0);
+    final left = (rect.left * 2.0).toInt().clamp(0, fullImage.width);
+    final top = (rect.top * 2.0).toInt().clamp(0, fullImage.height);
+    final w = (rect.width * 2.0).toInt().clamp(
+          0,
+          fullImage.width - left,
+        );
+    final h = (rect.height * 2.0).toInt().clamp(
+          0,
+          fullImage.height - top,
+        );
 
-    final srcLeft = pixelRect.left.toInt().clamp(0, fullImage.width);
-    final srcTop = pixelRect.top.toInt().clamp(0, fullImage.height);
-    final srcWidth = pixelRect.width.toInt().clamp(0, fullImage.width - srcLeft);
-    final srcHeight = pixelRect.height.toInt().clamp(0, fullImage.height - srcTop);
+    if (w <= 0 || h <= 0) return false;
 
-    if (srcWidth <= 0 || srcHeight <= 0) {
-      return;
-    }
+    // Hash raw RGBA pixels for this region (fast, no encoding).
+    final hash = _hashRegion(rawBytes, stride, left, top, w, h);
+    if (_tileHashes[contextId] == hash) return false;
+    _tileHashes[contextId] = hash;
 
+    // Only PNG-encode tiles that actually changed.
     final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder, Rect.fromLTWH(0, 0, pixelRect.width, pixelRect.height));
-
+    final canvas = Canvas(
+      recorder,
+      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+    );
     canvas.drawImageRect(
       fullImage,
-      Rect.fromLTWH(srcLeft.toDouble(), srcTop.toDouble(), srcWidth.toDouble(), srcHeight.toDouble()),
-      Rect.fromLTWH(0, 0, pixelRect.width, pixelRect.height),
+      Rect.fromLTWH(
+        left.toDouble(),
+        top.toDouble(),
+        w.toDouble(),
+        h.toDouble(),
+      ),
+      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
       Paint(),
     );
 
     final picture = recorder.endRecording();
-    final tileImage = await picture.toImage(pixelRect.width.toInt(), pixelRect.height.toInt());
+    final tileImage = await picture.toImage(w, h);
     picture.dispose();
 
-    final byteData = await tileImage.toByteData(format: ui.ImageByteFormat.png);
+    final pngData = await tileImage.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
     tileImage.dispose();
 
-    if (byteData == null) return;
+    if (pngData == null) return false;
 
-    final bytes = byteData.buffer.asUint8List();
-    final hash = bytes.fold<int>(0, (h, b) => h * 31 + b);
+    final pngBytes = pngData.buffer.asUint8List();
+    _tileController.add(
+      TileFrame(
+        contextId: contextId,
+        base64Png: base64Encode(pngBytes),
+      ),
+    );
+    return true;
+  }
 
-    if (_tileHashes[contextId] == hash) return;
-    _tileHashes[contextId] = hash;
-
-    _tileController.add(TileFrame(contextId: contextId, base64Png: base64Encode(bytes)));
+  /// FNV-1a hash over the raw RGBA pixels of a sub-rect.
+  static int _hashRegion(
+    Uint8List rawBytes,
+    int stride,
+    int left,
+    int top,
+    int w,
+    int h,
+  ) {
+    const fnvOffset = 0x811c9dc5;
+    const fnvPrime = 0x01000193;
+    var hash = fnvOffset;
+    final rowBytes = w * 4;
+    for (var row = 0; row < h; row++) {
+      final rowStart = (top + row) * stride + left * 4;
+      for (var i = 0; i < rowBytes; i++) {
+        hash ^= rawBytes[rowStart + i];
+        hash = (hash * fnvPrime) & 0xFFFFFFFF;
+      }
+    }
+    return hash;
   }
 
   RenderRepaintBoundary? _findBoundary() {

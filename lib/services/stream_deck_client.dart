@@ -7,12 +7,7 @@ import 'package:logging/logging.dart';
 final _log = Logger('StreamDeckClient');
 
 class StreamDeckClient {
-  StreamDeckClient({
-    required this.port,
-    required this.pluginUUID,
-    required this.registerEvent,
-    required this.info,
-  });
+  StreamDeckClient({required this.port, required this.pluginUUID, required this.registerEvent, required this.info});
 
   factory StreamDeckClient.fromArgs(List<String> args) {
     int? port;
@@ -33,22 +28,11 @@ class StreamDeckClient {
       }
     }
 
-    if (port == null ||
-        pluginUUID == null ||
-        registerEvent == null ||
-        info == null) {
-      throw ArgumentError(
-        'Missing required SD args: '
-        '-port, -pluginUUID, -registerEvent, -info',
-      );
+    if (port == null || pluginUUID == null || registerEvent == null || info == null) {
+      throw ArgumentError('Missing required SD args: -port, -pluginUUID, -registerEvent, -info');
     }
 
-    return StreamDeckClient(
-      port: port,
-      pluginUUID: pluginUUID,
-      registerEvent: registerEvent,
-      info: info,
-    );
+    return StreamDeckClient(port: port, pluginUUID: pluginUUID, registerEvent: registerEvent, info: info);
   }
 
   final int port;
@@ -58,13 +42,13 @@ class StreamDeckClient {
 
   WebSocket? _socket;
   final _contexts = <String, ActionContext>{};
-  final _eventController =
-      StreamController<Map<String, dynamic>>.broadcast();
+  final _eventController = StreamController<Map<String, dynamic>>.broadcast();
   void Function()? onDisconnect;
 
   Stream<Map<String, dynamic>> get events => _eventController.stream;
-  Map<String, ActionContext> get activeContexts =>
-      Map.unmodifiable(_contexts);
+
+  Map<String, ActionContext> get activeContexts => Map.unmodifiable(_contexts);
+
   bool get isConnected => _socket != null;
 
   Future<void> connect() async {
@@ -77,10 +61,7 @@ class StreamDeckClient {
     }
     _log.info('Connected to Stream Deck on port $port');
 
-    _socket!.add(jsonEncode({
-      'event': registerEvent,
-      'uuid': pluginUUID,
-    }));
+    _socket!.add(jsonEncode({'event': registerEvent, 'uuid': pluginUUID}));
     _log.info('Sent registration: $registerEvent');
 
     _socket!.listen(
@@ -93,37 +74,23 @@ class StreamDeckClient {
     );
   }
 
-  void setImage({
-    required String context,
-    required String base64Png,
-  }) {
+  void setImage({required String context, required String base64Png}) {
     _send({
       'event': 'setImage',
       'context': context,
-      'payload': {
-        'image': 'data:image/png;base64,$base64Png',
-        'target': 0,
-      },
+      'payload': {'image': 'data:image/png;base64,$base64Png', 'target': 0},
     });
   }
 
-  void setFeedback({
-    required String context,
-    required String base64Png,
-  }) {
+  void setFeedback({required String context, required String base64Png}) {
     _send({
       'event': 'setFeedback',
       'context': context,
-      'payload': {
-        'canvas': 'data:image/png;base64,$base64Png',
-      },
+      'payload': {'canvas': 'data:image/png;base64,$base64Png'},
     });
   }
 
-  void setFeedbackLayout({
-    required String context,
-    required String layout,
-  }) {
+  void setFeedbackLayout({required String context, required String layout}) {
     _send({
       'event': 'setFeedbackLayout',
       'context': context,
@@ -181,15 +148,12 @@ class StreamDeckClient {
     final payload = msg['payload'] as Map<String, dynamic>?;
     if (context == null || payload == null) return;
 
-    final controller =
-        payload['controller'] as String? ?? 'Keypad';
-    final coords =
-        payload['coordinates'] as Map<String, dynamic>? ?? {};
+    final controller = payload['controller'] as String? ?? 'Keypad';
+    final coords = payload['coordinates'] as Map<String, dynamic>? ?? {};
     final col = (coords['column'] as num?)?.toInt() ?? 0;
     final row = (coords['row'] as num?)?.toInt() ?? 0;
 
-    final settings =
-        payload['settings'] as Map<String, dynamic>? ?? {};
+    final settings = payload['settings'] as Map<String, dynamic>? ?? {};
     _contexts[context] = ActionContext(
       contextId: context,
       action: msg['action'] as String? ?? '',
@@ -204,10 +168,7 @@ class StreamDeckClient {
     );
 
     if (controller == 'Encoder') {
-      setFeedbackLayout(
-        context: context,
-        layout: 'assets/layouts/canvas.json',
-      );
+      setFeedbackLayout(context: context, layout: 'assets/layouts/canvas.json');
     }
   }
 
@@ -217,8 +178,7 @@ class StreamDeckClient {
     if (context == null || payload == null) return;
     final existing = _contexts[context];
     if (existing == null) return;
-    final settings =
-        payload['settings'] as Map<String, dynamic>? ?? {};
+    final settings = payload['settings'] as Map<String, dynamic>? ?? {};
     _contexts[context] = existing.copyWith(settings: settings);
     _log.info('Settings updated: context=$context');
   }
@@ -256,6 +216,7 @@ class ActionContext {
   final Map<String, dynamic> settings;
 
   bool get isKeypad => controller == 'Keypad';
+
   bool get isEncoder => controller == 'Encoder';
 
   ActionContext copyWith({Map<String, dynamic>? settings}) {
