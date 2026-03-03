@@ -49,6 +49,8 @@ class _StreamDeckAppState extends State<StreamDeckApp> {
 
       switch (event) {
         case 'willAppear':
+          _onWillAppear(msg);
+          _rebuildRegions();
         case 'willDisappear':
           _rebuildRegions();
         case 'keyUp':
@@ -65,6 +67,19 @@ class _StreamDeckAppState extends State<StreamDeckApp> {
       sdLog('Starting frame capture');
       _captureService.start();
     });
+  }
+
+  void _onWillAppear(Map<String, dynamic> msg) {
+    final context = msg['context'] as String?;
+    final payload =
+        msg['payload'] as Map<String, dynamic>? ?? {};
+    final controller = payload['controller'] as String? ?? '';
+    if (context != null && controller == 'Encoder') {
+      widget.client.setFeedbackLayout(
+        context: context,
+        layout: 'layouts/canvas.json',
+      );
+    }
   }
 
   void _rebuildRegions() {

@@ -42,22 +42,40 @@ class SamplePageState extends State<SamplePage> {
     const cols = StreamDeckLayout.keyCols;
     const rows = StreamDeckLayout.keyRows;
     const size = StreamDeckLayout.keySize;
+    const encW = StreamDeckLayout.encoderWidth;
+    const encH = StreamDeckLayout.encoderHeight;
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SizedBox(
-        width: cols * size,
-        height: rows * size,
-        child: Column(
-          children: List.generate(rows, (row) {
-            return Row(
-              children: List.generate(cols, (col) {
-                final index = row * cols + col;
-                return _buildKey(col, row, index);
+      body: Column(
+        children: [
+          SizedBox(
+            width: cols * size,
+            height: rows * size,
+            child: Column(
+              children: List.generate(rows, (row) {
+                return Row(
+                  children: List.generate(cols, (col) {
+                    final index = row * cols + col;
+                    return _buildKey(col, row, index);
+                  }),
+                );
               }),
-            );
-          }),
-        ),
+            ),
+          ),
+          SizedBox(
+            height: encH,
+            child: Row(
+              children: List.generate(4, (i) {
+                return SizedBox(
+                  width: encW,
+                  height: encH,
+                  child: _buildEncoder(i),
+                );
+              }),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -112,6 +130,95 @@ class SamplePageState extends State<SamplePage> {
           color: color,
           fontSize: 56,
           fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  static const _encoderConfigs = [
+    (
+      label: 'VOL',
+      icon: Icons.volume_up,
+      color: Color(0xFF1E88E5),
+      value: 0.7,
+    ),
+    (
+      label: 'BRT',
+      icon: Icons.brightness_6,
+      color: Color(0xFFFB8C00),
+      value: 0.5,
+    ),
+    (
+      label: 'BAL',
+      icon: Icons.tune,
+      color: Color(0xFF43A047),
+      value: 0.3,
+    ),
+    (
+      label: 'MIC',
+      icon: Icons.mic,
+      color: Color(0xFFE53935),
+      value: 0.9,
+    ),
+  ];
+
+  Widget _buildEncoder(int index) {
+    final cfg = _encoderConfigs[index];
+    return Container(
+      margin: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: cfg.color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: cfg.color.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: 8),
+          Icon(cfg.icon, size: 28, color: cfg.color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  cfg.label,
+                  style: TextStyle(
+                    color: cfg.color,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _encoderBar(cfg.color, cfg.value),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '${(cfg.value * 100).toInt()}%',
+            style: TextStyle(
+              color: cfg.color.withValues(alpha: 0.8),
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+
+  Widget _encoderBar(Color color, double value) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        height: 8,
+        child: LinearProgressIndicator(
+          value: value,
+          backgroundColor: color.withValues(alpha: 0.15),
+          valueColor: AlwaysStoppedAnimation(color),
         ),
       ),
     );
