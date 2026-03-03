@@ -25,10 +25,12 @@ lib/
     frame_capture_service.dart       # RepaintBoundary capture, tile slicing, change detection
     input_injection_service.dart     # SD event → Flutter gesture mapping, layout constants
 streamdeck-plugin/
-  com.long1eu.flutter-display.sdPlugin/
-    manifest.json                    # SD plugin manifest (Keypad + Encoder actions)
-    layouts/canvas.json              # Full-canvas pixmap layout for encoder touchscreen
-    imgs/                            # Placeholder plugin/action icons
+  manifest.json                      # SD plugin manifest (Keypad + Encoder actions)
+assets/
+  imgs/                              # Plugin/action icons
+  layouts/canvas.json                # Full-canvas pixmap layout for encoder touchscreen
+scripts/
+  build_plugin.sh                    # Assembles .sdPlugin bundle in build/
 macos/Runner/
   MainFlutterWindow.swift            # Always-hidden window (headless plugin)
 test_client.dart                     # Mock SD WebSocket server for testing
@@ -82,18 +84,12 @@ dart run test_client.dart
 
 ## SD Plugin Bundle
 
-To install, copy the built `.app` into the `.sdPlugin` folder and install:
-
 ```bash
-# Build the app
-flutter build macos
-
-# Copy into plugin bundle
-cp -R build/macos/Build/Products/Release/flutter_remote_display.app \
-  streamdeck-plugin/com.long1eu.flutter-display.sdPlugin/
+# Build and assemble the .sdPlugin bundle
+bash scripts/build_plugin.sh
 
 # Install (symlink into SD plugins dir)
-ln -sf "$(pwd)/streamdeck-plugin/com.long1eu.flutter-display.sdPlugin" \
+ln -sf "$(pwd)/build/com.long1eu.flutter-display.sdPlugin" \
   ~/Library/Application\ Support/com.elgato.StreamDeck/Plugins/com.long1eu.flutter-display.sdPlugin
 ```
 

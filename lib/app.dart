@@ -78,7 +78,7 @@ class _StreamDeckAppState extends State<StreamDeckApp> {
     if (context != null && controller == 'Encoder') {
       widget.client.setFeedbackLayout(
         context: context,
-        layout: 'layouts/canvas.json',
+        layout: 'assets/layouts/canvas.json',
       );
     }
   }

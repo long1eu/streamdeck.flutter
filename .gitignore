@@ -48,8 +48,5 @@ app.*.map.json
 macos/DerivedData/
 macos/Flutter/ephemeral/
 
-# SD plugin built app (rebuild from source)
-streamdeck-plugin/**/*.app/
-
 # Test artifacts
 test_frame.png

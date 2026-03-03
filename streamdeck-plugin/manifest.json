@@ -2,22 +2,12 @@
   "UUID": "eu.long1.flutter",
   "Author": "long1eu",
   "Name": "long1eu flutter",
-  "CodePathMac": "flutter_remote_display.app/Contents/MacOS/flutter_remote_display",
   "SDKVersion": 3,
   "Description": "Renders Flutter UI on Stream Deck keys and touchscreen",
   "Category": "long1eu",
   "CategoryIcon": "assets/imgs/plugin-icon",
   "Icon": "assets/imgs/marketplace",
   "Version": "0.2.0.0",
-  "OS": [
-    {
-      "Platform": "mac",
-      "MinimumVersion": "10.15"
-    }
-  ],
-  "Software": {
-    "MinimumVersion": "6.9"
-  },
   "Actions": [
     {
       "UUID": "eu.long1.flutter.tapper",
@@ -29,7 +19,7 @@
         "Encoder"
       ],
       "Encoder": {
-        "layout": "layouts/canvas.json",
+        "layout": "assets/layouts/canvas.json",
         "TriggerDescription": {
           "Rotate": "Scroll",
           "Push": "Press",
@@ -45,5 +35,15 @@
         }
       ]
     }
-  ]
+  ],
+  "CodePathMac": "flutter_remote_display.app/Contents/MacOS/flutter_remote_display",
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "10.15"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.9"
+  }
 }
