@@ -84,6 +84,7 @@ class StreamDeckClient {
   final _contexts = BehaviorSubject<Map<String, ActionContext>>.seeded({});
   final _eventController = PublishSubject<Map<String, dynamic>>();
   final _contextStreams = <String, PublishSubject<Map<String, dynamic>>>{};
+  bool _disposed = false;
   bool _shouldReconnect = true;
   int _reconnectAttempts = 0;
   Timer? _reconnectTimer;
@@ -160,7 +161,9 @@ class StreamDeckClient {
     _reconnectTimer = null;
     await _socket?.close();
     _socket = null;
-    _contexts.add({});
+    if (!_disposed) {
+      _contexts.add({});
+    }
     for (final ctrl in _contextStreams.values) {
       ctrl.close();
     }
@@ -168,6 +171,8 @@ class StreamDeckClient {
   }
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
     disconnect();
     _eventController.close();
     _contexts.close();
@@ -214,6 +219,7 @@ class StreamDeckClient {
   }
 
   void _handleWillAppear(Map<String, dynamic> msg) {
+    if (_disposed) return;
     final context = ActionContext.fromJson(msg);
     final updated = Map<String, ActionContext>.of(_contexts.value);
     updated[context.context] = context;
@@ -226,6 +232,7 @@ class StreamDeckClient {
   }
 
   void _handleSettings(Map<String, dynamic> msg) {
+    if (_disposed) return;
     final context = msg['context'] as String?;
     final payload = msg['payload'] as Map<String, dynamic>?;
     if (context == null || payload == null) {
@@ -243,6 +250,7 @@ class StreamDeckClient {
   }
 
   void _handleWillDisappear(Map<String, dynamic> msg) {
+    if (_disposed) return;
     final context = msg['context'] as String?;
     if (context == null) return;
     final updated = Map<String, ActionContext>.of(_contexts.value);
@@ -255,7 +263,9 @@ class StreamDeckClient {
   void _handleDisconnect() {
     _log.info('Disconnected from Stream Deck');
     _socket = null;
-    _contexts.add({});
+    if (!_disposed) {
+      _contexts.add({});
+    }
     for (final ctrl in _contextStreams.values) {
       ctrl.close();
     }

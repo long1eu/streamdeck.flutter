@@ -1,5 +1,5 @@
 export 'package:flutter_remote_display/src/frame_capture_service.dart';
-export 'package:rxdart/rxdart.dart';
+export 'package:rxdart/rxdart.dart' show ValueStream;
 export 'package:flutter_remote_display/src/models.dart';
 export 'package:flutter_remote_display/src/stream_deck_app.dart';
 export 'package:flutter_remote_display/src/stream_deck_client.dart';

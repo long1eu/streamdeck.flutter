@@ -41,6 +41,7 @@ class StreamDeckController {
   final StreamDeckClient client;
   final FrameCaptureService capture;
 
+  bool _disposed = false;
   StreamSubscription<TileFrame>? _tileSub;
 
   Future<void> connect() async {
@@ -87,6 +88,8 @@ class StreamDeckController {
   }
 
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
     _tileSub?.cancel();
     capture.dispose();
     client.dispose();

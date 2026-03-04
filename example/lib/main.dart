@@ -53,6 +53,9 @@ class _ExampleApp extends StatefulWidget {
 }
 
 class _ExampleAppState extends State<_ExampleApp> {
+  // Encoder event subscriptions keyed by context ID.
+  final _encoderSubs = <String, StreamSubscription<StreamDeckEvent>>{};
+
   // Tapper state
   int _counter = 0;
   final _encoderValues = <String, double>{};
@@ -113,6 +116,9 @@ class _ExampleAppState extends State<_ExampleApp> {
 
   @override
   void dispose() {
+    for (final sub in _encoderSubs.values) {
+      sub.cancel();
+    }
     _swTimer?.cancel();
     _sysTimer?.cancel();
     super.dispose();
@@ -191,7 +197,8 @@ class _ExampleAppState extends State<_ExampleApp> {
       contextId: ac.context,
       col: coords.column,
       onCreated: (ctrl) {
-        ctrl.events.listen((event) {
+        _encoderSubs[ac.context]?.cancel();
+        _encoderSubs[ac.context] = ctrl.events.listen((event) {
           if (event is DialRotateEvent) {
             _handleDialRotate(ac.context, event.ticks);
           }
@@ -268,7 +275,8 @@ class _ExampleAppState extends State<_ExampleApp> {
       col: coords.column,
       continuous: true,
       onCreated: (ctrl) {
-        ctrl.events.listen((event) {
+        _encoderSubs[ac.context]?.cancel();
+        _encoderSubs[ac.context] = ctrl.events.listen((event) {
           switch (event) {
             case DialDownEvent():
               _swToggle();
@@ -376,7 +384,8 @@ class _ExampleAppState extends State<_ExampleApp> {
       col: coords.column,
       continuous: true,
       onCreated: (ctrl) {
-        ctrl.events.listen((event) {
+        _encoderSubs[ac.context]?.cancel();
+        _encoderSubs[ac.context] = ctrl.events.listen((event) {
           switch (event) {
             case TouchTapEvent():
             case DialRotateEvent():
