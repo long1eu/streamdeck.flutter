@@ -66,7 +66,7 @@ class _ExampleApp extends StatefulWidget {
 class _ExampleAppState extends State<_ExampleApp> {
   // Tapper state
   int _counter = 0;
-  final _encoderValues = <int, double>{};
+  final _encoderValues = <String, double>{};
 
   // Stopwatch state
   bool _swRunning = false;
@@ -82,7 +82,7 @@ class _ExampleAppState extends State<_ExampleApp> {
   int _diceFace = 1;
   final _random = Random();
 
-  static const _keyColors = [
+  static const _defaultColors = [
     Color(0xFFE53935),
     Color(0xFF8E24AA),
     Color(0xFF1E88E5),
@@ -93,23 +93,34 @@ class _ExampleAppState extends State<_ExampleApp> {
     Color(0xFFD81B60),
   ];
 
-  static const _keyConfigs = [
-    (icon: null, label: null),
-    (icon: Icons.remove, label: 'SUB'),
-    (icon: Icons.add, label: 'ADD'),
-    (icon: Icons.refresh, label: 'RESET'),
-    (icon: Icons.grid_view, label: 'GRID'),
-    (icon: Icons.devices, label: 'SD+'),
-    (icon: Icons.flutter_dash, label: 'Flutter'),
-    (icon: Icons.wifi, label: 'LIVE'),
-  ];
+  static const _iconMap = <String, IconData>{
+    'add': Icons.add,
+    'remove': Icons.remove,
+    'refresh': Icons.refresh,
+    'grid_view': Icons.grid_view,
+    'devices': Icons.devices,
+    'flutter_dash': Icons.flutter_dash,
+    'wifi': Icons.wifi,
+    'volume_up': Icons.volume_up,
+    'brightness_6': Icons.brightness_6,
+    'tune': Icons.tune,
+    'mic': Icons.mic,
+  };
 
-  static const _encoderConfigs = [
-    (label: 'VOL', icon: Icons.volume_up, color: Color(0xFF1E88E5)),
-    (label: 'BRT', icon: Icons.brightness_6, color: Color(0xFFFB8C00)),
-    (label: 'BAL', icon: Icons.tune, color: Color(0xFF43A047)),
-    (label: 'MIC', icon: Icons.mic, color: Color(0xFFE53935)),
-  ];
+  /// Resolve color from settings or derive a stable default from contextId.
+  static Color _colorFor(ActionContext ac) {
+    final hex = ac.settings['color'] as String?;
+    if (hex != null && hex.length == 6) {
+      final value = int.tryParse(hex, radix: 16);
+      if (value != null) return Color(0xFF000000 | value);
+    }
+    return _defaultColors[ac.contextId.hashCode.abs() % _defaultColors.length];
+  }
+
+  static IconData _iconFor(String? name, {IconData fallback = Icons.help}) {
+    if (name == null) return fallback;
+    return _iconMap[name] ?? fallback;
+  }
 
   @override
   void dispose() {
@@ -120,39 +131,40 @@ class _ExampleAppState extends State<_ExampleApp> {
 
   // --- Tapper ---
 
-  void _handleKeyTap(int col, int row) {
-    final index = row * 4 + col;
-    switch (index) {
-      case 1:
+  void _handleKeyTap(ActionContext ac) {
+    final role = ac.settings['role'] as String? ?? 'counter';
+    switch (role) {
+      case 'sub':
         setState(() => _counter--);
-      case 2:
+      case 'add':
         setState(() => _counter++);
-      case 3:
+      case 'reset':
         setState(() => _counter = 0);
     }
   }
 
-  void _handleDialRotate(int col, int ticks) {
+  void _handleDialRotate(String contextId, int ticks) {
     setState(() {
-      final current = _encoderValues[col] ?? 0.5;
-      _encoderValues[col] = (current + ticks * 0.05).clamp(0.0, 1.0);
+      final current = _encoderValues[contextId] ?? 0.5;
+      _encoderValues[contextId] = (current + ticks * 0.05).clamp(0.0, 1.0);
     });
   }
 
   Widget _buildTapperKey(BuildContext context, ActionContext ac) {
-    final index = ac.row * 4 + ac.column;
-    final color = _keyColors[index % _keyColors.length];
-    final cfg = _keyConfigs[index % _keyConfigs.length];
+    final color = _colorFor(ac);
+    final role = ac.settings['role'] as String? ?? 'counter';
 
     final Widget child;
-    if (cfg.icon == null) {
+    if (role == 'counter') {
       child = CounterDisplayKey(counter: _counter, color: color);
     } else {
-      child = IconLabelKey(icon: cfg.icon!, label: cfg.label!, color: color);
+      final label = ac.settings['label'] as String? ?? role.toUpperCase();
+      final icon = _iconFor(ac.settings['icon'] as String?, fallback: Icons.touch_app);
+      child = IconLabelKey(icon: icon, label: label, color: color);
     }
 
     return GestureDetector(
-      onTap: () => _handleKeyTap(ac.column, ac.row),
+      onTap: () => _handleKeyTap(ac),
       child: Container(
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.15),
@@ -165,17 +177,19 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   Widget _buildTapperEncoder(BuildContext context, ActionContext ac) {
-    final cfg = _encoderConfigs[ac.column % _encoderConfigs.length];
-    final value = _encoderValues[ac.column] ?? 0.5;
+    final color = _colorFor(ac);
+    final label = ac.settings['label'] as String? ?? 'VOL';
+    final icon = _iconFor(ac.settings['icon'] as String?, fallback: Icons.volume_up);
+    final value = _encoderValues[ac.contextId] ?? 0.5;
     return StreamDeckDial(
       key: ValueKey('enc_${ac.contextId}'),
       contextId: ac.contextId,
       col: ac.column,
-      onDialRotate: (ticks) => _handleDialRotate(ac.column, ticks),
+      onDialRotate: (ticks) => _handleDialRotate(ac.contextId, ticks),
       child: EncoderDial(
-        label: cfg.label,
-        icon: cfg.icon,
-        color: cfg.color,
+        label: label,
+        icon: icon,
+        color: color,
         value: value,
       ),
     );
@@ -184,9 +198,7 @@ class _ExampleAppState extends State<_ExampleApp> {
   // --- Clock ---
 
   Widget _buildClockKey(BuildContext context, ActionContext ac) {
-    final index = ac.row * 4 + ac.column;
-    final color = _keyColors[index % _keyColors.length];
-    return ClockKey(color: color);
+    return ClockKey(color: _colorFor(ac));
   }
 
   // --- Stopwatch ---
@@ -299,11 +311,13 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   Widget _buildSystemKey(BuildContext context, ActionContext ac) {
-    final index = ac.row * 4 + ac.column;
-    final color = _keyColors[index % _keyColors.length];
+    final color = _colorFor(ac);
+    final metric = ac.settings['metric'] as String? ?? 'cpu';
+    final value = metric == 'mem' ? _memPercent : _cpuPercent;
+    final label = metric == 'mem' ? 'MEM' : 'CPU';
     return GestureDetector(
       onTap: _sysRefresh,
-      child: SystemKey(value: _cpuPercent, label: 'CPU', color: color),
+      child: SystemKey(value: value, label: label, color: color),
     );
   }
 
@@ -318,7 +332,7 @@ class _ExampleAppState extends State<_ExampleApp> {
       child: SystemDial(
         cpuPercent: _cpuPercent,
         memPercent: _memPercent,
-        color: const Color(0xFF1E88E5),
+        color: _colorFor(ac),
       ),
     );
   }
@@ -333,11 +347,9 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   Widget _buildDiceKey(BuildContext context, ActionContext ac) {
-    final index = ac.row * 4 + ac.column;
-    final color = _keyColors[index % _keyColors.length];
     return GestureDetector(
       onTap: _rollDice,
-      child: DiceKey(face: _diceFace, color: color),
+      child: DiceKey(face: _diceFace, color: _colorFor(ac)),
     );
   }
 
