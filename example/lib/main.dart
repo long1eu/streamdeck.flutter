@@ -72,13 +72,11 @@ class _ExampleAppState extends State<_ExampleApp> {
   bool _swRunning = false;
   Duration _swElapsed = Duration.zero;
   Timer? _swTimer;
-  FrameCaptureService? _swCapture;
 
   // System monitor state
   double _cpuPercent = 0.0;
   double _memPercent = 0.0;
   Timer? _sysTimer;
-  FrameCaptureService? _sysCapture;
 
   // Dice state
   int _diceFace = 1;
@@ -116,9 +114,7 @@ class _ExampleAppState extends State<_ExampleApp> {
   @override
   void dispose() {
     _swTimer?.cancel();
-    _swCapture?.stopContinuousCapture();
     _sysTimer?.cancel();
-    _sysCapture?.stopContinuousCapture();
     super.dispose();
   }
 
@@ -206,11 +202,9 @@ class _ExampleAppState extends State<_ExampleApp> {
             });
           },
         );
-        _swCapture?.startContinuousCapture();
       } else {
         _swTimer?.cancel();
         _swTimer = null;
-        _swCapture?.stopContinuousCapture();
       }
     });
   }
@@ -221,7 +215,6 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   Widget _buildStopwatchKey(BuildContext context, ActionContext ac) {
-    _swCapture ??= StreamDeckScope.of(context).captureService;
     return GestureDetector(
       onTap: _swToggle,
       child: StopwatchKey(elapsed: _swElapsed, running: _swRunning),
@@ -229,10 +222,10 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   Widget _buildStopwatchEncoder(BuildContext context, ActionContext ac) {
-    _swCapture ??= StreamDeckScope.of(context).captureService;
     return StreamDeckDial(
       key: ValueKey('sw_enc_${ac.column}'),
       col: ac.column,
+      continuous: true,
       onDialDown: _swToggle,
       onDialRotate: (ticks) {
         if (!_swRunning && ticks != 0) _swReset();
@@ -245,30 +238,52 @@ class _ExampleAppState extends State<_ExampleApp> {
 
   void _sysRefresh() async {
     try {
-      final result = await Process.run('ps', ['-A', '-o', '%cpu,%mem']);
-      final lines = (result.stdout as String).split('\n').skip(1);
-      var totalCpu = 0.0;
-      var totalMem = 0.0;
-      for (final line in lines) {
-        final parts = line.trim().split(RegExp(r'\s+'));
-        if (parts.length < 2) continue;
-        totalCpu += double.tryParse(parts[0]) ?? 0;
-        totalMem += double.tryParse(parts[1]) ?? 0;
+      final results = await Future.wait([
+        Process.run('sysctl', ['-n', 'vm.loadavg']),
+        Process.run('sysctl', ['-n', 'hw.ncpu']),
+        Process.run('vm_stat', []),
+      ]);
+
+      // CPU: load average / ncpu → percentage
+      final loadStr = (results[0].stdout as String).trim();
+      final loadMatch = RegExp(r'[\d.]+').firstMatch(loadStr);
+      final load = double.tryParse(loadMatch?.group(0) ?? '') ?? 0;
+      final ncpu = int.tryParse(
+            (results[1].stdout as String).trim(),
+          ) ??
+          1;
+      final cpu = (load / ncpu).clamp(0.0, 1.0);
+
+      // Memory: vm_stat pages → used/total ratio
+      final vmLines = (results[2].stdout as String).split('\n');
+      int pages(String label) {
+        for (final line in vmLines) {
+          if (line.contains(label)) {
+            final m = RegExp(r'(\d+)').firstMatch(line);
+            return int.tryParse(m?.group(1) ?? '') ?? 0;
+          }
+        }
+        return 0;
       }
+
+      final free = pages('Pages free');
+      final active = pages('Pages active');
+      final wired = pages('Pages wired');
+      final total = free + active + wired;
+      final mem = total > 0 ? ((active + wired) / total) : 0.0;
+
       if (!mounted) return;
       setState(() {
-        _cpuPercent = (totalCpu / 100).clamp(0.0, 1.0);
-        _memPercent = (totalMem / 100).clamp(0.0, 1.0);
+        _cpuPercent = cpu;
+        _memPercent = mem.clamp(0.0, 1.0);
       });
     } on ProcessException {
-      // Silently ignore on platforms where ps is unavailable.
+      // Silently ignore on platforms where commands are unavailable.
     }
   }
 
-  void _ensureSysTimer(BuildContext context) {
+  void _ensureSysTimer() {
     if (_sysTimer != null) return;
-    _sysCapture = StreamDeckScope.of(context).captureService;
-    _sysCapture?.startContinuousCapture();
     _sysRefresh();
     _sysTimer = Timer.periodic(
       const Duration(seconds: 2),
@@ -277,7 +292,7 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   Widget _buildSystemKey(BuildContext context, ActionContext ac) {
-    _ensureSysTimer(context);
+    _ensureSysTimer();
     final index = ac.row * 4 + ac.column;
     final color = _keyColors[index % _keyColors.length];
     return GestureDetector(
@@ -287,10 +302,11 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   Widget _buildSystemEncoder(BuildContext context, ActionContext ac) {
-    _ensureSysTimer(context);
+    _ensureSysTimer();
     return StreamDeckDial(
       key: ValueKey('sys_enc_${ac.column}'),
       col: ac.column,
+      continuous: true,
       onTouchTap: (_) => _sysRefresh(),
       onDialRotate: (_) => _sysRefresh(),
       child: SystemDial(
@@ -340,6 +356,7 @@ class _ExampleAppState extends State<_ExampleApp> {
             _stopwatch: _buildStopwatchEncoder,
             _system: _buildSystemEncoder,
           },
+          continuousKeys: const {_clock, _stopwatch, _system},
         );
       },
     );

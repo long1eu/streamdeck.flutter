@@ -25,11 +25,13 @@ class StreamDeckRouter extends StatelessWidget {
     required this.contexts,
     this.keyBuilders = const {},
     this.encoderBuilders = const {},
+    this.continuousKeys = const {},
   });
 
   final Map<String, ActionContext> contexts;
   final Map<String, KeyBuilder> keyBuilders;
   final Map<String, EncoderBuilder> encoderBuilders;
+  final Set<String> continuousKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +50,7 @@ class StreamDeckRouter extends StatelessWidget {
       key: ValueKey('key_${ac.column}_${ac.row}'),
       col: ac.column,
       row: ac.row,
+      continuous: continuousKeys.contains(ac.action),
       child: builder(context, ac),
     );
   }
