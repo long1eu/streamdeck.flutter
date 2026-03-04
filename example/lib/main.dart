@@ -38,7 +38,6 @@ void main(List<String> args) {
     exit(1);
   }
   controller.connect();
-
   _log.info('Starting StreamDeckApp');
   runApp(_ExampleApp(controller: controller));
 }

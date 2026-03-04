@@ -104,6 +104,7 @@ class FrameCaptureService {
       _captureFrame();
       _scheduleFrameCheck();
     });
+    SchedulerBinding.instance.scheduleFrame();
   }
 
   Future<void> _captureFrame() async {
