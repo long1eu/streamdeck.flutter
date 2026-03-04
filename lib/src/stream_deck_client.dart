@@ -23,7 +23,14 @@ enum ControllerType {
 }
 
 class StreamDeckClient extends ChangeNotifier {
-  StreamDeckClient({required this.port, required this.pluginUUID, required this.registerEvent, required this.info});
+  StreamDeckClient({
+    required this.port,
+    required this.pluginUUID,
+    required this.registerEvent,
+    required this.info,
+    this.maxReconnectAttempts = 10,
+    this.onReconnectFailed,
+  });
 
   factory StreamDeckClient.fromArgs(List<String> args) {
     int? port;
@@ -55,6 +62,8 @@ class StreamDeckClient extends ChangeNotifier {
   final String pluginUUID;
   final String registerEvent;
   final Map<String, dynamic> info;
+  final int maxReconnectAttempts;
+  final void Function()? onReconnectFailed;
 
   WebSocket? _socket;
   final _contexts = <String, ActionContext>{};
@@ -251,6 +260,11 @@ class StreamDeckClient extends ChangeNotifier {
   }
 
   void _scheduleReconnect() {
+    if (_reconnectAttempts >= maxReconnectAttempts) {
+      _log.severe('Max reconnect attempts ($maxReconnectAttempts) exceeded');
+      onReconnectFailed?.call();
+      return;
+    }
     final delay = Duration(seconds: min(pow(2, _reconnectAttempts).toInt(), _maxBackoff.inSeconds));
     _reconnectAttempts++;
     _log.info('Reconnecting in ${delay.inSeconds}s (attempt $_reconnectAttempts)');

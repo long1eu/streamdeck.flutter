@@ -176,6 +176,10 @@ class _StreamDeckKeyState extends State<StreamDeckKey> with _TileRegistrationMix
   }
 
   void _injectPointerDown() {
+    // Cancel leaked pointer if keyDown arrives without keyUp.
+    if (_activePointer != null) {
+      _injectPointerUp();
+    }
     final pointer = _nextPointer++;
     _activePointer = pointer;
     final center = _keyCenter();
