@@ -20,7 +20,11 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
 
-    // Always hide window — this is a headless SD plugin
-    self.orderOut(nil)
+    // Move offscreen instead of orderOut — a hidden window stops
+    // rendering, which breaks RepaintBoundary.toImage(). Keeping the
+    // window technically visible but offscreen lets Flutter's render
+    // pipeline keep producing frames. LSUIElement=true in Info.plist
+    // already hides the app from Dock and Cmd+Tab.
+    self.setFrameOrigin(NSPoint(x: -32000, y: -32000))
   }
 }

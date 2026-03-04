@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_remote_display/src/frame_capture_service.dart';
 import 'package:flutter_remote_display/src/models.dart';
@@ -44,8 +45,22 @@ class StreamDeckController {
   bool _disposed = false;
   StreamSubscription<TileFrame>? _tileSub;
 
+  /// Native GCD timer channel. On macOS, Flutter's Dart timers get
+  /// throttled when the window is hidden. A native DispatchSourceTimer
+  /// fires every 100ms regardless and pokes the capture loop via this
+  /// channel to keep frames flowing.
+  static const _tickChannel = MethodChannel('eu.long1.flutter/tick');
+
   Future<void> connect() async {
     _log.info('Connecting...');
+
+    // Listen for native ticks to keep capture alive on hidden windows.
+    _tickChannel.setMethodCallHandler((call) async {
+      if (call.method == 'tick') {
+        capture.tick();
+      }
+    });
+
     try {
       await client.connect();
     } on Exception catch (error, stackTrace) {
@@ -90,6 +105,7 @@ class StreamDeckController {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _tickChannel.setMethodCallHandler(null);
     _tileSub?.cancel();
     capture.dispose();
     client.dispose();

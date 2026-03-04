@@ -1,9 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
@@ -25,8 +25,8 @@ class FrameCaptureService {
   final _tileController = PublishSubject<TileFrame>();
   bool _capturing = false;
   bool _disposed = false;
-  bool _frameScheduled = false;
-  DateTime _lastFrameTime = DateTime.fromMillisecondsSinceEpoch(0);
+  bool _captureInProgress = false;
+  Timer? _captureTimer;
 
   final Map<String, GlobalKey> _boundaries = {};
   final Map<String, int> _tileHashes = {};
@@ -72,11 +72,22 @@ class FrameCaptureService {
       return;
     }
     _capturing = true;
-    _scheduleFrameCheck();
+    final interval = Duration(milliseconds: 1000 ~/ maxFps);
+    _captureTimer = Timer.periodic(interval, (_) => _captureFrame());
   }
 
   void stop() {
     _capturing = false;
+    _captureTimer?.cancel();
+    _captureTimer = null;
+  }
+
+  /// External tick entry point. Called by the native GCD timer via
+  /// MethodChannel to keep captures running even when Flutter's
+  /// engine throttles Dart timers on hidden macOS windows.
+  void tick() {
+    if (!_capturing) return;
+    _captureFrame();
   }
 
   void startContinuousCapture(String contextId) {
@@ -88,32 +99,27 @@ class FrameCaptureService {
   }
 
   void dispose() {
-    _capturing = false;
+    stop();
     _disposed = true;
     _tileController.close();
   }
 
-  void _scheduleFrameCheck() {
-    if (!_capturing || _frameScheduled) {
-      return;
+  Future<void> _captureFrame() async {
+    if (_captureInProgress || !_capturing) return;
+    _captureInProgress = true;
+    try {
+      // Timeout prevents a stuck toImage/toByteData from blocking
+      // the capture loop permanently on hidden macOS windows.
+      final timeout = Duration(milliseconds: 1000 ~/ maxFps * 3);
+      await _doCaptureFrame().timeout(timeout, onTimeout: () {
+        _log.warning('capture timed out after ${timeout.inMilliseconds}ms');
+      });
+    } finally {
+      _captureInProgress = false;
     }
-    _frameScheduled = true;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      _frameScheduled = false;
-      if (!_capturing) return;
-      _captureFrame();
-      _scheduleFrameCheck();
-    });
-    SchedulerBinding.instance.scheduleFrame();
   }
 
-  Future<void> _captureFrame() async {
-    final now = DateTime.now();
-    final minInterval = Duration(milliseconds: 1000 ~/ maxFps);
-    if (now.difference(_lastFrameTime) < minInterval) {
-      return;
-    }
-
+  Future<void> _doCaptureFrame() async {
     // Determine which tiles to capture: dirty + continuous.
     final targets = Set.of(_dirty);
     for (final id in _continuousTiles) {
@@ -125,8 +131,8 @@ class FrameCaptureService {
       return;
     }
     _dirty.clear();
-    _lastFrameTime = now;
 
+    final now = DateTime.now();
     final sw = Stopwatch()..start();
     final results = await Future.wait(targets.map(_captureTile));
 
