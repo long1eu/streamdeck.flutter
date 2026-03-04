@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_remote_display/src/models.dart';
 import 'package:flutter_remote_display/src/stream_deck_client.dart';
 import 'package:flutter_remote_display/src/stream_deck_controller.dart';
 import 'package:flutter_remote_display/src/stream_deck_handler.dart';

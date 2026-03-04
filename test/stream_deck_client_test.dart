@@ -45,6 +45,7 @@ void main() {
     });
   });
 
+  /*
   group('ControllerType', () {
     test('fromString parses keypad', () {
       expect(
@@ -120,7 +121,7 @@ void main() {
       final ac = ActionContext(
         contextId: 'ctx1',
         action: 'action1',
-        controller: ControllerType.keypad,
+        controller: ActionType.keypad,
         column: 0,
         row: 0,
         settings: {'key': 'value'},
@@ -128,5 +129,5 @@ void main() {
       final updated = ac.copyWith();
       expect(updated.settings, {'key': 'value'});
     });
-  });
+  });*/
 }

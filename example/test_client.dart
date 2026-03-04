@@ -9,6 +9,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_remote_display_example/actions.dart';
+
 const pluginUUID = 'eu.long1.flutter.test';
 
 void main() async {
@@ -88,12 +90,16 @@ void _sendDemoPage(WebSocket ws) {
   for (var col = 0; col < 2; col++) {
     _send(ws, {
       'event': 'willAppear',
-      'action': 'eu.long1.flutter.tapper',
+      'action': actionTapper,
       'context': 'key_${col}_0',
       'payload': {
         'controller': 'Keypad',
         'coordinates': {'column': col, 'row': 0},
-        'settings': {'label': col == 0 ? 'counter' : 'SUB'},
+        'settings': {
+          'role': col == 0 ? 'counter' : 'sub',
+          'icon': col == 0 ? null : 'remove',
+          'label': col == 0 ? null : 'SUB',
+        },
       },
     });
   }
@@ -101,7 +107,7 @@ void _sendDemoPage(WebSocket ws) {
   // Row 0: stopwatch at (2,0)
   _send(ws, {
     'event': 'willAppear',
-    'action': 'eu.long1.flutter.stopwatch',
+    'action': actionStopwatch,
     'context': 'key_2_0',
     'payload': {
       'controller': 'Keypad',
@@ -113,7 +119,7 @@ void _sendDemoPage(WebSocket ws) {
   // Row 0: dice at (3,0)
   _send(ws, {
     'event': 'willAppear',
-    'action': 'eu.long1.flutter.dice',
+    'action': actionDice,
     'context': 'key_3_0',
     'payload': {
       'controller': 'Keypad',
@@ -126,7 +132,7 @@ void _sendDemoPage(WebSocket ws) {
   for (var col = 0; col < 2; col++) {
     _send(ws, {
       'event': 'willAppear',
-      'action': 'eu.long1.flutter.clock',
+      'action': actionClock,
       'context': 'key_${col}_1',
       'payload': {
         'controller': 'Keypad',
@@ -136,16 +142,16 @@ void _sendDemoPage(WebSocket ws) {
     });
   }
 
-  // Row 1: system at (2,1) and (3,1)
+  // Row 1: system at (2,1) CPU and (3,1) MEM
   for (var col = 2; col < 4; col++) {
     _send(ws, {
       'event': 'willAppear',
-      'action': 'eu.long1.flutter.system',
+      'action': actionSystem,
       'context': 'key_${col}_1',
       'payload': {
         'controller': 'Keypad',
         'coordinates': {'column': col, 'row': 1},
-        'settings': {},
+        'settings': {'metric': col == 2 ? 'cpu' : 'mem'},
       },
     });
   }
@@ -153,7 +159,7 @@ void _sendDemoPage(WebSocket ws) {
   // Encoders: tapper at 0, stopwatch at 1, system at 2, tapper at 3
   _send(ws, {
     'event': 'willAppear',
-    'action': 'eu.long1.flutter.tapper',
+    'action': actionTapper,
     'context': 'enc_0',
     'payload': {
       'controller': 'Encoder',
@@ -163,7 +169,7 @@ void _sendDemoPage(WebSocket ws) {
   });
   _send(ws, {
     'event': 'willAppear',
-    'action': 'eu.long1.flutter.stopwatch',
+    'action': actionStopwatch,
     'context': 'enc_1',
     'payload': {
       'controller': 'Encoder',
@@ -173,7 +179,7 @@ void _sendDemoPage(WebSocket ws) {
   });
   _send(ws, {
     'event': 'willAppear',
-    'action': 'eu.long1.flutter.system',
+    'action': actionSystem,
     'context': 'enc_2',
     'payload': {
       'controller': 'Encoder',
@@ -183,7 +189,7 @@ void _sendDemoPage(WebSocket ws) {
   });
   _send(ws, {
     'event': 'willAppear',
-    'action': 'eu.long1.flutter.tapper',
+    'action': actionTapper,
     'context': 'enc_3',
     'payload': {
       'controller': 'Encoder',
@@ -204,13 +210,13 @@ void _scheduleTestEvents(WebSocket ws) {
   // t=3s: tap SUB key (1,0)
   Timer(const Duration(seconds: 3), () {
     print('[server] Tap SUB key (1,0)');
-    _tapKey(ws, 'eu.long1.flutter.tapper', 'key_1_0', 1, 0);
+    _tapKey(ws, actionTapper, 'key_1_0', 1, 0);
   });
 
   // t=4s: tap stopwatch key (2,0) — start
   Timer(const Duration(seconds: 4), () {
     print('[server] Tap stopwatch key (2,0) — start');
-    _tapKey(ws, 'eu.long1.flutter.stopwatch', 'key_2_0', 2, 0);
+    _tapKey(ws, actionStopwatch, 'key_2_0', 2, 0);
   });
 
   // t=5s: dial rotate on tapper encoder 0
@@ -218,7 +224,7 @@ void _scheduleTestEvents(WebSocket ws) {
     print('[server] Dial rotate tapper encoder 0 (+3)');
     _send(ws, {
       'event': 'dialRotate',
-      'action': 'eu.long1.flutter.tapper',
+      'action': actionTapper,
       'context': 'enc_0',
       'payload': {
         'coordinates': {'column': 0, 'row': 0},
@@ -230,7 +236,7 @@ void _scheduleTestEvents(WebSocket ws) {
   // t=6s: tap dice key (3,0) — roll
   Timer(const Duration(seconds: 6), () {
     print('[server] Tap dice key (3,0) — roll');
-    _tapKey(ws, 'eu.long1.flutter.dice', 'key_3_0', 3, 0);
+    _tapKey(ws, actionDice, 'key_3_0', 3, 0);
   });
 
   // t=7s: dial down on stopwatch encoder — toggle (stop)
@@ -238,7 +244,7 @@ void _scheduleTestEvents(WebSocket ws) {
     print('[server] Dial down stopwatch encoder 1 — stop');
     _send(ws, {
       'event': 'dialDown',
-      'action': 'eu.long1.flutter.stopwatch',
+      'action': actionStopwatch,
       'context': 'enc_1',
       'payload': {
         'coordinates': {'column': 1, 'row': 0},
@@ -248,7 +254,7 @@ void _scheduleTestEvents(WebSocket ws) {
   Timer(const Duration(milliseconds: 7100), () {
     _send(ws, {
       'event': 'dialUp',
-      'action': 'eu.long1.flutter.stopwatch',
+      'action': actionStopwatch,
       'context': 'enc_1',
       'payload': {
         'coordinates': {'column': 1, 'row': 0},
@@ -261,7 +267,7 @@ void _scheduleTestEvents(WebSocket ws) {
     print('[server] Dial rotate stopwatch encoder 1 — reset');
     _send(ws, {
       'event': 'dialRotate',
-      'action': 'eu.long1.flutter.stopwatch',
+      'action': actionStopwatch,
       'context': 'enc_1',
       'payload': {
         'coordinates': {'column': 1, 'row': 0},
@@ -275,7 +281,7 @@ void _scheduleTestEvents(WebSocket ws) {
     print('[server] Touch tap system encoder 2 — refresh');
     _send(ws, {
       'event': 'touchTap',
-      'action': 'eu.long1.flutter.system',
+      'action': actionSystem,
       'context': 'enc_2',
       'payload': {
         'coordinates': {'column': 2, 'row': 0},
@@ -287,7 +293,7 @@ void _scheduleTestEvents(WebSocket ws) {
   // t=10s: tap dice again
   Timer(const Duration(seconds: 10), () {
     print('[server] Tap dice key (3,0) — roll again');
-    _tapKey(ws, 'eu.long1.flutter.dice', 'key_3_0', 3, 0);
+    _tapKey(ws, actionDice, 'key_3_0', 3, 0);
   });
 }
 

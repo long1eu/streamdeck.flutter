@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_remote_display/flutter_remote_display.dart';
+import 'package:flutter_remote_display_example/actions.dart';
 import 'package:flutter_remote_display_example/logger.dart';
 import 'package:flutter_remote_display_example/widgets/clock_key.dart';
 import 'package:flutter_remote_display_example/widgets/counter_display_key.dart';
@@ -17,12 +18,6 @@ import 'package:flutter_remote_display_example/widgets/system_key.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('main');
-
-const _tapper = 'eu.long1.flutter.tapper';
-const _clock = 'eu.long1.flutter.clock';
-const _stopwatch = 'eu.long1.flutter.stopwatch';
-const _system = 'eu.long1.flutter.system';
-const _dice = 'eu.long1.flutter.dice';
 
 void main(List<String> args) {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,10 +39,7 @@ void main(List<String> args) {
   }
 
   final capture = FrameCaptureService();
-  final controller = StreamDeckController(
-    client: client,
-    capture: capture,
-  );
+  final controller = StreamDeckController(client: client, capture: capture);
   controller.connect();
 
   _log.info('Starting StreamDeckApp');
@@ -79,7 +71,7 @@ class _ExampleAppState extends State<_ExampleApp> {
   Timer? _sysTimer;
 
   // Dice state
-  int _diceFace = 1;
+  int actionDiceFace = 1;
   final _random = Random();
 
   static const _defaultColors = [
@@ -109,12 +101,12 @@ class _ExampleAppState extends State<_ExampleApp> {
 
   /// Resolve color from settings or derive a stable default from contextId.
   static Color _colorFor(ActionContext ac) {
-    final hex = ac.settings['color'] as String?;
+    final hex = ac.payload.settings['color'] as String?;
     if (hex != null && hex.length == 6) {
       final value = int.tryParse(hex, radix: 16);
       if (value != null) return Color(0xFF000000 | value);
     }
-    return _defaultColors[ac.contextId.hashCode.abs() % _defaultColors.length];
+    return _defaultColors[ac.context.hashCode.abs() % _defaultColors.length];
   }
 
   static IconData _iconFor(String? name, {IconData fallback = Icons.help}) {
@@ -132,7 +124,7 @@ class _ExampleAppState extends State<_ExampleApp> {
   // --- Tapper ---
 
   void _handleKeyTap(ActionContext ac) {
-    final role = ac.settings['role'] as String? ?? 'counter';
+    final role = ac.payload.settings['role'] as String? ?? 'counter';
     switch (role) {
       case 'sub':
         setState(() => _counter--);
@@ -150,55 +142,74 @@ class _ExampleAppState extends State<_ExampleApp> {
     });
   }
 
+  Widget _buildTapper(BuildContext context, ActionContext ac) {
+    if (ac.payload.type == ActionType.encoder) {
+      return _buildTapperEncoder(context, ac);
+    }
+    return _buildTapperKey(context, ac);
+  }
+
   Widget _buildTapperKey(BuildContext context, ActionContext ac) {
     final color = _colorFor(ac);
-    final role = ac.settings['role'] as String? ?? 'counter';
+    final role = ac.payload.settings['role'] as String? ?? 'counter';
+    final coords = ac.payload.coordinates;
 
     final Widget child;
     if (role == 'counter') {
       child = CounterDisplayKey(counter: _counter, color: color);
     } else {
-      final label = ac.settings['label'] as String? ?? role.toUpperCase();
-      final icon = _iconFor(ac.settings['icon'] as String?, fallback: Icons.touch_app);
+      final label = ac.payload.settings['label'] as String? ?? role.toUpperCase();
+      final icon = _iconFor(ac.payload.settings['icon'] as String?, fallback: Icons.touch_app);
       child = IconLabelKey(icon: icon, label: label, color: color);
     }
 
-    return GestureDetector(
-      onTap: () => _handleKeyTap(ac),
-      child: Container(
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color, width: 2),
+    return StreamDeckKey(
+      key: ValueKey('key_${ac.context}'),
+      contextId: ac.context,
+      col: coords.column,
+      row: coords.row,
+      child: GestureDetector(
+        onTap: () => _handleKeyTap(ac),
+        child: Container(
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: color, width: 2),
+          ),
+          child: child,
         ),
-        child: child,
       ),
     );
   }
 
   Widget _buildTapperEncoder(BuildContext context, ActionContext ac) {
     final color = _colorFor(ac);
-    final label = ac.settings['label'] as String? ?? 'VOL';
-    final icon = _iconFor(ac.settings['icon'] as String?, fallback: Icons.volume_up);
-    final value = _encoderValues[ac.contextId] ?? 0.5;
+    final label = ac.payload.settings['label'] as String? ?? 'VOL';
+    final icon = _iconFor(ac.payload.settings['icon'] as String?, fallback: Icons.volume_up);
+    final value = _encoderValues[ac.context] ?? 0.5;
+    final coords = ac.payload.coordinates;
+
     return StreamDeckDial(
-      key: ValueKey('enc_${ac.contextId}'),
-      contextId: ac.contextId,
-      col: ac.column,
-      onDialRotate: (ticks) => _handleDialRotate(ac.contextId, ticks),
-      child: EncoderDial(
-        label: label,
-        icon: icon,
-        color: color,
-        value: value,
-      ),
+      key: ValueKey('enc_${ac.context}'),
+      contextId: ac.context,
+      col: coords.column,
+      onDialRotate: (ticks) => _handleDialRotate(ac.context, ticks),
+      child: EncoderDial(label: label, icon: icon, color: color, value: value),
     );
   }
 
   // --- Clock ---
 
-  Widget _buildClockKey(BuildContext context, ActionContext ac) {
-    return ClockKey(color: _colorFor(ac));
+  Widget _buildClock(BuildContext context, ActionContext ac) {
+    final coords = ac.payload.coordinates;
+    return StreamDeckKey(
+      key: ValueKey('key_${ac.context}'),
+      contextId: ac.context,
+      col: coords.column,
+      row: coords.row,
+      continuous: true,
+      child: ClockKey(color: _colorFor(ac)),
+    );
   }
 
   // --- Stopwatch ---
@@ -207,14 +218,11 @@ class _ExampleAppState extends State<_ExampleApp> {
     setState(() {
       _swRunning = !_swRunning;
       if (_swRunning) {
-        _swTimer = Timer.periodic(
-          const Duration(milliseconds: 30),
-          (_) {
-            setState(() {
-              _swElapsed += const Duration(milliseconds: 30);
-            });
-          },
-        );
+        _swTimer = Timer.periodic(const Duration(milliseconds: 30), (_) {
+          setState(() {
+            _swElapsed += const Duration(milliseconds: 30);
+          });
+        });
       } else {
         _swTimer?.cancel();
         _swTimer = null;
@@ -227,18 +235,34 @@ class _ExampleAppState extends State<_ExampleApp> {
     setState(() => _swElapsed = Duration.zero);
   }
 
+  Widget _buildStopwatch(BuildContext context, ActionContext ac) {
+    if (ac.payload.type == ActionType.encoder) {
+      return _buildStopwatchEncoder(context, ac);
+    }
+    return _buildStopwatchKey(context, ac);
+  }
+
   Widget _buildStopwatchKey(BuildContext context, ActionContext ac) {
-    return GestureDetector(
-      onTap: _swToggle,
-      child: StopwatchKey(elapsed: _swElapsed, running: _swRunning),
+    final coords = ac.payload.coordinates;
+    return StreamDeckKey(
+      key: ValueKey('key_${ac.context}'),
+      contextId: ac.context,
+      col: coords.column,
+      row: coords.row,
+      continuous: true,
+      child: GestureDetector(
+        onTap: _swToggle,
+        child: StopwatchKey(elapsed: _swElapsed, running: _swRunning),
+      ),
     );
   }
 
   Widget _buildStopwatchEncoder(BuildContext context, ActionContext ac) {
+    final coords = ac.payload.coordinates;
     return StreamDeckDial(
-      key: ValueKey('sw_enc_${ac.contextId}'),
-      contextId: ac.contextId,
-      col: ac.column,
+      key: ValueKey('enc_${ac.context}'),
+      contextId: ac.context,
+      col: coords.column,
       continuous: true,
       onDialDown: _swToggle,
       onDialRotate: (ticks) {
@@ -262,10 +286,7 @@ class _ExampleAppState extends State<_ExampleApp> {
       final loadStr = (results[0].stdout as String).trim();
       final loadMatch = RegExp(r'[\d.]+').firstMatch(loadStr);
       final load = double.tryParse(loadMatch?.group(0) ?? '') ?? 0;
-      final ncpu = int.tryParse(
-            (results[1].stdout as String).trim(),
-          ) ??
-          1;
+      final ncpu = int.tryParse((results[1].stdout as String).trim()) ?? 1;
       final cpu = (load / ncpu).clamp(0.0, 1.0);
 
       // Memory: vm_stat pages → used/total ratio
@@ -297,43 +318,52 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   void _updateTimers(Map<String, ActionContext> contexts) {
-    final hasSystem = contexts.values.any((ac) => ac.action == _system);
+    final hasSystem = contexts.values.any((ac) => ac.action == actionSystem);
     if (hasSystem && _sysTimer == null) {
       _sysRefresh();
-      _sysTimer = Timer.periodic(
-        const Duration(seconds: 2),
-        (_) => _sysRefresh(),
-      );
+      _sysTimer = Timer.periodic(const Duration(seconds: 2), (_) => _sysRefresh());
     } else if (!hasSystem && _sysTimer != null) {
       _sysTimer!.cancel();
       _sysTimer = null;
     }
   }
 
+  Widget _buildSystem(BuildContext context, ActionContext ac) {
+    if (ac.payload.type == ActionType.encoder) {
+      return _buildSystemEncoder(context, ac);
+    }
+    return _buildSystemKey(context, ac);
+  }
+
   Widget _buildSystemKey(BuildContext context, ActionContext ac) {
     final color = _colorFor(ac);
-    final metric = ac.settings['metric'] as String? ?? 'cpu';
+    final metric = ac.payload.settings['metric'] ?? 'cpu';
     final value = metric == 'mem' ? _memPercent : _cpuPercent;
     final label = metric == 'mem' ? 'MEM' : 'CPU';
-    return GestureDetector(
-      onTap: _sysRefresh,
-      child: SystemKey(value: value, label: label, color: color),
+    final coords = ac.payload.coordinates;
+    return StreamDeckKey(
+      key: ValueKey('key_${ac.context}'),
+      contextId: ac.context,
+      col: coords.column,
+      row: coords.row,
+      continuous: true,
+      child: GestureDetector(
+        onTap: _sysRefresh,
+        child: SystemKey(value: value, label: label, color: color),
+      ),
     );
   }
 
   Widget _buildSystemEncoder(BuildContext context, ActionContext ac) {
+    final coords = ac.payload.coordinates;
     return StreamDeckDial(
-      key: ValueKey('sys_enc_${ac.contextId}'),
-      contextId: ac.contextId,
-      col: ac.column,
+      key: ValueKey('enc_${ac.context}'),
+      contextId: ac.context,
+      col: coords.column,
       continuous: true,
       onTouchTap: (_) => _sysRefresh(),
       onDialRotate: (_) => _sysRefresh(),
-      child: SystemDial(
-        cpuPercent: _cpuPercent,
-        memPercent: _memPercent,
-        color: _colorFor(ac),
-      ),
+      child: SystemDial(cpuPercent: _cpuPercent, memPercent: _memPercent, color: _colorFor(ac)),
     );
   }
 
@@ -341,15 +371,22 @@ class _ExampleAppState extends State<_ExampleApp> {
 
   void _rollDice() async {
     for (var i = 0; i < 5; i++) {
-      setState(() => _diceFace = _random.nextInt(6) + 1);
+      setState(() => actionDiceFace = _random.nextInt(6) + 1);
       await Future<void>.delayed(const Duration(milliseconds: 60));
     }
   }
 
-  Widget _buildDiceKey(BuildContext context, ActionContext ac) {
-    return GestureDetector(
-      onTap: _rollDice,
-      child: DiceKey(face: _diceFace, color: _colorFor(ac)),
+  Widget _buildDice(BuildContext context, ActionContext ac) {
+    final coords = ac.payload.coordinates;
+    return StreamDeckKey(
+      key: ValueKey('key_${ac.context}'),
+      contextId: ac.context,
+      col: coords.column,
+      row: coords.row,
+      child: GestureDetector(
+        onTap: _rollDice,
+        child: DiceKey(face: actionDiceFace, color: _colorFor(ac)),
+      ),
     );
   }
 
@@ -363,19 +400,13 @@ class _ExampleAppState extends State<_ExampleApp> {
         _updateTimers(contexts);
         return StreamDeckRouter(
           contexts: contexts,
-          keyBuilders: {
-            _tapper: _buildTapperKey,
-            _clock: _buildClockKey,
-            _stopwatch: _buildStopwatchKey,
-            _system: _buildSystemKey,
-            _dice: _buildDiceKey,
+          builders: {
+            actionTapper: (context, ac, _) => _buildTapper(context, ac),
+            actionClock: (context, ac, _) => _buildClock(context, ac),
+            actionStopwatch: (context, ac, _) => _buildStopwatch(context, ac),
+            actionSystem: (context, ac, _) => _buildSystem(context, ac),
+            actionDice: (context, ac, _) => _buildDice(context, ac),
           },
-          encoderBuilders: {
-            _tapper: _buildTapperEncoder,
-            _stopwatch: _buildStopwatchEncoder,
-            _system: _buildSystemEncoder,
-          },
-          continuousKeys: const {_clock, _stopwatch, _system},
         );
       },
     );

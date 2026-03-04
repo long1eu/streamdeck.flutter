@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_remote_display/src/frame_capture_service.dart';
+import 'package:flutter_remote_display/src/models.dart';
 import 'package:flutter_remote_display/src/stream_deck_client.dart';
 import 'package:logging/logging.dart';
 
@@ -21,7 +22,13 @@ class StreamDeckController {
     _log.info('Connecting...');
     client.onDisconnect = _handleDisconnect;
     client.onReconnect = _handleReconnect;
-    await client.connect();
+
+    try {
+      await client.connect();
+    } on Exception catch (error, stackTrace) {
+      _log.severe('Connection failed: ', error, stackTrace);
+      return;
+    }
     _log.info('Connected');
 
     _tileSub = capture.frames.listen(_handleFrame);
@@ -45,14 +52,14 @@ class StreamDeckController {
   void _handleFrame(TileFrame frame) {
     final ac = client.activeContexts[frame.contextId];
     if (ac == null) {
-      _log.fine('_handleTile: no context for ${frame.contextId}');
+      _log.fine('_handleFrame: no context for ${frame.contextId}');
       return;
     }
-    _log.fine('_handleTile: sending ${ac.controller.name} tile for ${frame.contextId}');
+    _log.fine('_handleFrame: sending ${ac.payload.type.name} tile for ${frame.contextId}');
 
-    if (ac.isKeypad) {
+    if (ac.payload.type == ActionType.keypad) {
       client.setImage(context: frame.contextId, base64Png: frame.base64Png);
-    } else if (ac.isEncoder) {
+    } else if (ac.payload.type == ActionType.encoder) {
       client.setFeedback(context: frame.contextId, base64Png: frame.base64Png);
     }
   }

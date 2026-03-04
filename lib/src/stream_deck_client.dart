@@ -4,24 +4,12 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_remote_display/src/models.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('StreamDeckClient');
 
 /// The type of Stream Deck action controller.
-enum ControllerType {
-  keypad,
-  encoder;
-
-  static ControllerType fromString(String value) {
-    return switch (value.toLowerCase()) {
-      'keypad' => ControllerType.keypad,
-      'encoder' => ControllerType.encoder,
-      _ => throw ArgumentError('Unknown controller type: $value'),
-    };
-  }
-}
-
 class StreamDeckClient extends ChangeNotifier {
   StreamDeckClient({
     required this.port,
@@ -152,7 +140,16 @@ class StreamDeckClient extends ChangeNotifier {
 
   @override
   void dispose() {
-    disconnect();
+    _shouldReconnect = false;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    _socket?.close();
+    _socket = null;
+    _contexts.clear();
+    for (final ctrl in _contextStreams.values) {
+      ctrl.close();
+    }
+    _contextStreams.clear();
     _eventController.close();
     super.dispose();
   }
@@ -192,47 +189,34 @@ class StreamDeckClient extends ChangeNotifier {
       }
 
       _eventController.add(msg);
-    } on FormatException {
-      // ignore malformed JSON
+    } on Exception catch (error, stackTrace) {
+      _log.warning('Failed to parse SD message: ', error, stackTrace);
     }
   }
 
   void _handleWillAppear(Map<String, dynamic> msg) {
-    final context = msg['context'] as String?;
-    final payload = msg['payload'] as Map<String, dynamic>?;
-    if (context == null || payload == null) return;
-
-    final controllerStr = payload['controller'] as String? ?? 'Keypad';
-    final controller = ControllerType.fromString(controllerStr);
-    final coords = payload['coordinates'] as Map<String, dynamic>? ?? {};
-    final col = (coords['column'] as num?)?.toInt() ?? 0;
-    final row = (coords['row'] as num?)?.toInt() ?? 0;
-
-    final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-    _contexts[context] = ActionContext(
-      contextId: context,
-      action: msg['action'] as String? ?? '',
-      controller: controller,
-      column: col,
-      row: row,
-      settings: settings,
-    );
-    _log.info('Action appeared: ${controller.name} at ($col, $row) context=$context');
+    final context = ActionContext.fromJson(msg);
+    _contexts[context.context] = context;
+    _log.info('Action appeared: ${context.action} at (${context.payload}) context=$context');
     notifyListeners();
 
-    if (controller == ControllerType.encoder) {
-      setFeedbackLayout(context: context, layout: 'assets/layouts/canvas.json');
+    if (context.payload.type == ActionType.encoder) {
+      setFeedbackLayout(context: context.context, layout: 'assets/layouts/canvas.json');
     }
   }
 
   void _handleSettings(Map<String, dynamic> msg) {
     final context = msg['context'] as String?;
     final payload = msg['payload'] as Map<String, dynamic>?;
-    if (context == null || payload == null) return;
+    if (context == null || payload == null) {
+      return;
+    }
     final existing = _contexts[context];
-    if (existing == null) return;
+    if (existing == null) {
+      return;
+    }
     final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-    _contexts[context] = existing.copyWith(settings: settings);
+    _contexts[context] = existing.copyWith.payload(settings: settings);
     _log.info('Settings updated: context=$context');
   }
 
@@ -280,38 +264,5 @@ class StreamDeckClient extends ChangeNotifier {
       _log.warning('Reconnect failed, will retry');
       _scheduleReconnect();
     }
-  }
-}
-
-class ActionContext {
-  const ActionContext({
-    required this.contextId,
-    required this.action,
-    required this.controller,
-    required this.column,
-    required this.row,
-    this.settings = const {},
-  });
-
-  final String contextId;
-  final String action;
-  final ControllerType controller;
-  final int column;
-  final int row;
-  final Map<String, dynamic> settings;
-
-  bool get isKeypad => controller == ControllerType.keypad;
-
-  bool get isEncoder => controller == ControllerType.encoder;
-
-  ActionContext copyWith({Map<String, dynamic>? settings}) {
-    return ActionContext(
-      contextId: contextId,
-      action: action,
-      controller: controller,
-      column: column,
-      row: row,
-      settings: settings ?? this.settings,
-    );
   }
 }
