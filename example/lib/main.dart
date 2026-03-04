@@ -168,7 +168,8 @@ class _ExampleAppState extends State<_ExampleApp> {
     final cfg = _encoderConfigs[ac.column % _encoderConfigs.length];
     final value = _encoderValues[ac.column] ?? 0.5;
     return StreamDeckDial(
-      key: ValueKey('enc_${ac.column}'),
+      key: ValueKey('enc_${ac.contextId}'),
+      contextId: ac.contextId,
       col: ac.column,
       onDialRotate: (ticks) => _handleDialRotate(ac.column, ticks),
       child: EncoderDial(
@@ -223,7 +224,8 @@ class _ExampleAppState extends State<_ExampleApp> {
 
   Widget _buildStopwatchEncoder(BuildContext context, ActionContext ac) {
     return StreamDeckDial(
-      key: ValueKey('sw_enc_${ac.column}'),
+      key: ValueKey('sw_enc_${ac.contextId}'),
+      contextId: ac.contextId,
       col: ac.column,
       continuous: true,
       onDialDown: _swToggle,
@@ -282,17 +284,21 @@ class _ExampleAppState extends State<_ExampleApp> {
     }
   }
 
-  void _ensureSysTimer() {
-    if (_sysTimer != null) return;
-    _sysRefresh();
-    _sysTimer = Timer.periodic(
-      const Duration(seconds: 2),
-      (_) => _sysRefresh(),
-    );
+  void _updateTimers(Map<String, ActionContext> contexts) {
+    final hasSystem = contexts.values.any((ac) => ac.action == _system);
+    if (hasSystem && _sysTimer == null) {
+      _sysRefresh();
+      _sysTimer = Timer.periodic(
+        const Duration(seconds: 2),
+        (_) => _sysRefresh(),
+      );
+    } else if (!hasSystem && _sysTimer != null) {
+      _sysTimer!.cancel();
+      _sysTimer = null;
+    }
   }
 
   Widget _buildSystemKey(BuildContext context, ActionContext ac) {
-    _ensureSysTimer();
     final index = ac.row * 4 + ac.column;
     final color = _keyColors[index % _keyColors.length];
     return GestureDetector(
@@ -302,9 +308,9 @@ class _ExampleAppState extends State<_ExampleApp> {
   }
 
   Widget _buildSystemEncoder(BuildContext context, ActionContext ac) {
-    _ensureSysTimer();
     return StreamDeckDial(
-      key: ValueKey('sys_enc_${ac.column}'),
+      key: ValueKey('sys_enc_${ac.contextId}'),
+      contextId: ac.contextId,
       col: ac.column,
       continuous: true,
       onTouchTap: (_) => _sysRefresh(),
@@ -342,6 +348,7 @@ class _ExampleAppState extends State<_ExampleApp> {
     return StreamDeckApp(
       controller: widget.controller,
       builder: (context, contexts) {
+        _updateTimers(contexts);
         return StreamDeckRouter(
           contexts: contexts,
           keyBuilders: {

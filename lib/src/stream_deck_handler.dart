@@ -36,6 +36,7 @@ int _nextPointer = 1;
 class StreamDeckKey extends StatefulWidget {
   const StreamDeckKey({
     super.key,
+    required this.contextId,
     required this.col,
     required this.row,
     this.continuous = false,
@@ -43,6 +44,7 @@ class StreamDeckKey extends StatefulWidget {
     required this.child,
   });
 
+  final String contextId;
   final int col;
   final int row;
   final bool continuous;
@@ -63,9 +65,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _sub?.cancel();
     _scope = StreamDeckScope.of(context);
-    _sub = _scope!.client.events.listen(_onEvent);
     _updateRegistration();
   }
 
@@ -97,44 +97,29 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
   void _updateRegistration() {
     final scope = _scope;
     if (scope == null) return;
-    final newId = _findContextId(scope.client);
+    final newId = widget.contextId;
     if (newId == _contextId) return;
     _unregister();
     _contextId = newId;
-    if (newId != null) {
-      scope.captureService.registerTile(newId, _boundaryKey);
-      if (widget.continuous) {
-        scope.captureService.startContinuousCapture(newId);
-      }
+    _sub = scope.client.contextEvents(newId).listen(_onEvent);
+    scope.captureService.registerTile(newId, _boundaryKey);
+    if (widget.continuous) {
+      scope.captureService.startContinuousCapture(newId);
     }
   }
 
   void _unregister() {
+    _sub?.cancel();
+    _sub = null;
     if (_contextId != null) {
       _scope?.captureService.unregisterTile(_contextId!);
       _contextId = null;
     }
   }
 
-  String? _findContextId(StreamDeckClient client) {
-    for (final entry in client.activeContexts.entries) {
-      final ac = entry.value;
-      if (ac.isKeypad && ac.column == widget.col && ac.row == widget.row) {
-        return entry.key;
-      }
-    }
-    return null;
-  }
-
   void _onEvent(Map<String, dynamic> msg) {
     final event = msg['event'] as String?;
     final payload = msg['payload'] as Map<String, dynamic>? ?? {};
-    final coords = payload['coordinates'] as Map<String, dynamic>? ?? {};
-    final col = (coords['column'] as num?)?.toInt() ?? 0;
-    final row = (coords['row'] as num?)?.toInt() ?? 0;
-
-    if (col != widget.col || row != widget.row) return;
-
     switch (event) {
       case 'willAppear':
         _updateRegistration();
@@ -184,7 +169,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     final capture = _scope?.captureService;
     if (capture == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      capture.markDirty(id);
+      capture.markAllDirty();
     });
   }
 
@@ -209,6 +194,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
 class StreamDeckDial extends StatefulWidget {
   const StreamDeckDial({
     super.key,
+    required this.contextId,
     required this.col,
     this.continuous = false,
     this.onDialRotate,
@@ -219,6 +205,7 @@ class StreamDeckDial extends StatefulWidget {
     required this.child,
   });
 
+  final String contextId;
   final int col;
   final bool continuous;
   final ValueChanged<int>? onDialRotate;
@@ -241,9 +228,7 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _sub?.cancel();
     _scope = StreamDeckScope.of(context);
-    _sub = _scope!.client.events.listen(_onEvent);
     _updateRegistration();
   }
 
@@ -275,42 +260,29 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
   void _updateRegistration() {
     final scope = _scope;
     if (scope == null) return;
-    final newId = _findContextId(scope.client);
+    final newId = widget.contextId;
     if (newId == _contextId) return;
     _unregister();
     _contextId = newId;
-    if (newId != null) {
-      scope.captureService.registerTile(newId, _boundaryKey);
-      if (widget.continuous) {
-        scope.captureService.startContinuousCapture(newId);
-      }
+    _sub = scope.client.contextEvents(newId).listen(_onEvent);
+    scope.captureService.registerTile(newId, _boundaryKey);
+    if (widget.continuous) {
+      scope.captureService.startContinuousCapture(newId);
     }
   }
 
   void _unregister() {
+    _sub?.cancel();
+    _sub = null;
     if (_contextId != null) {
       _scope?.captureService.unregisterTile(_contextId!);
       _contextId = null;
     }
   }
 
-  String? _findContextId(StreamDeckClient client) {
-    for (final entry in client.activeContexts.entries) {
-      final ac = entry.value;
-      if (ac.isEncoder && ac.column == widget.col) {
-        return entry.key;
-      }
-    }
-    return null;
-  }
-
   void _onEvent(Map<String, dynamic> msg) {
     final event = msg['event'] as String?;
     final payload = msg['payload'] as Map<String, dynamic>? ?? {};
-    final coords = payload['coordinates'] as Map<String, dynamic>? ?? {};
-    final col = (coords['column'] as num?)?.toInt() ?? 0;
-
-    if (col != widget.col) return;
 
     switch (event) {
       case 'willAppear':
@@ -348,7 +320,7 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
     final capture = _scope?.captureService;
     if (capture == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      capture.markDirty(id);
+      capture.markAllDirty();
     });
   }
 
