@@ -172,6 +172,7 @@ class FrameCaptureService {
 
     final boundary = _findBoundary(key);
     if (boundary == null) {
+      _tileHashes.remove(contextId);
       return null;
     }
 
