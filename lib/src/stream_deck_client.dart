@@ -54,13 +54,17 @@ class StreamDeckClient {
     for (var i = 0; i < args.length; i++) {
       switch (args[i]) {
         case '-port':
-          port = int.parse(args[++i]);
+          if (++i >= args.length) throw ArgumentError('Missing value for -port');
+          port = int.parse(args[i]);
         case '-pluginUUID':
-          pluginUUID = args[++i];
+          if (++i >= args.length) throw ArgumentError('Missing value for -pluginUUID');
+          pluginUUID = args[i];
         case '-registerEvent':
-          registerEvent = args[++i];
+          if (++i >= args.length) throw ArgumentError('Missing value for -registerEvent');
+          registerEvent = args[i];
         case '-info':
-          info = jsonDecode(args[++i]) as Map<String, dynamic>;
+          if (++i >= args.length) throw ArgumentError('Missing value for -info');
+          info = jsonDecode(args[i]) as Map<String, dynamic>;
       }
     }
 

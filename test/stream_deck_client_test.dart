@@ -30,6 +30,17 @@ void main() {
       );
     });
 
+    test('throws on trailing flag without value', () {
+      expect(
+        () => StreamDeckClient.fromArgs(['-port']),
+        throwsA(isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          contains('-port'),
+        )),
+      );
+    });
+
     test('throws on malformed port', () {
       expect(
         () => StreamDeckClient.fromArgs([

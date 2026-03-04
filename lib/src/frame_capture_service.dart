@@ -130,7 +130,7 @@ class FrameCaptureService {
     if (targets.isEmpty) {
       return;
     }
-    _dirty.clear();
+    _dirty.removeAll(targets);
 
     final now = DateTime.now();
     final sw = Stopwatch()..start();
