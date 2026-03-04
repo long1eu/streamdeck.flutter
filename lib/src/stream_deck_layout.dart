@@ -36,7 +36,7 @@ class StreamDeckLayout {
     final devices = info['devices'] as List<dynamic>?;
     if (devices == null) return null;
     for (final d in devices) {
-      if (d is Map<String, dynamic> && d['type'] == sdPlusDeviceType) {
+      if (d is Map<String, dynamic> && (d['type'] as num?)?.toInt() == sdPlusDeviceType) {
         return d['id'] as String?;
       }
     }

@@ -333,8 +333,8 @@ class _ExampleAppState extends State<_ExampleApp> {
         _cpuPercent = cpu;
         _memPercent = mem.clamp(0.0, 1.0);
       });
-    } on ProcessException {
-      // Silently ignore on platforms where commands are unavailable.
+    } on ProcessException catch (e) {
+      _log.fine('System metrics unavailable: $e');
     }
   }
 
