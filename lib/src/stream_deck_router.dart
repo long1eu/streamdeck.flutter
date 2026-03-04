@@ -47,7 +47,8 @@ class StreamDeckRouter extends StatelessWidget {
     final builder = keyBuilders[ac.action];
     if (builder == null) return const SizedBox.shrink();
     return StreamDeckKey(
-      key: ValueKey('key_${ac.column}_${ac.row}'),
+      key: ValueKey('key_${ac.contextId}'),
+      contextId: ac.contextId,
       col: ac.column,
       row: ac.row,
       continuous: continuousKeys.contains(ac.action),

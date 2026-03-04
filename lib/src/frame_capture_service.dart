@@ -32,7 +32,13 @@ class FrameCaptureService {
   final Set<String> _dirty = {};
   final Set<String> _continuousTiles = {};
 
-  Stream<TileFrame> get tiles => _tileController.stream;
+  // Periodic summary counters.
+  int _frameCount = 0;
+  int _totalSent = 0;
+  int _totalFrameUs = 0;
+  DateTime _lastSummary = DateTime.now();
+
+  Stream<TileFrame> get frames => _tileController.stream;
 
   void registerTile(String contextId, GlobalKey boundaryKey) {
     _boundaries[contextId] = boundaryKey;
@@ -52,6 +58,10 @@ class FrameCaptureService {
   void markDirty(String contextId) {
     if (!_boundaries.containsKey(contextId)) return;
     _dirty.add(contextId);
+  }
+
+  void markAllDirty() {
+    _dirty.addAll(_boundaries.keys);
   }
 
   void start() {
@@ -107,12 +117,13 @@ class FrameCaptureService {
     _lastFrameTime = now;
 
     final sw = Stopwatch()..start();
+    final results = await Future.wait(targets.map(_captureTile));
+
     var sent = 0;
     var captureUs = 0;
     var hashUs = 0;
     var pngUs = 0;
-    for (final contextId in targets) {
-      final t = await _captureTile(contextId);
+    for (final t in results) {
       if (t != null) {
         sent++;
         captureUs += t.captureUs;
@@ -121,7 +132,7 @@ class FrameCaptureService {
       }
     }
     final totalMs = sw.elapsedMilliseconds;
-    _log.info(
+    _log.fine(
       'frame: ${totalMs}ms '
       'capture=${(captureUs / 1000).toStringAsFixed(1)}ms '
       'hash=${(hashUs / 1000).toStringAsFixed(1)}ms '
@@ -129,6 +140,24 @@ class FrameCaptureService {
       'sent=$sent/${targets.length} '
       'tiles=${_boundaries.length}',
     );
+
+    _frameCount++;
+    _totalSent += sent;
+    _totalFrameUs += totalMs * 1000;
+    if (now.difference(_lastSummary).inSeconds >= 10) {
+      final avgMs = _frameCount > 0
+          ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1)
+          : '0.0';
+      _log.info(
+        'capture summary: $_frameCount frames, '
+        '$_totalSent tiles sent, '
+        'avg=${avgMs}ms/frame',
+      );
+      _frameCount = 0;
+      _totalSent = 0;
+      _totalFrameUs = 0;
+      _lastSummary = now;
+    }
   }
 
   Future<_TileTiming?> _captureTile(String contextId) async {

@@ -10,10 +10,7 @@ final _log = Logger('StreamDeckController');
 /// Manages the connection to Stream Deck and tile routing.
 /// Widgets self-register their tiles via [FrameCaptureService].
 class StreamDeckController {
-  StreamDeckController({
-    required this.client,
-    required this.capture,
-  });
+  StreamDeckController({required this.client, required this.capture});
 
   final StreamDeckClient client;
   final FrameCaptureService capture;
@@ -23,10 +20,11 @@ class StreamDeckController {
   Future<void> connect() async {
     _log.info('Connecting...');
     client.onDisconnect = _handleDisconnect;
+    client.onReconnect = _handleReconnect;
     await client.connect();
     _log.info('Connected');
 
-    _tileSub = capture.tiles.listen(_handleTile);
+    _tileSub = capture.frames.listen(_handleFrame);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _log.info('Starting frame capture');
@@ -39,29 +37,23 @@ class StreamDeckController {
     capture.stop();
   }
 
-  void _handleTile(TileFrame tile) {
-    final ac = client.activeContexts[tile.contextId];
+  void _handleReconnect() {
+    _log.info('Stream Deck reconnected, restarting capture');
+    capture.start();
+  }
+
+  void _handleFrame(TileFrame frame) {
+    final ac = client.activeContexts[frame.contextId];
     if (ac == null) {
-      _log.fine(
-        '_handleTile: no context for ${tile.contextId}',
-      );
+      _log.fine('_handleTile: no context for ${frame.contextId}');
       return;
     }
-    _log.fine(
-      '_handleTile: sending ${ac.controller} '
-      'tile for ${tile.contextId}',
-    );
+    _log.fine('_handleTile: sending ${ac.controller} tile for ${frame.contextId}');
 
     if (ac.isKeypad) {
-      client.setImage(
-        context: tile.contextId,
-        base64Png: tile.base64Png,
-      );
+      client.setImage(context: frame.contextId, base64Png: frame.base64Png);
     } else if (ac.isEncoder) {
-      client.setFeedback(
-        context: tile.contextId,
-        base64Png: tile.base64Png,
-      );
+      client.setFeedback(context: frame.contextId, base64Png: frame.base64Png);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
@@ -44,9 +45,25 @@ class StreamDeckClient extends ChangeNotifier {
   WebSocket? _socket;
   final _contexts = <String, ActionContext>{};
   final _eventController = StreamController<Map<String, dynamic>>.broadcast();
+  final _contextStreams = <String, StreamController<Map<String, dynamic>>>{};
   void Function()? onDisconnect;
+  void Function()? onReconnect;
+  bool _shouldReconnect = true;
+  int _reconnectAttempts = 0;
+  Timer? _reconnectTimer;
+  static const _maxBackoff = Duration(seconds: 30);
 
   Stream<Map<String, dynamic>> get events => _eventController.stream;
+
+  /// Returns a stream scoped to a single context ID.
+  /// Events are dispatched directly — no filtering needed.
+  Stream<Map<String, dynamic>> contextEvents(String contextId) {
+    final ctrl = _contextStreams.putIfAbsent(
+      contextId,
+      () => StreamController<Map<String, dynamic>>.broadcast(),
+    );
+    return ctrl.stream;
+  }
 
   Map<String, ActionContext> get activeContexts => Map.unmodifiable(_contexts);
 
@@ -61,6 +78,7 @@ class StreamDeckClient extends ChangeNotifier {
       rethrow;
     }
     _log.info('Connected to Stream Deck on port $port');
+    _reconnectAttempts = 0;
 
     _socket!.add(jsonEncode({'event': registerEvent, 'uuid': pluginUUID}));
     _log.info('Sent registration: $registerEvent');
@@ -100,9 +118,16 @@ class StreamDeckClient extends ChangeNotifier {
   }
 
   Future<void> disconnect() async {
+    _shouldReconnect = false;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
     await _socket?.close();
     _socket = null;
     _contexts.clear();
+    for (final ctrl in _contextStreams.values) {
+      ctrl.close();
+    }
+    _contextStreams.clear();
   }
 
   @override
@@ -138,6 +163,12 @@ class StreamDeckClient extends ChangeNotifier {
           _handleWillDisappear(msg);
         case 'didReceiveSettings':
           _handleSettings(msg);
+      }
+
+      // Dispatch to per-context stream if available.
+      final contextId = msg['context'] as String?;
+      if (contextId != null) {
+        _contextStreams[contextId]?.add(msg);
       }
 
       _eventController.add(msg);
@@ -188,6 +219,7 @@ class StreamDeckClient extends ChangeNotifier {
     final context = msg['context'] as String?;
     if (context == null) return;
     _contexts.remove(context);
+    _contextStreams.remove(context)?.close();
     _log.info('Action disappeared: context=$context');
     notifyListeners();
   }
@@ -196,7 +228,37 @@ class StreamDeckClient extends ChangeNotifier {
     _log.info('Disconnected from Stream Deck');
     _socket = null;
     _contexts.clear();
+    for (final ctrl in _contextStreams.values) {
+      ctrl.close();
+    }
+    _contextStreams.clear();
     onDisconnect?.call();
+    if (_shouldReconnect) {
+      _scheduleReconnect();
+    }
+  }
+
+  void _scheduleReconnect() {
+    final delay = Duration(
+      seconds: min(
+        pow(2, _reconnectAttempts).toInt(),
+        _maxBackoff.inSeconds,
+      ),
+    );
+    _reconnectAttempts++;
+    _log.info('Reconnecting in ${delay.inSeconds}s (attempt $_reconnectAttempts)');
+    _reconnectTimer = Timer(delay, _reconnect);
+  }
+
+  Future<void> _reconnect() async {
+    try {
+      await connect();
+      _log.info('Reconnected successfully');
+      onReconnect?.call();
+    } on SocketException {
+      _log.warning('Reconnect failed, will retry');
+      _scheduleReconnect();
+    }
   }
 }
 
