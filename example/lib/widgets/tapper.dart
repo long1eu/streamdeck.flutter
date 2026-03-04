@@ -24,7 +24,7 @@ class _TapperActionState extends State<TapperAction> {
   Timer? _pollTimer;
   Timer? _resetTimer;
 
-  String _display = '...';
+  late String _display = widget.action.payload.settings['lastDisplay'] as String? ?? '...';
 
   // Dial state
   int? _dialUnits;
@@ -39,7 +39,9 @@ class _TapperActionState extends State<TapperAction> {
         .exhaustMap((_) => Stream.fromFuture(_doFetch()))
         .listen((value) {
       if (!mounted) return;
+      if (value == _display) return;
       setState(() => _display = value);
+      _saveSettings();
     });
 
     _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
@@ -76,6 +78,16 @@ class _TapperActionState extends State<TapperAction> {
 
   void _triggerRefresh() => _fetchTrigger.add(null);
 
+  void _saveSettings() {
+    client.setSettings(
+      context: widget.action.context,
+      settings: {
+        'lastDisplay': _display,
+        'lastUnits': _dialUnits ?? _lastUnits,
+      },
+    );
+  }
+
   /// Finds a keypad context for the same action, since showOk/showAlert
   /// only work on keypad actions.
   String? _findKeypadContext() {
@@ -100,9 +112,15 @@ class _TapperActionState extends State<TapperAction> {
     });
   }
 
+  int get _lastUnits {
+    final saved = widget.action.payload.settings['lastUnits'];
+    if (saved is num) return saved.toInt();
+    return 25;
+  }
+
   void _onDialRotate(int ticks) {
     setState(() {
-      _dialUnits = ((_dialUnits ?? 25) + ticks).clamp(0, 999);
+      _dialUnits = ((_dialUnits ?? _lastUnits) + ticks).clamp(0, 999);
     });
     _scheduleDialReset(const Duration(seconds: 3));
   }
@@ -127,6 +145,7 @@ class _TapperActionState extends State<TapperAction> {
       }
       setState(() => _posting = false);
       if (ok) {
+        _saveSettings();
         _scheduleDialReset(const Duration(seconds: 2));
         _triggerRefresh();
       }

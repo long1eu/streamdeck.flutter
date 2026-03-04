@@ -159,6 +159,17 @@ class StreamDeckClient {
     });
   }
 
+  void setSettings({
+    required String context,
+    required Map<String, dynamic> settings,
+  }) {
+    _send({
+      'event': 'setSettings',
+      'context': context,
+      'payload': settings,
+    });
+  }
+
   void showOk({required String context}) {
     _send({'event': 'showOk', 'context': context});
   }
