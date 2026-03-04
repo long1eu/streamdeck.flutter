@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_remote_display/services/frame_capture_service.dart';
-import 'package:flutter_remote_display/services/stream_deck_layout.dart';
-import 'package:flutter_remote_display/services/stream_deck_client.dart';
+import 'package:flutter_remote_display/src/frame_capture_service.dart';
+import 'package:flutter_remote_display/src/stream_deck_layout.dart';
+import 'package:flutter_remote_display/src/stream_deck_client.dart';
 
 /// Provides [StreamDeckClient] and [FrameCaptureService] to the widget
 /// tree. [StreamDeckKey] and [StreamDeckDial] use this to subscribe to
@@ -63,14 +63,15 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
   StreamSubscription<Map<String, dynamic>>? _sub;
   int? _activePointer;
   String? _contextId;
+  StreamDeckScope? _scope;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _sub?.cancel();
-    final scope = StreamDeckScope.of(context);
-    _sub = scope.client.events.listen(_onEvent);
-    _updateRegistration(scope);
+    _scope = StreamDeckScope.of(context);
+    _sub = _scope!.client.events.listen(_onEvent);
+    _updateRegistration();
   }
 
   @override
@@ -80,7 +81,9 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     super.dispose();
   }
 
-  void _updateRegistration(StreamDeckScope scope) {
+  void _updateRegistration() {
+    final scope = _scope;
+    if (scope == null) return;
     final newId = _findContextId(scope.client);
     if (newId == _contextId) return;
     _unregister();
@@ -92,9 +95,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
 
   void _unregister() {
     if (_contextId != null) {
-      StreamDeckScope.of(context)
-          .captureService
-          .unregisterTile(_contextId!);
+      _scope?.captureService.unregisterTile(_contextId!);
       _contextId = null;
     }
   }
@@ -124,7 +125,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
 
     switch (event) {
       case 'willAppear':
-        _updateRegistration(StreamDeckScope.of(context));
+        _updateRegistration();
         final settings =
             payload['settings'] as Map<String, dynamic>? ?? {};
         widget.onSettings?.call(settings);
@@ -183,8 +184,10 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
   void _markDirty() {
     final id = _contextId;
     if (id == null) return;
+    final capture = _scope?.captureService;
+    if (capture == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      StreamDeckScope.of(context).captureService.markDirty(id);
+      capture.markDirty(id);
     });
   }
 
@@ -238,14 +241,15 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
   final _boundaryKey = GlobalKey();
   StreamSubscription<Map<String, dynamic>>? _sub;
   String? _contextId;
+  StreamDeckScope? _scope;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _sub?.cancel();
-    final scope = StreamDeckScope.of(context);
-    _sub = scope.client.events.listen(_onEvent);
-    _updateRegistration(scope);
+    _scope = StreamDeckScope.of(context);
+    _sub = _scope!.client.events.listen(_onEvent);
+    _updateRegistration();
   }
 
   @override
@@ -255,7 +259,9 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
     super.dispose();
   }
 
-  void _updateRegistration(StreamDeckScope scope) {
+  void _updateRegistration() {
+    final scope = _scope;
+    if (scope == null) return;
     final newId = _findContextId(scope.client);
     if (newId == _contextId) return;
     _unregister();
@@ -267,9 +273,7 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
 
   void _unregister() {
     if (_contextId != null) {
-      StreamDeckScope.of(context)
-          .captureService
-          .unregisterTile(_contextId!);
+      _scope?.captureService.unregisterTile(_contextId!);
       _contextId = null;
     }
   }
@@ -296,7 +300,7 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
 
     switch (event) {
       case 'willAppear':
-        _updateRegistration(StreamDeckScope.of(context));
+        _updateRegistration();
         final settings =
             payload['settings'] as Map<String, dynamic>? ?? {};
         widget.onSettings?.call(settings);
@@ -336,8 +340,10 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
   void _markDirty() {
     final id = _contextId;
     if (id == null) return;
+    final capture = _scope?.captureService;
+    if (capture == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      StreamDeckScope.of(context).captureService.markDirty(id);
+      capture.markDirty(id);
     });
   }
 

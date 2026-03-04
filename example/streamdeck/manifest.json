@@ -1,0 +1,121 @@
+{
+  "UUID": "eu.long1.flutter",
+  "Author": "long1eu",
+  "Name": "long1eu flutter",
+  "SDKVersion": 3,
+  "Description": "Renders Flutter UI on Stream Deck keys and touchscreen",
+  "Category": "long1eu flutter",
+  "CategoryIcon": "assets/imgs/plugin-icon",
+  "Icon": "assets/imgs/marketplace",
+  "Version": "0.4.0.0",
+  "CodePath": "flutter_remote_display_example.app/Contents/MacOS/flutter_remote_display_example",
+  "CodePathMac": "flutter_remote_display_example.app/Contents/MacOS/flutter_remote_display_example",
+  "Actions": [
+    {
+      "UUID": "eu.long1.flutter.tapper",
+      "Name": "Tapper",
+      "Tooltip": "Tracks daily usage from a REST endpoint.",
+      "Icon": "assets/imgs/tapper-icon",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "assets/layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Scroll",
+          "Push": "Press",
+          "Touch": "Tap"
+        }
+      },
+      "States": [
+        {
+          "Image": "assets/imgs/tapper-icon"
+        }
+      ]
+    },
+    {
+      "UUID": "eu.long1.flutter.clock",
+      "Name": "Clock",
+      "Tooltip": "Displays the current time.",
+      "Icon": "assets/imgs/tapper-icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "assets/imgs/tapper-icon"
+        }
+      ]
+    },
+    {
+      "UUID": "eu.long1.flutter.stopwatch",
+      "Name": "Stopwatch",
+      "Tooltip": "Start/stop stopwatch with tap, reset with dial rotation.",
+      "Icon": "assets/imgs/tapper-icon",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "assets/layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Reset",
+          "Push": "Start/Stop",
+          "Touch": "Tap"
+        }
+      },
+      "States": [
+        {
+          "Image": "assets/imgs/tapper-icon"
+        }
+      ]
+    },
+    {
+      "UUID": "eu.long1.flutter.system",
+      "Name": "System Monitor",
+      "Tooltip": "Shows CPU and memory usage with circular gauge.",
+      "Icon": "assets/imgs/tapper-icon",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "assets/layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Refresh",
+          "Push": "Refresh",
+          "Touch": "Refresh"
+        }
+      },
+      "States": [
+        {
+          "Image": "assets/imgs/tapper-icon"
+        }
+      ]
+    },
+    {
+      "UUID": "eu.long1.flutter.dice",
+      "Name": "Dice",
+      "Tooltip": "Roll a die with a tap animation.",
+      "Icon": "assets/imgs/tapper-icon",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "assets/imgs/tapper-icon"
+        }
+      ]
+    }
+  ],
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "10.15"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.9"
+  }
+}

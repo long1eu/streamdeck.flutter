@@ -30,7 +30,7 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
-/build/
+**/build/
 /coverage/
 
 # Symbolication related
@@ -45,7 +45,7 @@ app.*.map.json
 /android/app/release
 
 # macOS build artifacts
-macos/DerivedData/
+**/DerivedData/
 macos/Flutter/ephemeral/
 
 .claude/settings.local.json

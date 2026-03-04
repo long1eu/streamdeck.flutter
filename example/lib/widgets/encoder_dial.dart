@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 
 class EncoderDial extends StatelessWidget {
-  const EncoderDial({super.key, required this.label, required this.icon, required this.color, required this.value});
+  const EncoderDial({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.value,
+  });
 
   final String label;
   final IconData icon;
@@ -29,7 +35,11 @@ class EncoderDial extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 ClipRRect(
@@ -47,7 +57,13 @@ class EncoderDial extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text('${(value * 100).toInt()}%', style: TextStyle(color: color.withValues(alpha: 0.8), fontSize: 12)),
+          Text(
+            '${(value * 100).toInt()}%',
+            style: TextStyle(
+              color: color.withValues(alpha: 0.8),
+              fontSize: 12,
+            ),
+          ),
           const SizedBox(width: 8),
         ],
       ),

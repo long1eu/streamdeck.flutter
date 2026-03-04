@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_remote_display/services/frame_capture_service.dart';
-import 'package:flutter_remote_display/services/stream_deck_client.dart';
+import 'package:flutter_remote_display/src/frame_capture_service.dart';
+import 'package:flutter_remote_display/src/stream_deck_client.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('StreamDeckController');
