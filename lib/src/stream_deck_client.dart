@@ -8,6 +8,20 @@ import 'package:logging/logging.dart';
 
 final _log = Logger('StreamDeckClient');
 
+/// The type of Stream Deck action controller.
+enum ControllerType {
+  keypad,
+  encoder;
+
+  static ControllerType fromString(String value) {
+    return switch (value.toLowerCase()) {
+      'keypad' => ControllerType.keypad,
+      'encoder' => ControllerType.encoder,
+      _ => throw ArgumentError('Unknown controller type: $value'),
+    };
+  }
+}
+
 class StreamDeckClient extends ChangeNotifier {
   StreamDeckClient({required this.port, required this.pluginUUID, required this.registerEvent, required this.info});
 
@@ -58,10 +72,7 @@ class StreamDeckClient extends ChangeNotifier {
   /// Returns a stream scoped to a single context ID.
   /// Events are dispatched directly — no filtering needed.
   Stream<Map<String, dynamic>> contextEvents(String contextId) {
-    final ctrl = _contextStreams.putIfAbsent(
-      contextId,
-      () => StreamController<Map<String, dynamic>>.broadcast(),
-    );
+    final ctrl = _contextStreams.putIfAbsent(contextId, () => StreamController<Map<String, dynamic>>.broadcast());
     return ctrl.stream;
   }
 
@@ -182,7 +193,8 @@ class StreamDeckClient extends ChangeNotifier {
     final payload = msg['payload'] as Map<String, dynamic>?;
     if (context == null || payload == null) return;
 
-    final controller = payload['controller'] as String? ?? 'Keypad';
+    final controllerStr = payload['controller'] as String? ?? 'Keypad';
+    final controller = ControllerType.fromString(controllerStr);
     final coords = payload['coordinates'] as Map<String, dynamic>? ?? {};
     final col = (coords['column'] as num?)?.toInt() ?? 0;
     final row = (coords['row'] as num?)?.toInt() ?? 0;
@@ -196,10 +208,10 @@ class StreamDeckClient extends ChangeNotifier {
       row: row,
       settings: settings,
     );
-    _log.info('Action appeared: $controller at ($col, $row) context=$context');
+    _log.info('Action appeared: ${controller.name} at ($col, $row) context=$context');
     notifyListeners();
 
-    if (controller == 'Encoder') {
+    if (controller == ControllerType.encoder) {
       setFeedbackLayout(context: context, layout: 'assets/layouts/canvas.json');
     }
   }
@@ -239,12 +251,7 @@ class StreamDeckClient extends ChangeNotifier {
   }
 
   void _scheduleReconnect() {
-    final delay = Duration(
-      seconds: min(
-        pow(2, _reconnectAttempts).toInt(),
-        _maxBackoff.inSeconds,
-      ),
-    );
+    final delay = Duration(seconds: min(pow(2, _reconnectAttempts).toInt(), _maxBackoff.inSeconds));
     _reconnectAttempts++;
     _log.info('Reconnecting in ${delay.inSeconds}s (attempt $_reconnectAttempts)');
     _reconnectTimer = Timer(delay, _reconnect);
@@ -274,14 +281,14 @@ class ActionContext {
 
   final String contextId;
   final String action;
-  final String controller;
+  final ControllerType controller;
   final int column;
   final int row;
   final Map<String, dynamic> settings;
 
-  bool get isKeypad => controller == 'Keypad';
+  bool get isKeypad => controller == ControllerType.keypad;
 
-  bool get isEncoder => controller == 'Encoder';
+  bool get isEncoder => controller == ControllerType.encoder;
 
   ActionContext copyWith({Map<String, dynamic>? settings}) {
     return ActionContext(

@@ -48,7 +48,7 @@ class StreamDeckController {
       _log.fine('_handleTile: no context for ${frame.contextId}');
       return;
     }
-    _log.fine('_handleTile: sending ${ac.controller} tile for ${frame.contextId}');
+    _log.fine('_handleTile: sending ${ac.controller.name} tile for ${frame.contextId}');
 
     if (ac.isKeypad) {
       client.setImage(context: frame.contextId, base64Png: frame.base64Png);

@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -24,6 +24,7 @@ class FrameCaptureService {
 
   final _tileController = StreamController<TileFrame>.broadcast();
   bool _capturing = false;
+  bool _disposed = false;
   bool _frameScheduled = false;
   DateTime _lastFrameTime = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -56,7 +57,9 @@ class FrameCaptureService {
   }
 
   void markDirty(String contextId) {
-    if (!_boundaries.containsKey(contextId)) return;
+    if (!_boundaries.containsKey(contextId)) {
+      return;
+    }
     _dirty.add(contextId);
   }
 
@@ -65,7 +68,9 @@ class FrameCaptureService {
   }
 
   void start() {
-    if (_capturing) return;
+    if (_capturing) {
+      return;
+    }
     _capturing = true;
     _scheduleFrameCheck();
   }
@@ -84,11 +89,14 @@ class FrameCaptureService {
 
   void dispose() {
     _capturing = false;
+    _disposed = true;
     _tileController.close();
   }
 
   void _scheduleFrameCheck() {
-    if (!_capturing || _frameScheduled) return;
+    if (!_capturing || _frameScheduled) {
+      return;
+    }
     _frameScheduled = true;
     SchedulerBinding.instance.addPostFrameCallback((_) {
       _frameScheduled = false;
@@ -101,7 +109,9 @@ class FrameCaptureService {
   Future<void> _captureFrame() async {
     final now = DateTime.now();
     final minInterval = Duration(milliseconds: 1000 ~/ maxFps);
-    if (now.difference(_lastFrameTime) < minInterval) return;
+    if (now.difference(_lastFrameTime) < minInterval) {
+      return;
+    }
 
     // Determine which tiles to capture: dirty + continuous.
     final targets = Set.of(_dirty);
@@ -145,14 +155,8 @@ class FrameCaptureService {
     _totalSent += sent;
     _totalFrameUs += totalMs * 1000;
     if (now.difference(_lastSummary).inSeconds >= 10) {
-      final avgMs = _frameCount > 0
-          ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1)
-          : '0.0';
-      _log.info(
-        'capture summary: $_frameCount frames, '
-        '$_totalSent tiles sent, '
-        'avg=${avgMs}ms/frame',
-      );
+      final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
+      _log.info('capture summary: $_frameCount frames, $_totalSent tiles sent, avg=${avgMs}ms/frame');
       _frameCount = 0;
       _totalSent = 0;
       _totalFrameUs = 0;
@@ -162,10 +166,14 @@ class FrameCaptureService {
 
   Future<_TileTiming?> _captureTile(String contextId) async {
     final key = _boundaries[contextId];
-    if (key == null) return null;
+    if (key == null) {
+      return null;
+    }
 
     final boundary = _findBoundary(key);
-    if (boundary == null) return null;
+    if (boundary == null) {
+      return null;
+    }
 
     final sw = Stopwatch()..start();
     final image = await boundary.toImage(pixelRatio: 2.0);
@@ -180,7 +188,7 @@ class FrameCaptureService {
     }
 
     final rawBytes = rawData.buffer.asUint8List();
-    final hash = _hashBytes(rawBytes);
+    final hash = hashBytes(rawBytes);
     final hashUs = sw.elapsedMicroseconds;
 
     if (_tileHashes[contextId] == hash) {
@@ -197,11 +205,15 @@ class FrameCaptureService {
 
     if (pngData == null) return null;
 
-    _tileController.add(TileFrame(contextId: contextId, base64Png: base64Encode(pngData.buffer.asUint8List())));
+    if (!_disposed) {
+      _tileController.add(TileFrame(contextId: contextId, base64Png: base64Encode(pngData.buffer.asUint8List())));
+    }
     return _TileTiming(captureUs: captureUs, hashUs: hashUs, pngUs: pngUs);
   }
 
-  static int _hashBytes(Uint8List bytes) {
+  /// FNV-1a hash for change detection.
+  @visibleForTesting
+  static int hashBytes(Uint8List bytes) {
     const fnvOffset = 0x811c9dc5;
     const fnvPrime = 0x01000193;
     var hash = fnvOffset;
