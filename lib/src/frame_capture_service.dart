@@ -30,7 +30,7 @@ class FrameCaptureService {
   final Map<String, GlobalKey> _boundaries = {};
   final Map<String, int> _tileHashes = {};
   final Set<String> _dirty = {};
-  int _continuousRequestors = 0;
+  final Set<String> _continuousTiles = {};
 
   Stream<TileFrame> get tiles => _tileController.stream;
 
@@ -45,6 +45,7 @@ class FrameCaptureService {
     _boundaries.remove(contextId);
     _tileHashes.remove(contextId);
     _dirty.remove(contextId);
+    _continuousTiles.remove(contextId);
     _log.fine('unregisterTile: $contextId');
   }
 
@@ -63,13 +64,12 @@ class FrameCaptureService {
     _capturing = false;
   }
 
-  void startContinuousCapture() {
-    _continuousRequestors++;
+  void startContinuousCapture(String contextId) {
+    _continuousTiles.add(contextId);
   }
 
-  void stopContinuousCapture() {
-    _continuousRequestors =
-        (_continuousRequestors - 1).clamp(0, _continuousRequestors);
+  void stopContinuousCapture(String contextId) {
+    _continuousTiles.remove(contextId);
   }
 
   void dispose() {
@@ -93,13 +93,14 @@ class FrameCaptureService {
     final minInterval = Duration(milliseconds: 1000 ~/ maxFps);
     if (now.difference(_lastFrameTime) < minInterval) return;
 
-    // Determine which tiles to capture.
-    Set<String> targets;
-    if (_continuousRequestors > 0) {
-      targets = _boundaries.keys.toSet();
-    } else if (_dirty.isNotEmpty) {
-      targets = Set.of(_dirty);
-    } else {
+    // Determine which tiles to capture: dirty + continuous.
+    final targets = Set.of(_dirty);
+    for (final id in _continuousTiles) {
+      if (_boundaries.containsKey(id)) {
+        targets.add(id);
+      }
+    }
+    if (targets.isEmpty) {
       return;
     }
     _dirty.clear();
@@ -143,9 +144,7 @@ class FrameCaptureService {
 
     // Hash raw RGBA to detect changes cheaply.
     sw.reset();
-    final rawData = await image.toByteData(
-      format: ui.ImageByteFormat.rawRgba,
-    );
+    final rawData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
     if (rawData == null) {
       image.dispose();
       return null;
@@ -163,25 +162,14 @@ class FrameCaptureService {
 
     // Only PNG-encode tiles that actually changed.
     sw.reset();
-    final pngData = await image.toByteData(
-      format: ui.ImageByteFormat.png,
-    );
+    final pngData = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     final pngUs = sw.elapsedMicroseconds;
 
     if (pngData == null) return null;
 
-    _tileController.add(
-      TileFrame(
-        contextId: contextId,
-        base64Png: base64Encode(pngData.buffer.asUint8List()),
-      ),
-    );
-    return _TileTiming(
-      captureUs: captureUs,
-      hashUs: hashUs,
-      pngUs: pngUs,
-    );
+    _tileController.add(TileFrame(contextId: contextId, base64Png: base64Encode(pngData.buffer.asUint8List())));
+    return _TileTiming(captureUs: captureUs, hashUs: hashUs, pngUs: pngUs);
   }
 
   static int _hashBytes(Uint8List bytes) {
@@ -203,11 +191,7 @@ class FrameCaptureService {
 }
 
 class _TileTiming {
-  const _TileTiming({
-    required this.captureUs,
-    required this.hashUs,
-    required this.pngUs,
-  });
+  const _TileTiming({required this.captureUs, required this.hashUs, required this.pngUs});
 
   final int captureUs;
   final int hashUs;

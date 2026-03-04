@@ -3,34 +3,27 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_remote_display/src/frame_capture_service.dart';
-import 'package:flutter_remote_display/src/stream_deck_layout.dart';
 import 'package:flutter_remote_display/src/stream_deck_client.dart';
+import 'package:flutter_remote_display/src/stream_deck_layout.dart';
 
 /// Provides [StreamDeckClient] and [FrameCaptureService] to the widget
 /// tree. [StreamDeckKey] and [StreamDeckDial] use this to subscribe to
 /// events and trigger frame captures.
 class StreamDeckScope extends InheritedWidget {
-  const StreamDeckScope({
-    super.key,
-    required this.client,
-    required this.captureService,
-    required super.child,
-  });
+  const StreamDeckScope({super.key, required this.client, required this.captureService, required super.child});
 
   final StreamDeckClient client;
   final FrameCaptureService captureService;
 
   static StreamDeckScope of(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<StreamDeckScope>();
+    final scope = context.dependOnInheritedWidgetOfExactType<StreamDeckScope>();
     assert(scope != null, 'No StreamDeckScope found in context');
     return scope!;
   }
 
   @override
   bool updateShouldNotify(StreamDeckScope oldWidget) =>
-      client != oldWidget.client ||
-      captureService != oldWidget.captureService;
+      client != oldWidget.client || captureService != oldWidget.captureService;
 }
 
 int _nextPointer = 1;
@@ -45,12 +38,14 @@ class StreamDeckKey extends StatefulWidget {
     super.key,
     required this.col,
     required this.row,
+    this.continuous = false,
     this.onSettings,
     required this.child,
   });
 
   final int col;
   final int row;
+  final bool continuous;
   final ValueChanged<Map<String, dynamic>>? onSettings;
   final Widget child;
 
@@ -81,6 +76,24 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(StreamDeckKey oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.continuous != widget.continuous) {
+      final id = _contextId;
+      if (id != null) {
+        final capture = _scope?.captureService;
+        if (capture != null) {
+          if (widget.continuous) {
+            capture.startContinuousCapture(id);
+          } else {
+            capture.stopContinuousCapture(id);
+          }
+        }
+      }
+    }
+  }
+
   void _updateRegistration() {
     final scope = _scope;
     if (scope == null) return;
@@ -90,6 +103,9 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     _contextId = newId;
     if (newId != null) {
       scope.captureService.registerTile(newId, _boundaryKey);
+      if (widget.continuous) {
+        scope.captureService.startContinuousCapture(newId);
+      }
     }
   }
 
@@ -103,9 +119,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
   String? _findContextId(StreamDeckClient client) {
     for (final entry in client.activeContexts.entries) {
       final ac = entry.value;
-      if (ac.isKeypad &&
-          ac.column == widget.col &&
-          ac.row == widget.row) {
+      if (ac.isKeypad && ac.column == widget.col && ac.row == widget.row) {
         return entry.key;
       }
     }
@@ -114,10 +128,8 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
 
   void _onEvent(Map<String, dynamic> msg) {
     final event = msg['event'] as String?;
-    final payload =
-        msg['payload'] as Map<String, dynamic>? ?? {};
-    final coords =
-        payload['coordinates'] as Map<String, dynamic>? ?? {};
+    final payload = msg['payload'] as Map<String, dynamic>? ?? {};
+    final coords = payload['coordinates'] as Map<String, dynamic>? ?? {};
     final col = (coords['column'] as num?)?.toInt() ?? 0;
     final row = (coords['row'] as num?)?.toInt() ?? 0;
 
@@ -126,16 +138,14 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     switch (event) {
       case 'willAppear':
         _updateRegistration();
-        final settings =
-            payload['settings'] as Map<String, dynamic>? ?? {};
+        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
         widget.onSettings?.call(settings);
       case 'keyDown':
         _injectPointerDown();
       case 'keyUp':
         _injectPointerUp();
       case 'didReceiveSettings':
-        final settings =
-            payload['settings'] as Map<String, dynamic>? ?? {};
+        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
         widget.onSettings?.call(settings);
       case 'willDisappear':
         _unregister();
@@ -147,11 +157,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     _activePointer = pointer;
     final center = _keyCenter();
     GestureBinding.instance.handlePointerEvent(
-      PointerDownEvent(
-        pointer: pointer,
-        position: center,
-        kind: PointerDeviceKind.touch,
-      ),
+      PointerDownEvent(pointer: pointer, position: center, kind: PointerDeviceKind.touch),
     );
     _markDirty();
   }
@@ -162,23 +168,14 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
     _activePointer = null;
     final center = _keyCenter();
     GestureBinding.instance.handlePointerEvent(
-      PointerUpEvent(
-        pointer: pointer,
-        position: center,
-        kind: PointerDeviceKind.touch,
-      ),
+      PointerUpEvent(pointer: pointer, position: center, kind: PointerDeviceKind.touch),
     );
     _markDirty();
   }
 
   Offset _keyCenter() {
-    final origin =
-        StreamDeckLayout.keyOrigin(widget.col, widget.row);
-    return origin +
-        const Offset(
-          StreamDeckLayout.keySize / 2,
-          StreamDeckLayout.keySize / 2,
-        );
+    final origin = StreamDeckLayout.keyOrigin(widget.col, widget.row);
+    return origin + const Offset(StreamDeckLayout.keySize / 2, StreamDeckLayout.keySize / 2);
   }
 
   void _markDirty() {
@@ -193,17 +190,13 @@ class _StreamDeckKeyState extends State<StreamDeckKey> {
 
   @override
   Widget build(BuildContext context) {
-    final origin =
-        StreamDeckLayout.keyOrigin(widget.col, widget.row);
+    final origin = StreamDeckLayout.keyOrigin(widget.col, widget.row);
     return Positioned(
       left: origin.dx,
       top: origin.dy,
       width: StreamDeckLayout.keySize,
       height: StreamDeckLayout.keySize,
-      child: RepaintBoundary(
-        key: _boundaryKey,
-        child: widget.child,
-      ),
+      child: RepaintBoundary(key: _boundaryKey, child: widget.child),
     );
   }
 }
@@ -217,6 +210,7 @@ class StreamDeckDial extends StatefulWidget {
   const StreamDeckDial({
     super.key,
     required this.col,
+    this.continuous = false,
     this.onDialRotate,
     this.onDialDown,
     this.onDialUp,
@@ -226,6 +220,7 @@ class StreamDeckDial extends StatefulWidget {
   });
 
   final int col;
+  final bool continuous;
   final ValueChanged<int>? onDialRotate;
   final VoidCallback? onDialDown;
   final VoidCallback? onDialUp;
@@ -253,6 +248,24 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
   }
 
   @override
+  void didUpdateWidget(StreamDeckDial oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.continuous != widget.continuous) {
+      final id = _contextId;
+      if (id != null) {
+        final capture = _scope?.captureService;
+        if (capture != null) {
+          if (widget.continuous) {
+            capture.startContinuousCapture(id);
+          } else {
+            capture.stopContinuousCapture(id);
+          }
+        }
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _unregister();
     _sub?.cancel();
@@ -268,6 +281,9 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
     _contextId = newId;
     if (newId != null) {
       scope.captureService.registerTile(newId, _boundaryKey);
+      if (widget.continuous) {
+        scope.captureService.startContinuousCapture(newId);
+      }
     }
   }
 
@@ -290,10 +306,8 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
 
   void _onEvent(Map<String, dynamic> msg) {
     final event = msg['event'] as String?;
-    final payload =
-        msg['payload'] as Map<String, dynamic>? ?? {};
-    final coords =
-        payload['coordinates'] as Map<String, dynamic>? ?? {};
+    final payload = msg['payload'] as Map<String, dynamic>? ?? {};
+    final coords = payload['coordinates'] as Map<String, dynamic>? ?? {};
     final col = (coords['column'] as num?)?.toInt() ?? 0;
 
     if (col != widget.col) return;
@@ -301,12 +315,10 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
     switch (event) {
       case 'willAppear':
         _updateRegistration();
-        final settings =
-            payload['settings'] as Map<String, dynamic>? ?? {};
+        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
         widget.onSettings?.call(settings);
       case 'dialRotate':
-        final ticks =
-            (payload['ticks'] as num?)?.toInt() ?? 0;
+        final ticks = (payload['ticks'] as num?)?.toInt() ?? 0;
         widget.onDialRotate?.call(ticks);
         _markDirty();
       case 'dialDown':
@@ -318,19 +330,12 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
       case 'touchTap':
         final tapPos = payload['tapPos'] as List<dynamic>?;
         final pos = tapPos != null && tapPos.length >= 2
-            ? Offset(
-                (tapPos[0] as num).toDouble(),
-                (tapPos[1] as num).toDouble(),
-              )
-            : Offset(
-                StreamDeckLayout.touchSlotWidth / 2,
-                StreamDeckLayout.touchHeight / 2,
-              );
+            ? Offset((tapPos[0] as num).toDouble(), (tapPos[1] as num).toDouble())
+            : Offset(StreamDeckLayout.touchSlotWidth / 2, StreamDeckLayout.touchHeight / 2);
         widget.onTouchTap?.call(pos);
         _markDirty();
       case 'didReceiveSettings':
-        final settings =
-            payload['settings'] as Map<String, dynamic>? ?? {};
+        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
         widget.onSettings?.call(settings);
       case 'willDisappear':
         _unregister();
@@ -354,10 +359,7 @@ class _StreamDeckDialState extends State<StreamDeckDial> {
       top: StreamDeckLayout.touchTop,
       width: StreamDeckLayout.touchSlotWidth,
       height: StreamDeckLayout.touchHeight,
-      child: RepaintBoundary(
-        key: _boundaryKey,
-        child: widget.child,
-      ),
+      child: RepaintBoundary(key: _boundaryKey, child: widget.child),
     );
   }
 }

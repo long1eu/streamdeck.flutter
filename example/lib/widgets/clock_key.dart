@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_remote_display/flutter_remote_display.dart';
 
 /// Displays the current time, updating every second.
 ///
-/// Uses [FrameCaptureService.startContinuousCapture] to ensure
-/// the tile is re-captured each frame while the clock is visible.
+/// Continuous capture is handled by the framework via
+/// [StreamDeckRouter.continuousKeys] — this widget is a pure
+/// timer that calls [setState] each second.
 class ClockKey extends StatefulWidget {
   const ClockKey({super.key, required this.color});
 
@@ -19,7 +19,6 @@ class ClockKey extends StatefulWidget {
 class _ClockKeyState extends State<ClockKey> {
   late Timer _timer;
   DateTime _now = DateTime.now();
-  FrameCaptureService? _capture;
 
   @override
   void initState() {
@@ -31,20 +30,8 @@ class _ClockKeyState extends State<ClockKey> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final capture = StreamDeckScope.of(context).captureService;
-    if (_capture != capture) {
-      _capture?.stopContinuousCapture();
-      _capture = capture;
-      capture.startContinuousCapture();
-    }
-  }
-
-  @override
   void dispose() {
     _timer.cancel();
-    _capture?.stopContinuousCapture();
     super.dispose();
   }
 
