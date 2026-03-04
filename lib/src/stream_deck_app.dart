@@ -16,9 +16,14 @@ typedef StreamDeckPageBuilder = Widget Function(BuildContext context, Map<String
 /// [StreamDeckScope] to descendants, and rebuilds whenever the
 /// active contexts change.
 class StreamDeckApp extends StatelessWidget {
-  const StreamDeckApp({super.key, required this.controller, required this.builder});
+  const StreamDeckApp({super.key, required this.controller, this.deviceId, required this.builder});
 
   final StreamDeckController controller;
+
+  /// When set, only contexts from this device are passed to [builder].
+  /// Contexts for other devices still receive tile images via the
+  /// client, but are not rendered on this canvas.
+  final String? deviceId;
   final StreamDeckPageBuilder builder;
 
   @override
@@ -32,7 +37,7 @@ class StreamDeckApp extends StatelessWidget {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ThemeData.dark(),
-          home: _StreamDeckPage(client: controller.client, builder: builder),
+          home: _StreamDeckPage(client: controller.client, deviceId: deviceId, builder: builder),
         ),
       ),
     );
@@ -40,9 +45,10 @@ class StreamDeckApp extends StatelessWidget {
 }
 
 class _StreamDeckPage extends StatelessWidget {
-  const _StreamDeckPage({required this.client, required this.builder});
+  const _StreamDeckPage({required this.client, this.deviceId, required this.builder});
 
   final StreamDeckClient client;
+  final String? deviceId;
   final StreamDeckPageBuilder builder;
 
   @override
@@ -53,7 +59,14 @@ class _StreamDeckPage extends StatelessWidget {
         stream: client.activeContexts$,
         initialData: client.activeContexts,
         builder: (context, snapshot) {
-          return builder(context, snapshot.data!);
+          var contexts = snapshot.data!;
+          final filter = deviceId;
+          if (filter != null) {
+            contexts = Map.fromEntries(
+              contexts.entries.where((e) => e.value.device == filter),
+            );
+          }
+          return builder(context, contexts);
         },
       ),
     );

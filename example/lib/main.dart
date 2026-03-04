@@ -429,8 +429,10 @@ class _ExampleAppState extends State<_ExampleApp> {
 
   @override
   Widget build(BuildContext context) {
+    final sdPlusId = StreamDeckLayout.sdPlusDeviceId(widget.controller.client.info);
     return StreamDeckApp(
       controller: widget.controller,
+      deviceId: sdPlusId,
       builder: (context, contexts) {
         _updateTimers(contexts);
         return StreamDeckRouter(

@@ -27,6 +27,22 @@ class StreamDeckLayout {
   static const double canvasWidth = 800;
   static const double canvasHeight = 480;
 
+  /// Stream Deck device type for the SD+ (type 7).
+  static const int sdPlusDeviceType = 7;
+
+  /// Finds the SD+ device ID from the `info` map passed at registration.
+  /// Returns `null` if no SD+ is connected.
+  static String? sdPlusDeviceId(Map<String, dynamic> info) {
+    final devices = info['devices'] as List<dynamic>?;
+    if (devices == null) return null;
+    for (final d in devices) {
+      if (d is Map<String, dynamic> && d['type'] == sdPlusDeviceType) {
+        return d['id'] as String?;
+      }
+    }
+    return null;
+  }
+
   /// Key origin for grid position (col, row).
   static Offset keyOrigin(int col, int row) => Offset(
         keyMarginLeft + col * keyStepH,
