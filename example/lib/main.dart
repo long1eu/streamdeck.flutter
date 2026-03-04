@@ -193,7 +193,13 @@ class _ExampleAppState extends State<_ExampleApp> {
       key: ValueKey('enc_${ac.context}'),
       contextId: ac.context,
       col: coords.column,
-      onDialRotate: (ticks) => _handleDialRotate(ac.context, ticks),
+      onCreated: (ctrl) {
+        ctrl.events.listen((event) {
+          if (event is DialRotateEvent) {
+            _handleDialRotate(ac.context, event.ticks);
+          }
+        });
+      },
       child: EncoderDial(label: label, icon: icon, color: color, value: value),
     );
   }
@@ -264,9 +270,20 @@ class _ExampleAppState extends State<_ExampleApp> {
       contextId: ac.context,
       col: coords.column,
       continuous: true,
-      onDialDown: _swToggle,
-      onDialRotate: (ticks) {
-        if (!_swRunning && ticks != 0) _swReset();
+      onCreated: (ctrl) {
+        ctrl.events.listen((event) {
+          switch (event) {
+            case DialDownEvent():
+              _swToggle();
+            case DialRotateEvent(:final ticks):
+              if (!_swRunning && ticks != 0) _swReset();
+            case DialUpEvent():
+            case TouchTapEvent():
+            case KeyDownEvent():
+            case KeyUpEvent():
+              break;
+          }
+        });
       },
       child: StopwatchDial(elapsed: _swElapsed, running: _swRunning),
     );
@@ -361,8 +378,20 @@ class _ExampleAppState extends State<_ExampleApp> {
       contextId: ac.context,
       col: coords.column,
       continuous: true,
-      onTouchTap: (_) => _sysRefresh(),
-      onDialRotate: (_) => _sysRefresh(),
+      onCreated: (ctrl) {
+        ctrl.events.listen((event) {
+          switch (event) {
+            case TouchTapEvent():
+            case DialRotateEvent():
+              _sysRefresh();
+            case DialDownEvent():
+            case DialUpEvent():
+            case KeyDownEvent():
+            case KeyUpEvent():
+              break;
+          }
+        });
+      },
       child: SystemDial(cpuPercent: _cpuPercent, memPercent: _memPercent, color: _colorFor(ac)),
     );
   }

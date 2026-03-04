@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_remote_display/src/frame_capture_service.dart';
 import 'package:flutter_remote_display/src/stream_deck_client.dart';
+import 'package:flutter_remote_display/src/stream_deck_event.dart';
 import 'package:flutter_remote_display/src/stream_deck_layout.dart';
 
 /// Provides [StreamDeckClient] and [FrameCaptureService] to the widget
@@ -26,6 +28,44 @@ class StreamDeckScope extends InheritedWidget {
       client != oldWidget.client || captureService != oldWidget.captureService;
 }
 
+/// Controller for a single Stream Deck tile (key or dial).
+///
+/// Created internally by [StreamDeckKey] and [StreamDeckDial] and
+/// delivered via their `onCreated` callback. Exposes a typed event
+/// stream and a settings listenable.
+class StreamDeckTileController {
+  final _eventController = StreamController<StreamDeckEvent>.broadcast();
+  final _settings = ValueNotifier<Map<String, dynamic>>({});
+  bool _disposed = false;
+
+  /// Typed event stream for this tile.
+  Stream<StreamDeckEvent> get events => _eventController.stream;
+
+  /// Current settings for this tile, updated on `willAppear` and
+  /// `didReceiveSettings`.
+  ValueListenable<Map<String, dynamic>> get settings => _settings;
+
+  /// Adds an event to the stream. No-op after [dispose].
+  void addEvent(StreamDeckEvent event) {
+    if (_disposed) return;
+    _eventController.add(event);
+  }
+
+  /// Updates the settings notifier. No-op after [dispose].
+  void updateSettings(Map<String, dynamic> settings) {
+    if (_disposed) return;
+    _settings.value = settings;
+  }
+
+  /// Closes the event stream and disposes the settings notifier.
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    _eventController.close();
+    _settings.dispose();
+  }
+}
+
 /// Shared lifecycle logic for [StreamDeckKey] and [StreamDeckDial].
 ///
 /// Manages tile registration/unregistration with
@@ -36,6 +76,8 @@ mixin _TileRegistrationMixin<T extends StatefulWidget> on State<T> {
   StreamSubscription<Map<String, dynamic>>? _sub;
   String? _contextId;
   StreamDeckScope? _scope;
+  StreamDeckTileController? _tileController;
+  bool _controllerDelivered = false;
 
   /// The context ID for this tile (from the widget).
   String get tileContextId;
@@ -45,6 +87,9 @@ mixin _TileRegistrationMixin<T extends StatefulWidget> on State<T> {
 
   /// Called for each event received on this tile's context stream.
   void onTileEvent(Map<String, dynamic> msg);
+
+  /// The `onCreated` callback from the widget.
+  ValueChanged<StreamDeckTileController>? get onTileCreated;
 
   @override
   void didChangeDependencies() {
@@ -57,6 +102,8 @@ mixin _TileRegistrationMixin<T extends StatefulWidget> on State<T> {
   void dispose() {
     _unregister();
     _sub?.cancel();
+    _tileController?.dispose();
+    _tileController = null;
     super.dispose();
   }
 
@@ -71,6 +118,21 @@ mixin _TileRegistrationMixin<T extends StatefulWidget> on State<T> {
     } else {
       capture.stopContinuousCapture(id);
     }
+  }
+
+  /// Returns the tile controller, creating it on first access and
+  /// delivering it via [onTileCreated] once.
+  StreamDeckTileController _ensureController() {
+    var controller = _tileController;
+    if (controller == null) {
+      controller = StreamDeckTileController();
+      _tileController = controller;
+    }
+    if (!_controllerDelivered) {
+      _controllerDelivered = true;
+      onTileCreated?.call(controller);
+    }
+    return controller;
   }
 
   void _updateRegistration() {
@@ -123,7 +185,7 @@ class StreamDeckKey extends StatefulWidget {
     required this.col,
     required this.row,
     this.continuous = false,
-    this.onSettings,
+    this.onCreated,
     required this.child,
   });
 
@@ -131,7 +193,7 @@ class StreamDeckKey extends StatefulWidget {
   final int col;
   final int row;
   final bool continuous;
-  final ValueChanged<Map<String, dynamic>>? onSettings;
+  final ValueChanged<StreamDeckTileController>? onCreated;
   final Widget child;
 
   @override
@@ -149,6 +211,9 @@ class _StreamDeckKeyState extends State<StreamDeckKey> with _TileRegistrationMix
   bool get tileContinuous => widget.continuous;
 
   @override
+  ValueChanged<StreamDeckTileController>? get onTileCreated => widget.onCreated;
+
+  @override
   void didUpdateWidget(StreamDeckKey oldWidget) {
     super.didUpdateWidget(oldWidget);
     didUpdateTileContinuous(oldWidget.continuous);
@@ -162,21 +227,22 @@ class _StreamDeckKeyState extends State<StreamDeckKey> with _TileRegistrationMix
       case 'willAppear':
         _updateRegistration();
         final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        widget.onSettings?.call(settings);
+        _ensureController().updateSettings(settings);
       case 'keyDown':
         _injectPointerDown();
+        _ensureController().addEvent(const KeyDownEvent());
       case 'keyUp':
         _injectPointerUp();
+        _ensureController().addEvent(const KeyUpEvent());
       case 'didReceiveSettings':
         final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        widget.onSettings?.call(settings);
+        _ensureController().updateSettings(settings);
       case 'willDisappear':
         _unregister();
     }
   }
 
   void _injectPointerDown() {
-    // Cancel leaked pointer if keyDown arrives without keyUp.
     if (_activePointer != null) {
       _injectPointerUp();
     }
@@ -221,30 +287,22 @@ class _StreamDeckKeyState extends State<StreamDeckKey> with _TileRegistrationMix
 /// A single encoder/dial slot on the Stream Deck touchscreen strip.
 ///
 /// Positions itself inside a [Stack] based on column index. Wraps child
-/// in a [RepaintBoundary] for per-tile capture. Subscribes to events
-/// and calls the matching callback.
+/// in a [RepaintBoundary] for per-tile capture. Events are emitted on
+/// the [StreamDeckTileController] delivered via [onCreated].
 class StreamDeckDial extends StatefulWidget {
   const StreamDeckDial({
     super.key,
     required this.contextId,
     required this.col,
     this.continuous = false,
-    this.onDialRotate,
-    this.onDialDown,
-    this.onDialUp,
-    this.onTouchTap,
-    this.onSettings,
+    this.onCreated,
     required this.child,
   });
 
   final String contextId;
   final int col;
   final bool continuous;
-  final ValueChanged<int>? onDialRotate;
-  final VoidCallback? onDialDown;
-  final VoidCallback? onDialUp;
-  final ValueChanged<Offset>? onTouchTap;
-  final ValueChanged<Map<String, dynamic>>? onSettings;
+  final ValueChanged<StreamDeckTileController>? onCreated;
   final Widget child;
 
   @override
@@ -259,6 +317,9 @@ class _StreamDeckDialState extends State<StreamDeckDial> with _TileRegistrationM
   bool get tileContinuous => widget.continuous;
 
   @override
+  ValueChanged<StreamDeckTileController>? get onTileCreated => widget.onCreated;
+
+  @override
   void didUpdateWidget(StreamDeckDial oldWidget) {
     super.didUpdateWidget(oldWidget);
     didUpdateTileContinuous(oldWidget.continuous);
@@ -268,32 +329,33 @@ class _StreamDeckDialState extends State<StreamDeckDial> with _TileRegistrationM
   void onTileEvent(Map<String, dynamic> msg) {
     final event = msg['event'] as String?;
     final payload = msg['payload'] as Map<String, dynamic>? ?? {};
+    final controller = _ensureController();
 
     switch (event) {
       case 'willAppear':
         _updateRegistration();
         final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        widget.onSettings?.call(settings);
+        controller.updateSettings(settings);
       case 'dialRotate':
         final ticks = (payload['ticks'] as num?)?.toInt() ?? 0;
-        widget.onDialRotate?.call(ticks);
+        controller.addEvent(DialRotateEvent(ticks));
         markDirty();
       case 'dialDown':
-        widget.onDialDown?.call();
+        controller.addEvent(const DialDownEvent());
         markDirty();
       case 'dialUp':
-        widget.onDialUp?.call();
+        controller.addEvent(const DialUpEvent());
         markDirty();
       case 'touchTap':
         final tapPos = payload['tapPos'] as List<dynamic>?;
         final pos = tapPos != null && tapPos.length >= 2
             ? Offset((tapPos[0] as num).toDouble(), (tapPos[1] as num).toDouble())
             : Offset(StreamDeckLayout.touchSlotWidth / 2, StreamDeckLayout.touchHeight / 2);
-        widget.onTouchTap?.call(pos);
+        controller.addEvent(TouchTapEvent(pos));
         markDirty();
       case 'didReceiveSettings':
         final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        widget.onSettings?.call(settings);
+        controller.updateSettings(settings);
       case 'willDisappear':
         _unregister();
     }
