@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:ui' as ui;
 
@@ -7,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
+import 'package:rxdart/rxdart.dart';
 
 final _log = Logger('FrameCapture');
 
@@ -22,7 +22,7 @@ class FrameCaptureService {
 
   final int maxFps;
 
-  final _tileController = StreamController<TileFrame>.broadcast();
+  final _tileController = PublishSubject<TileFrame>();
   bool _capturing = false;
   bool _disposed = false;
   bool _frameScheduled = false;

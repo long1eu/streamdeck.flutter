@@ -13,6 +13,31 @@ final _log = Logger('StreamDeckController');
 class StreamDeckController {
   StreamDeckController({required this.client, required this.capture});
 
+  /// Creates a controller that owns both the [StreamDeckClient] and
+  /// [FrameCaptureService], wiring disconnect/reconnect handling
+  /// automatically.
+  factory StreamDeckController.fromArgs(
+    List<String> args, {
+    FrameCaptureService? capture,
+  }) {
+    final captureService = capture ?? FrameCaptureService();
+    late final StreamDeckController controller;
+    final parsed = StreamDeckClient.parseArgs(args);
+    final client = StreamDeckClient(
+      port: parsed.port,
+      pluginUUID: parsed.pluginUUID,
+      registerEvent: parsed.registerEvent,
+      info: parsed.info,
+      onDisconnect: () => controller._handleDisconnect(),
+      onReconnect: () => controller._handleReconnect(),
+    );
+    controller = StreamDeckController(
+      client: client,
+      capture: captureService,
+    );
+    return controller;
+  }
+
   final StreamDeckClient client;
   final FrameCaptureService capture;
 
@@ -20,9 +45,6 @@ class StreamDeckController {
 
   Future<void> connect() async {
     _log.info('Connecting...');
-    client.onDisconnect = _handleDisconnect;
-    client.onReconnect = _handleReconnect;
-
     try {
       await client.connect();
     } on Exception catch (error, stackTrace) {

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_remote_display/src/frame_capture_service.dart';
 import 'package:flutter_remote_display/src/stream_deck_client.dart';
 import 'package:flutter_remote_display/src/stream_deck_event.dart';
 import 'package:flutter_remote_display/src/stream_deck_layout.dart';
+import 'package:rxdart/rxdart.dart';
 
 /// Provides [StreamDeckClient] and [FrameCaptureService] to the widget
 /// tree. [StreamDeckKey] and [StreamDeckDial] use this to subscribe to
@@ -34,8 +34,8 @@ class StreamDeckScope extends InheritedWidget {
 /// delivered via their `onCreated` callback. Exposes a typed event
 /// stream and a settings listenable.
 class StreamDeckTileController {
-  final _eventController = StreamController<StreamDeckEvent>.broadcast();
-  final _settings = ValueNotifier<Map<String, dynamic>>({});
+  final _eventController = PublishSubject<StreamDeckEvent>();
+  final _settings = BehaviorSubject<Map<String, dynamic>>.seeded({});
   bool _disposed = false;
 
   /// Typed event stream for this tile.
@@ -43,7 +43,7 @@ class StreamDeckTileController {
 
   /// Current settings for this tile, updated on `willAppear` and
   /// `didReceiveSettings`.
-  ValueListenable<Map<String, dynamic>> get settings => _settings;
+  ValueStream<Map<String, dynamic>> get settings => _settings.stream;
 
   /// Adds an event to the stream. No-op after [dispose].
   void addEvent(StreamDeckEvent event) {
@@ -51,18 +51,18 @@ class StreamDeckTileController {
     _eventController.add(event);
   }
 
-  /// Updates the settings notifier. No-op after [dispose].
+  /// Updates the settings subject. No-op after [dispose].
   void updateSettings(Map<String, dynamic> settings) {
     if (_disposed) return;
-    _settings.value = settings;
+    _settings.add(settings);
   }
 
-  /// Closes the event stream and disposes the settings notifier.
+  /// Closes the event stream and the settings subject.
   void dispose() {
     if (_disposed) return;
     _disposed = true;
     _eventController.close();
-    _settings.dispose();
+    _settings.close();
   }
 }
 
@@ -168,7 +168,7 @@ mixin _TileRegistrationMixin<T extends StatefulWidget> on State<T> {
     final capture = _scope?.captureService;
     if (capture == null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      capture.markAllDirty();
+      capture.markDirty(id);
     });
   }
 }

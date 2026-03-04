@@ -49,10 +49,11 @@ class _StreamDeckPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: ListenableBuilder(
-        listenable: client,
-        builder: (context, _) {
-          return builder(context, client.activeContexts);
+      body: StreamBuilder<Map<String, ActionContext>>(
+        stream: client.activeContexts$,
+        initialData: client.activeContexts,
+        builder: (context, snapshot) {
+          return builder(context, snapshot.data!);
         },
       ),
     );

@@ -30,16 +30,13 @@ void main(List<String> args) {
     exit(1);
   }
 
-  late final StreamDeckClient client;
+  late final StreamDeckController controller;
   try {
-    client = StreamDeckClient.fromArgs(args);
+    controller = StreamDeckController.fromArgs(args);
   } on ArgumentError catch (e) {
     _log.severe('Failed to parse SD args: $e');
     exit(1);
   }
-
-  final capture = FrameCaptureService();
-  final controller = StreamDeckController(client: client, capture: capture);
   controller.connect();
 
   _log.info('Starting StreamDeckApp');
@@ -291,7 +288,7 @@ class _ExampleAppState extends State<_ExampleApp> {
 
   // --- System Monitor ---
 
-  void _sysRefresh() async {
+  Future<void> _sysRefresh() async {
     try {
       final results = await Future.wait([
         Process.run('sysctl', ['-n', 'vm.loadavg']),

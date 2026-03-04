@@ -3,24 +3,49 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_remote_display/src/models.dart';
 import 'package:logging/logging.dart';
+import 'package:rxdart/rxdart.dart';
 
 final _log = Logger('StreamDeckClient');
 
 /// The type of Stream Deck action controller.
-class StreamDeckClient extends ChangeNotifier {
+class StreamDeckClient {
   StreamDeckClient({
     required this.port,
     required this.pluginUUID,
     required this.registerEvent,
     required this.info,
     this.maxReconnectAttempts = 10,
+    this.onDisconnect,
+    this.onReconnect,
     this.onReconnectFailed,
   });
 
-  factory StreamDeckClient.fromArgs(List<String> args) {
+  factory StreamDeckClient.fromArgs(
+    List<String> args, {
+    int maxReconnectAttempts = 10,
+    void Function()? onDisconnect,
+    void Function()? onReconnect,
+    void Function()? onReconnectFailed,
+  }) {
+    final parsed = parseArgs(args);
+    return StreamDeckClient(
+      port: parsed.port,
+      pluginUUID: parsed.pluginUUID,
+      registerEvent: parsed.registerEvent,
+      info: parsed.info,
+      maxReconnectAttempts: maxReconnectAttempts,
+      onDisconnect: onDisconnect,
+      onReconnect: onReconnect,
+      onReconnectFailed: onReconnectFailed,
+    );
+  }
+
+  /// Parses Stream Deck CLI args without creating a client.
+  static ({int port, String pluginUUID, String registerEvent, Map<String, dynamic> info}) parseArgs(
+    List<String> args,
+  ) {
     int? port;
     String? pluginUUID;
     String? registerEvent;
@@ -43,7 +68,7 @@ class StreamDeckClient extends ChangeNotifier {
       throw ArgumentError('Missing required SD args: -port, -pluginUUID, -registerEvent, -info');
     }
 
-    return StreamDeckClient(port: port, pluginUUID: pluginUUID, registerEvent: registerEvent, info: info);
+    return (port: port, pluginUUID: pluginUUID, registerEvent: registerEvent, info: info);
   }
 
   final int port;
@@ -51,14 +76,14 @@ class StreamDeckClient extends ChangeNotifier {
   final String registerEvent;
   final Map<String, dynamic> info;
   final int maxReconnectAttempts;
+  final void Function()? onDisconnect;
+  final void Function()? onReconnect;
   final void Function()? onReconnectFailed;
 
   WebSocket? _socket;
-  final _contexts = <String, ActionContext>{};
-  final _eventController = StreamController<Map<String, dynamic>>.broadcast();
-  final _contextStreams = <String, StreamController<Map<String, dynamic>>>{};
-  void Function()? onDisconnect;
-  void Function()? onReconnect;
+  final _contexts = BehaviorSubject<Map<String, ActionContext>>.seeded({});
+  final _eventController = PublishSubject<Map<String, dynamic>>();
+  final _contextStreams = <String, PublishSubject<Map<String, dynamic>>>{};
   bool _shouldReconnect = true;
   int _reconnectAttempts = 0;
   Timer? _reconnectTimer;
@@ -69,11 +94,15 @@ class StreamDeckClient extends ChangeNotifier {
   /// Returns a stream scoped to a single context ID.
   /// Events are dispatched directly — no filtering needed.
   Stream<Map<String, dynamic>> contextEvents(String contextId) {
-    final ctrl = _contextStreams.putIfAbsent(contextId, () => StreamController<Map<String, dynamic>>.broadcast());
+    final ctrl = _contextStreams.putIfAbsent(contextId, () => PublishSubject<Map<String, dynamic>>());
     return ctrl.stream;
   }
 
-  Map<String, ActionContext> get activeContexts => Map.unmodifiable(_contexts);
+  /// Current active contexts snapshot.
+  Map<String, ActionContext> get activeContexts => Map.unmodifiable(_contexts.value);
+
+  /// Stream of active context changes.
+  ValueStream<Map<String, ActionContext>> get activeContexts$ => _contexts.stream;
 
   bool get isConnected => _socket != null;
 
@@ -131,27 +160,17 @@ class StreamDeckClient extends ChangeNotifier {
     _reconnectTimer = null;
     await _socket?.close();
     _socket = null;
-    _contexts.clear();
+    _contexts.add({});
     for (final ctrl in _contextStreams.values) {
       ctrl.close();
     }
     _contextStreams.clear();
   }
 
-  @override
   void dispose() {
-    _shouldReconnect = false;
-    _reconnectTimer?.cancel();
-    _reconnectTimer = null;
-    _socket?.close();
-    _socket = null;
-    _contexts.clear();
-    for (final ctrl in _contextStreams.values) {
-      ctrl.close();
-    }
-    _contextStreams.clear();
+    disconnect();
     _eventController.close();
-    super.dispose();
+    _contexts.close();
   }
 
   void _send(Map<String, dynamic> message) {
@@ -196,9 +215,10 @@ class StreamDeckClient extends ChangeNotifier {
 
   void _handleWillAppear(Map<String, dynamic> msg) {
     final context = ActionContext.fromJson(msg);
-    _contexts[context.context] = context;
+    final updated = Map<String, ActionContext>.of(_contexts.value);
+    updated[context.context] = context;
+    _contexts.add(updated);
     _log.info('Action appeared: ${context.action} at (${context.payload}) context=$context');
-    notifyListeners();
 
     if (context.payload.type == ActionType.encoder) {
       setFeedbackLayout(context: context.context, layout: 'assets/layouts/canvas.json');
@@ -211,28 +231,31 @@ class StreamDeckClient extends ChangeNotifier {
     if (context == null || payload == null) {
       return;
     }
-    final existing = _contexts[context];
+    final existing = _contexts.value[context];
     if (existing == null) {
       return;
     }
     final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-    _contexts[context] = existing.copyWith.payload(settings: settings);
+    final updated = Map<String, ActionContext>.of(_contexts.value);
+    updated[context] = existing.copyWith.payload(settings: settings);
+    _contexts.add(updated);
     _log.info('Settings updated: context=$context');
   }
 
   void _handleWillDisappear(Map<String, dynamic> msg) {
     final context = msg['context'] as String?;
     if (context == null) return;
-    _contexts.remove(context);
+    final updated = Map<String, ActionContext>.of(_contexts.value);
+    updated.remove(context);
+    _contexts.add(updated);
     _contextStreams.remove(context)?.close();
     _log.info('Action disappeared: context=$context');
-    notifyListeners();
   }
 
   void _handleDisconnect() {
     _log.info('Disconnected from Stream Deck');
     _socket = null;
-    _contexts.clear();
+    _contexts.add({});
     for (final ctrl in _contextStreams.values) {
       ctrl.close();
     }

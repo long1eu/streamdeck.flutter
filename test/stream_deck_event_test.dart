@@ -73,7 +73,7 @@ void main() {
       expect(event.position, const Offset(50, 25));
     });
 
-    test('settings notifier updates on updateSettings', () {
+    test('settings subject updates on updateSettings', () {
       expect(controller.settings.value, isEmpty);
 
       controller.updateSettings({'volume': 75});
