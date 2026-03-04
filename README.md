@@ -1,4 +1,4 @@
-# flutter_remote_display
+# streamdeck_flutter
 
 A new Flutter project.
 

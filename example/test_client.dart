@@ -9,7 +9,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_remote_display_example/actions.dart';
+import 'package:streamdeck_flutter_example/actions.dart';
 
 const pluginUUID = 'eu.long1.flutter.test';
 

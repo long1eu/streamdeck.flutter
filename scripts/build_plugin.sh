@@ -16,8 +16,8 @@ mkdir -p "$OUTPUT_DIR"
 
 cp "${EXAMPLE_DIR}/streamdeck/manifest.json" "$OUTPUT_DIR/"
 cp -R "${EXAMPLE_DIR}/assets" "$OUTPUT_DIR/"
-cp -R "${EXAMPLE_DIR}/build/macos/Build/Products/Release/flutter_remote_display_example.app" \
-  "$OUTPUT_DIR/flutter_remote_display_example.app"
+cp -R "${EXAMPLE_DIR}/build/macos/Build/Products/Release/streamdeck_flutter_example.app" \
+  "$OUTPUT_DIR/streamdeck_flutter_example.app"
 
 # Link and restart
 streamdeck link "$OUTPUT_DIR"

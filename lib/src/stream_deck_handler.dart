@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_remote_display/src/frame_capture_service.dart';
-import 'package:flutter_remote_display/src/stream_deck_client.dart';
-import 'package:flutter_remote_display/src/stream_deck_event.dart';
-import 'package:flutter_remote_display/src/stream_deck_layout.dart';
+import 'package:streamdeck_flutter/src/frame_capture_service.dart';
+import 'package:streamdeck_flutter/src/stream_deck_client.dart';
+import 'package:streamdeck_flutter/src/stream_deck_event.dart';
+import 'package:streamdeck_flutter/src/stream_deck_layout.dart';
 import 'package:rxdart/rxdart.dart';
 
 /// Provides [StreamDeckClient] and [FrameCaptureService] to the widget
@@ -181,16 +181,16 @@ mixin _TileRegistrationMixin<T extends StatefulWidget> on State<T> {
 class StreamDeckKey extends StatefulWidget {
   const StreamDeckKey({
     super.key,
-    required this.contextId,
-    required this.col,
+    required this.context,
+    required this.column,
     required this.row,
     this.continuous = false,
     this.onCreated,
     required this.child,
   });
 
-  final String contextId;
-  final int col;
+  final String context;
+  final int column;
   final int row;
   final bool continuous;
   final ValueChanged<StreamDeckTileController>? onCreated;
@@ -205,7 +205,7 @@ class _StreamDeckKeyState extends State<StreamDeckKey> with _TileRegistrationMix
   int? _activePointer;
 
   @override
-  String get tileContextId => widget.contextId;
+  String get tileContextId => widget.context;
 
   @override
   bool get tileContinuous => widget.continuous;
@@ -267,13 +267,13 @@ class _StreamDeckKeyState extends State<StreamDeckKey> with _TileRegistrationMix
   }
 
   Offset _keyCenter() {
-    final origin = StreamDeckLayout.keyOrigin(widget.col, widget.row);
+    final origin = StreamDeckLayout.keyOrigin(widget.column, widget.row);
     return origin + const Offset(StreamDeckLayout.keySize / 2, StreamDeckLayout.keySize / 2);
   }
 
   @override
   Widget build(BuildContext context) {
-    final origin = StreamDeckLayout.keyOrigin(widget.col, widget.row);
+    final origin = StreamDeckLayout.keyOrigin(widget.column, widget.row);
     return Positioned(
       left: origin.dx,
       top: origin.dy,
@@ -292,14 +292,14 @@ class _StreamDeckKeyState extends State<StreamDeckKey> with _TileRegistrationMix
 class StreamDeckDial extends StatefulWidget {
   const StreamDeckDial({
     super.key,
-    required this.contextId,
+    required this.context,
     required this.col,
     this.continuous = false,
     this.onCreated,
     required this.child,
   });
 
-  final String contextId;
+  final String context;
   final int col;
   final bool continuous;
   final ValueChanged<StreamDeckTileController>? onCreated;
@@ -311,7 +311,7 @@ class StreamDeckDial extends StatefulWidget {
 
 class _StreamDeckDialState extends State<StreamDeckDial> with _TileRegistrationMixin {
   @override
-  String get tileContextId => widget.contextId;
+  String get tileContextId => widget.context;
 
   @override
   bool get tileContinuous => widget.continuous;

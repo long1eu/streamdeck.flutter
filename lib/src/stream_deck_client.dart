@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter_remote_display/src/models.dart';
+import 'package:streamdeck_flutter/src/models.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -157,6 +157,14 @@ class StreamDeckClient {
       'context': context,
       'payload': {'layout': layout},
     });
+  }
+
+  void showOk({required String context}) {
+    _send({'event': 'showOk', 'context': context});
+  }
+
+  void showAlert({required String context}) {
+    _send({'event': 'showAlert', 'context': context});
   }
 
   Future<void> disconnect() async {

@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_remote_display/src/frame_capture_service.dart';
-import 'package:flutter_remote_display/src/models.dart';
-import 'package:flutter_remote_display/src/stream_deck_client.dart';
+import 'package:streamdeck_flutter/src/frame_capture_service.dart';
+import 'package:streamdeck_flutter/src/models.dart';
+import 'package:streamdeck_flutter/src/stream_deck_client.dart';
 import 'package:logging/logging.dart';
 
 final _log = Logger('StreamDeckController');
@@ -76,10 +75,8 @@ class StreamDeckController {
 
     _tileSub = capture.frames.listen(_handleFrame);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _log.info('Starting frame capture');
-      capture.start();
-    });
+    _log.info('Starting frame capture');
+    capture.start();
   }
 
   void _handleDisconnect() {

@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_remote_display/src/models.dart';
-import 'package:flutter_remote_display/src/stream_deck_handler.dart';
+import 'package:streamdeck_flutter/src/models.dart';
+import 'package:streamdeck_flutter/src/stream_deck_handler.dart';
 
 /// Routes active action contexts to per-action-UUID widget builders.
 ///

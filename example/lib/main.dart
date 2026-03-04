@@ -3,19 +3,20 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_remote_display/flutter_remote_display.dart';
-import 'package:flutter_remote_display_example/actions.dart';
-import 'package:flutter_remote_display_example/logger.dart';
-import 'package:flutter_remote_display_example/widgets/clock_key.dart';
-import 'package:flutter_remote_display_example/widgets/counter_display_key.dart';
-import 'package:flutter_remote_display_example/widgets/dice_key.dart';
-import 'package:flutter_remote_display_example/widgets/encoder_dial.dart';
-import 'package:flutter_remote_display_example/widgets/icon_label_key.dart';
-import 'package:flutter_remote_display_example/widgets/stopwatch_dial.dart';
-import 'package:flutter_remote_display_example/widgets/stopwatch_key.dart';
-import 'package:flutter_remote_display_example/widgets/system_dial.dart';
-import 'package:flutter_remote_display_example/widgets/system_key.dart';
 import 'package:logging/logging.dart';
+import 'package:streamdeck_flutter/streamdeck_flutter.dart';
+import 'package:streamdeck_flutter_example/actions.dart';
+import 'package:streamdeck_flutter_example/logger.dart';
+import 'package:streamdeck_flutter_example/widgets/clock_key.dart';
+import 'package:streamdeck_flutter_example/widgets/counter_display_key.dart';
+import 'package:streamdeck_flutter_example/widgets/dice_key.dart';
+import 'package:streamdeck_flutter_example/widgets/encoder_dial.dart';
+import 'package:streamdeck_flutter_example/widgets/icon_label_key.dart';
+import 'package:streamdeck_flutter_example/widgets/stopwatch_dial.dart';
+import 'package:streamdeck_flutter_example/widgets/stopwatch_key.dart';
+import 'package:streamdeck_flutter_example/widgets/system_dial.dart';
+import 'package:streamdeck_flutter_example/widgets/system_key.dart';
+import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 
 final _log = Logger('main');
 
@@ -167,8 +168,8 @@ class _ExampleAppState extends State<_ExampleApp> {
 
     return StreamDeckKey(
       key: ValueKey('key_${ac.context}'),
-      contextId: ac.context,
-      col: coords.column,
+      context: ac.context,
+      column: coords.column,
       row: coords.row,
       child: GestureDetector(
         onTap: () => _handleKeyTap(ac),
@@ -193,7 +194,7 @@ class _ExampleAppState extends State<_ExampleApp> {
 
     return StreamDeckDial(
       key: ValueKey('enc_${ac.context}'),
-      contextId: ac.context,
+      context: ac.context,
       col: coords.column,
       onCreated: (ctrl) {
         _encoderSubs[ac.context]?.cancel();
@@ -213,8 +214,8 @@ class _ExampleAppState extends State<_ExampleApp> {
     final coords = ac.payload.coordinates;
     return StreamDeckKey(
       key: ValueKey('key_${ac.context}'),
-      contextId: ac.context,
-      col: coords.column,
+      context: ac.context,
+      column: coords.column,
       row: coords.row,
       continuous: true,
       child: ClockKey(color: _colorFor(ac)),
@@ -255,8 +256,8 @@ class _ExampleAppState extends State<_ExampleApp> {
     final coords = ac.payload.coordinates;
     return StreamDeckKey(
       key: ValueKey('key_${ac.context}'),
-      contextId: ac.context,
-      col: coords.column,
+      context: ac.context,
+      column: coords.column,
       row: coords.row,
       continuous: true,
       child: GestureDetector(
@@ -270,7 +271,7 @@ class _ExampleAppState extends State<_ExampleApp> {
     final coords = ac.payload.coordinates;
     return StreamDeckDial(
       key: ValueKey('enc_${ac.context}'),
-      contextId: ac.context,
+      context: ac.context,
       col: coords.column,
       continuous: true,
       onCreated: (ctrl) {
@@ -364,8 +365,8 @@ class _ExampleAppState extends State<_ExampleApp> {
     final coords = ac.payload.coordinates;
     return StreamDeckKey(
       key: ValueKey('key_${ac.context}'),
-      contextId: ac.context,
-      col: coords.column,
+      context: ac.context,
+      column: coords.column,
       row: coords.row,
       continuous: true,
       child: GestureDetector(
@@ -379,7 +380,7 @@ class _ExampleAppState extends State<_ExampleApp> {
     final coords = ac.payload.coordinates;
     return StreamDeckDial(
       key: ValueKey('enc_${ac.context}'),
-      contextId: ac.context,
+      context: ac.context,
       col: coords.column,
       continuous: true,
       onCreated: (ctrl) {
@@ -414,8 +415,8 @@ class _ExampleAppState extends State<_ExampleApp> {
     final coords = ac.payload.coordinates;
     return StreamDeckKey(
       key: ValueKey('key_${ac.context}'),
-      contextId: ac.context,
-      col: coords.column,
+      context: ac.context,
+      column: coords.column,
       row: coords.row,
       child: GestureDetector(
         onTap: _rollDice,
@@ -436,13 +437,7 @@ class _ExampleAppState extends State<_ExampleApp> {
         _updateTimers(contexts);
         return StreamDeckRouter(
           contexts: contexts,
-          builders: {
-            actionTapper: (context, ac, _) => _buildTapper(context, ac),
-            actionClock: (context, ac, _) => _buildClock(context, ac),
-            actionStopwatch: (context, ac, _) => _buildStopwatch(context, ac),
-            actionSystem: (context, ac, _) => _buildSystem(context, ac),
-            actionDice: (context, ac, _) => _buildDice(context, ac),
-          },
+          builders: {actionTapper: (context, action, _) => TapperAction(action: action)},
         );
       },
     );

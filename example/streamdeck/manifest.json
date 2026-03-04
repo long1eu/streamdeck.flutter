@@ -8,8 +8,8 @@
   "CategoryIcon": "assets/imgs/plugin-icon",
   "Icon": "assets/imgs/marketplace",
   "Version": "0.4.0.0",
-  "CodePath": "flutter_remote_display_example.app/Contents/MacOS/flutter_remote_display_example",
-  "CodePathMac": "flutter_remote_display_example.app/Contents/MacOS/flutter_remote_display_example",
+  "CodePath": "streamdeck_flutter_example.app/Contents/MacOS/streamdeck_flutter_example",
+  "CodePathMac": "streamdeck_flutter_example.app/Contents/MacOS/streamdeck_flutter_example",
   "Actions": [
     {
       "UUID": "eu.long1.flutter.tapper",

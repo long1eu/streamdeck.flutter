@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_remote_display/src/models.dart';
-import 'package:flutter_remote_display/src/stream_deck_client.dart';
-import 'package:flutter_remote_display/src/stream_deck_controller.dart';
-import 'package:flutter_remote_display/src/stream_deck_handler.dart';
-import 'package:flutter_remote_display/src/stream_deck_layout.dart';
+import 'package:streamdeck_flutter/src/models.dart';
+import 'package:streamdeck_flutter/src/stream_deck_client.dart';
+import 'package:streamdeck_flutter/src/stream_deck_controller.dart';
+import 'package:streamdeck_flutter/src/stream_deck_handler.dart';
+import 'package:streamdeck_flutter/src/stream_deck_layout.dart';
 
 /// Builder callback that receives active action contexts and returns
 /// the page widget tree (typically a [Stack] of [StreamDeckKey] and

@@ -1,5 +1,5 @@
-import 'package:flutter_remote_display/src/stream_deck_event.dart';
-import 'package:flutter_remote_display/src/stream_deck_handler.dart';
+import 'package:streamdeck_flutter/src/stream_deck_event.dart';
+import 'package:streamdeck_flutter/src/stream_deck_handler.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
