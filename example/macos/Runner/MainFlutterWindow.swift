@@ -20,11 +20,17 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
 
-    // Move offscreen instead of orderOut — a hidden window stops
-    // rendering, which breaks RepaintBoundary.toImage(). Keeping the
-    // window technically visible but offscreen lets Flutter's render
-    // pipeline keep producing frames. LSUIElement=true in Info.plist
-    // already hides the app from Dock and Cmd+Tab.
+    // Keep the window "visible" to the rendering pipeline (orderOut
+    // kills it) but invisible to the user. alphaValue=0 makes it
+    // transparent, and the offscreen position is a fallback.
+    // LSUIElement=true in Info.plist hides from Dock and Cmd+Tab.
+    self.isOpaque = false
+    self.alphaValue = 0
     self.setFrameOrigin(NSPoint(x: -32000, y: -32000))
+  }
+
+  // Prevent macOS from constraining the window back on-screen.
+  override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+    return frameRect
   }
 }

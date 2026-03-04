@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_remote_display/src/frame_capture_service.dart';
@@ -55,8 +56,12 @@ class StreamDeckController {
     _log.info('Connecting...');
 
     // Listen for native ticks to keep capture alive on hidden windows.
+    // On offscreen macOS windows, vsync never fires so Flutter's engine
+    // never runs build/layout/paint. We manually pump the frame pipeline
+    // so widgets actually re-render before we capture tiles.
     _tickChannel.setMethodCallHandler((call) async {
       if (call.method == 'tick') {
+        _pumpFrameIfNeeded();
         capture.tick();
       }
     });
@@ -100,6 +105,20 @@ class StreamDeckController {
     } else if (ac.payload.type == ActionType.encoder) {
       client.setFeedback(context: frame.contextId, base64Png: frame.base64Png);
     }
+  }
+
+  /// Manually pumps Flutter's build/layout/paint pipeline.
+  /// On offscreen windows vsync never fires, so the engine never
+  /// processes dirty elements. This forces a full frame so
+  /// toImage() captures up-to-date pixels.
+  void _pumpFrameIfNeeded() {
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase != SchedulerPhase.idle) return;
+    final now = DateTime.now();
+    scheduler.handleBeginFrame(
+      Duration(microseconds: now.microsecondsSinceEpoch),
+    );
+    scheduler.handleDrawFrame();
   }
 
   void dispose() {
