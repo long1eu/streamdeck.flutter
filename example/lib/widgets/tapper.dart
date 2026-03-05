@@ -336,16 +336,6 @@ class _TapperKeyFill extends StatelessWidget {
     final barStart = _parseHex(settings.barStartColor, const Color(0xFFFF00BF));
     final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
 
-    final String label;
-    switch (settings.display) {
-      case DisplayMode.remaining:
-        label = 'remaining';
-      case DisplayMode.daily:
-        label = 'used today';
-      case DisplayMode.compact:
-        label = 'used / remaining';
-    }
-
     final Color valueColor;
     final String statusLabel;
     if (hasError) {
@@ -356,31 +346,28 @@ class _TapperKeyFill extends StatelessWidget {
       statusLabel = '⏳ stale';
     } else {
       valueColor = Colors.white;
-      statusLabel = label;
+      statusLabel = settings.units;
     }
-
-    final units = settings.units.isNotEmpty ? ' ${settings.units}' : '';
 
     if (isLoading) {
       return Container(
         color: bg,
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(4),
         child: const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)),
       );
     }
 
     return Container(
       color: bg,
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(4),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            '${settings.displayValue}$units',
-            style: TextStyle(
-              color: valueColor,
-              fontSize: settings.display == DisplayMode.compact ? 22 : 28,
-              fontWeight: FontWeight.bold,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              settings.displayValue,
+              style: TextStyle(color: valueColor, fontSize: 28, fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 2),
@@ -388,9 +375,9 @@ class _TapperKeyFill extends StatelessWidget {
             statusLabel,
             style: TextStyle(color: hasError || isStale ? valueColor : Colors.white70, fontSize: 10),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           CustomPaint(
-            size: const Size(double.infinity, 20),
+            size: const Size(double.infinity, 14),
             painter: _BarPainter(fraction: fraction, borderColors: [barStart, barEnd], fillColors: [barStart, barEnd]),
           ),
         ],
@@ -457,7 +444,7 @@ class _TapperDialFill extends StatelessWidget {
       value = '${settings.lastDose}';
       showDoseBar = true;
     } else if (pendingConfirm) {
-      label = 'press again to confirm';
+      label = 'confirm?';
       value = '${settings.lastDose}$units';
       showDoseBar = true;
     } else if (isAdjusting) {
@@ -465,15 +452,8 @@ class _TapperDialFill extends StatelessWidget {
       value = '${settings.lastDose}$units';
       showDoseBar = true;
     } else {
-      switch (settings.display) {
-        case DisplayMode.remaining:
-          label = 'remaining';
-        case DisplayMode.daily:
-          label = 'used today';
-        case DisplayMode.compact:
-          label = 'used / remaining';
-      }
-      value = '${settings.displayValue}$units';
+      label = settings.units;
+      value = settings.displayValue;
       showDoseBar = false;
     }
 
@@ -485,8 +465,6 @@ class _TapperDialFill extends StatelessWidget {
     } else {
       statusLabel = label;
     }
-
-    final bool isCompact = !showDoseBar && settings.display == DisplayMode.compact;
 
     return Container(
       color: bg,
@@ -508,12 +486,15 @@ class _TapperDialFill extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                value,
-                style: TextStyle(
-                  color: pendingConfirm ? const Color(0xFFFFAB40) : valueColor,
-                  fontSize: showDoseBar ? 36 : (isCompact ? 22 : 28),
-                  fontWeight: FontWeight.bold,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  style: TextStyle(
+                    color: pendingConfirm ? const Color(0xFFFFAB40) : valueColor,
+                    fontSize: showDoseBar ? 36 : 28,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               Text(

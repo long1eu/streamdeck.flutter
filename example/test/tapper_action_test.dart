@@ -137,8 +137,8 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // Fetch returns remaining=100, displayed with units
-      expect(find.text('100 mg'), findsOneWidget);
+      // Fetch returns remaining=100
+      expect(find.text('100'), findsOneWidget);
       verify(() => client.setSettings(
             context: 'key_0_0',
             settings: any(named: 'settings'),
@@ -188,8 +188,8 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // Default remaining=0 should still be displayed with units
-      expect(find.text('0 mg'), findsOneWidget);
+      // Default remaining=0 should still be displayed
+      expect(find.text('0'), findsOneWidget);
       verifyNever(() => client.setSettings(
             context: any(named: 'context'),
             settings: any(named: 'settings'),
@@ -244,7 +244,7 @@ void main() {
     testWidgets('renders display value from fetch', (tester) async {
       await pumpEncoder(tester);
 
-      expect(find.text('100 mg'), findsOneWidget);
+      expect(find.text('100'), findsOneWidget);
     });
 
     testWidgets('shows loading indicator during POST', (tester) async {
