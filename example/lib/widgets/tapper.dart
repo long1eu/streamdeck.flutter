@@ -228,39 +228,58 @@ class _TapperKeyFill extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          Container(
-            height: 16,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.white38, width: 1.5),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(7),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return Stack(
-                    children: [
-                      Container(color: Colors.white10),
-                      Container(
-                        width: constraints.maxWidth * fraction,
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF00E676),
-                              Color(0xFFFF4081),
-                              Color(0xFFFF9100),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
+          CustomPaint(
+            size: const Size(double.infinity, 20),
+            painter: _BarPainter(fraction: fraction),
           ),
         ],
       ),
     );
   }
+}
+
+class _BarPainter extends CustomPainter {
+  _BarPainter({required this.fraction});
+
+  final double fraction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.height / 2;
+    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+    final outer = RRect.fromRectAndRadius(rect, Radius.circular(r));
+
+    // Gradient border
+    final borderPaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFFF00BF), Color(0xFFFF5722)],
+      ).createShader(rect)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    canvas.drawRRect(outer, borderPaint);
+
+    // Fill
+    if (fraction > 0) {
+      const inset = 4.0;
+      final fillH = size.height - inset * 2;
+      final fillR = fillH / 2;
+      final fillW = (size.width - inset * 2) * fraction.clamp(0.0, 1.0);
+      if (fillW > 0) {
+        final fillRect = RRect.fromLTRBR(
+          inset, inset, inset + fillW, inset + fillH,
+          Radius.circular(fillR),
+        );
+        final fillPaint = Paint()
+          ..shader = const LinearGradient(
+            colors: [Color(0xFFFF00BF), Color(0xFFFF3D00)],
+          ).createShader(
+            Rect.fromLTWH(inset, inset, fillW, fillH),
+          );
+        canvas.drawRRect(fillRect, fillPaint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) => old.fraction != fraction;
 }
