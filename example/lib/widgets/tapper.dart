@@ -373,7 +373,7 @@ class _TapperKeyFill extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             statusLabel,
-            style: TextStyle(color: hasError || isStale ? valueColor : Colors.white70, fontSize: 10),
+            style: TextStyle(color: hasError || isStale ? valueColor : Colors.white70, fontSize: 14),
           ),
           const SizedBox(height: 4),
           CustomPaint(
@@ -503,7 +503,7 @@ class _TapperDialFill extends StatelessWidget {
                   color: hasError || isStale || pendingConfirm
                       ? (pendingConfirm ? const Color(0xFFFFAB40) : valueColor)
                       : Colors.white70,
-                  fontSize: 10,
+                  fontSize: 14,
                 ),
               ),
             ],
