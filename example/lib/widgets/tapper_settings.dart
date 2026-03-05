@@ -16,6 +16,8 @@ sealed class TapperSettings with _$TapperSettings {
     @Default('https://taper.long1.eu/log') String logUrl,
     @Default(60) int maxBackoffSeconds,
     @Default(100) int maxDose,
+    @Default(25) int defaultDose,
+    @Default(80) int confirmThreshold,
     @Default('#263238') String bgColor,
     @Default('#FF00BF') String barStartColor,
     @Default('#FF5722') String barEndColor,

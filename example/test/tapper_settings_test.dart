@@ -14,6 +14,8 @@ void main() {
           'logUrl': 'https://example.com/log',
           'maxBackoffSeconds': 30,
           'maxDose': 50,
+          'defaultDose': 10,
+          'confirmThreshold': 40,
           'bgColor': '#1A1A2E',
           'barStartColor': '#00FF00',
           'barEndColor': '#FF0000',
@@ -29,6 +31,8 @@ void main() {
         expect(settings.logUrl, 'https://example.com/log');
         expect(settings.maxBackoffSeconds, 30);
         expect(settings.maxDose, 50);
+        expect(settings.defaultDose, 10);
+        expect(settings.confirmThreshold, 40);
         expect(settings.bgColor, '#1A1A2E');
         expect(settings.barStartColor, '#00FF00');
         expect(settings.barEndColor, '#FF0000');
@@ -47,6 +51,8 @@ void main() {
         expect(settings.logUrl, 'https://taper.long1.eu/log');
         expect(settings.maxBackoffSeconds, 60);
         expect(settings.maxDose, 100);
+        expect(settings.defaultDose, 25);
+        expect(settings.confirmThreshold, 80);
         expect(settings.bgColor, '#263238');
         expect(settings.barStartColor, '#FF00BF');
         expect(settings.barEndColor, '#FF5722');
