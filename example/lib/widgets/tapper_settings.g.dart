@@ -14,6 +14,11 @@ _TapperSettings _$TapperSettingsFromJson(Map<String, dynamic> json) =>
       display:
           $enumDecodeNullable(_$DisplayModeEnumMap, json['display']) ??
           DisplayMode.remaining,
+      statusUrl:
+          json['statusUrl'] as String? ?? 'https://taper.long1.eu/status',
+      logUrl: json['logUrl'] as String? ?? 'https://taper.long1.eu/log',
+      maxBackoffSeconds: (json['maxBackoffSeconds'] as num?)?.toInt() ?? 60,
+      maxDose: (json['maxDose'] as num?)?.toInt() ?? 100,
     );
 
 Map<String, dynamic> _$TapperSettingsToJson(_TapperSettings instance) =>
@@ -22,6 +27,10 @@ Map<String, dynamic> _$TapperSettingsToJson(_TapperSettings instance) =>
       'usedToday': instance.usedToday,
       'lastDose': instance.lastDose,
       'display': _$DisplayModeEnumMap[instance.display]!,
+      'statusUrl': instance.statusUrl,
+      'logUrl': instance.logUrl,
+      'maxBackoffSeconds': instance.maxBackoffSeconds,
+      'maxDose': instance.maxDose,
     };
 
 const _$DisplayModeEnumMap = {

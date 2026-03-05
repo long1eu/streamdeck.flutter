@@ -11,30 +11,9 @@ import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
 
 final _log = Logger('TapperAction');
 
-const _statusUrl = 'https://taper.long1.eu/status';
-const _logUrl = 'https://taper.long1.eu/log';
-const _maxBackoffSeconds = 60;
-const _maxDose = 100;
-
-/// Delegates to top-level [http] functions so no real client is created
-/// unless tests inject one.
-class _DefaultHttpClient implements http.Client {
-  const _DefaultHttpClient();
-
-  @override
-  Future<http.Response> get(Uri url, {Map<String, String>? headers}) => http.get(url, headers: headers);
-
-  @override
-  Future<http.Response> post(Uri url, {Map<String, String>? headers, Object? body, Encoding? encoding}) =>
-      http.post(url, headers: headers, body: body, encoding: encoding);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
 
 class TapperAction extends StatefulWidget {
-  const TapperAction({super.key, required this.action, http.Client? httpClient})
-    : httpClient = httpClient ?? const _DefaultHttpClient();
+  TapperAction({super.key, required this.action, http.Client? httpClient}) : httpClient = httpClient ?? http.Client();
 
   final ActionContext action;
   final http.Client httpClient;
@@ -61,13 +40,20 @@ class _TapperActionState extends State<TapperAction> {
         .mergeWith([_fetchTrigger])
         .asyncMap((_) => _doFetch())
         .where((result) => mounted && result != _settings)
-        .map((result) => result.copyWith(lastDose: _settings.lastDose, display: _settings.display))
+        .map((result) => result.copyWith(
+              lastDose: _settings.lastDose,
+              display: _settings.display,
+              statusUrl: _settings.statusUrl,
+              logUrl: _settings.logUrl,
+              maxBackoffSeconds: _settings.maxBackoffSeconds,
+              maxDose: _settings.maxDose,
+            ))
         .listen(_saveSettings, onError: _onFetchError);
   }
 
   void _onFetchError(Object error, StackTrace stackTrace) {
     _consecutiveErrors++;
-    final backoff = (_consecutiveErrors * 2).clamp(2, _maxBackoffSeconds);
+    final backoff = (_consecutiveErrors * 2).clamp(2, _settings.maxBackoffSeconds);
     _log.warning('Fetch failed ($_consecutiveErrors, next in ${backoff}s)', error, stackTrace);
   }
 
@@ -84,10 +70,10 @@ class _TapperActionState extends State<TapperAction> {
 
   Future<TapperSettings> _doFetch() async {
     if (_consecutiveErrors > 0) {
-      final backoff = (_consecutiveErrors * 2).clamp(2, _maxBackoffSeconds);
+      final backoff = (_consecutiveErrors * 2).clamp(2, _settings.maxBackoffSeconds);
       await Future<void>.delayed(Duration(seconds: backoff));
     }
-    final response = await widget.httpClient.get(Uri.parse(_statusUrl));
+    final response = await widget.httpClient.get(Uri.parse(_settings.statusUrl));
     if (response.statusCode == 200) {
       _consecutiveErrors = 0;
       return TapperSettings.fromJson(jsonDecode(response.body));
@@ -109,7 +95,7 @@ class _TapperActionState extends State<TapperAction> {
 
   void _onDialRotate(int ticks) {
     setState(() => _isAdjusting = true);
-    _saveSettings(_settings.copyWith(lastDose: (_settings.lastDose + ticks).clamp(0, _maxDose)));
+    _saveSettings(_settings.copyWith(lastDose: (_settings.lastDose + ticks).clamp(0, _settings.maxDose)));
     _scheduleDialReset(const Duration(seconds: 3));
   }
 
@@ -121,7 +107,7 @@ class _TapperActionState extends State<TapperAction> {
     setState(() => _isLoading = true);
     try {
       final response = await widget.httpClient.post(
-        Uri.parse(_logUrl),
+        Uri.parse(_settings.logUrl),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'units': _settings.lastDose}),
       );
@@ -249,7 +235,8 @@ class _TapperDialFill extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = settings.remaining + settings.usedToday;
     final usedFraction = total > 0 ? (settings.usedToday / total).clamp(0.0, 1.0) : 0.0;
-    final doseFraction = (settings.lastDose / _maxDose).clamp(0.0, 1.0);
+    final maxDose = settings.maxDose > 0 ? settings.maxDose : 100;
+    final doseFraction = (settings.lastDose / maxDose).clamp(0.0, 1.0);
 
     return Container(
       color: const Color(0xFF263238),
@@ -320,9 +307,7 @@ class _BarPainter extends CustomPainter {
       if (fillW > 0) {
         final fillRect = RRect.fromLTRBR(inset, inset, inset + fillW, inset + fillH, Radius.circular(fillR));
         final fillPaint = Paint()
-          ..shader = LinearGradient(
-            colors: fillColors,
-          ).createShader(Rect.fromLTWH(inset, inset, fillW, fillH));
+          ..shader = LinearGradient(colors: fillColors).createShader(Rect.fromLTWH(inset, inset, fillW, fillH));
         canvas.drawRRect(fillRect, fillPaint);
       }
     }

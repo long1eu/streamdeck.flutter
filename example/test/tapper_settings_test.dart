@@ -10,12 +10,20 @@ void main() {
           'usedToday': 10,
           'lastDose': 5,
           'display': 'remaining',
+          'statusUrl': 'https://example.com/status',
+          'logUrl': 'https://example.com/log',
+          'maxBackoffSeconds': 30,
+          'maxDose': 50,
         };
         final settings = TapperSettings.fromJson(json);
         expect(settings.remaining, 42);
         expect(settings.usedToday, 10);
         expect(settings.lastDose, 5);
         expect(settings.display, DisplayMode.remaining);
+        expect(settings.statusUrl, 'https://example.com/status');
+        expect(settings.logUrl, 'https://example.com/log');
+        expect(settings.maxBackoffSeconds, 30);
+        expect(settings.maxDose, 50);
         expect(settings.toJson(), json);
       });
 
@@ -25,6 +33,10 @@ void main() {
         expect(settings.usedToday, 0);
         expect(settings.lastDose, 25);
         expect(settings.display, DisplayMode.remaining);
+        expect(settings.statusUrl, 'https://taper.long1.eu/status');
+        expect(settings.logUrl, 'https://taper.long1.eu/log');
+        expect(settings.maxBackoffSeconds, 60);
+        expect(settings.maxDose, 100);
       });
 
       test('parses daily display mode', () {

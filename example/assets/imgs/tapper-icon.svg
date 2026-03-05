@@ -1,19 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-	<defs>
-		<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-			<stop offset="0%" stop-color="#FF00BF"/>
-			<stop offset="100%" stop-color="#FF5722"/>
-		</linearGradient>
-	</defs>
-	<!-- Capsule body -->
-	<rect x="14" y="8" width="20" height="32" rx="10" ry="10"
-		  fill="none" stroke="url(#g)" stroke-width="2.5"/>
-	<!-- Divider line -->
-	<line x1="14" y1="24" x2="34" y2="24" stroke="url(#g)" stroke-width="1.5"/>
-	<!-- Bottom half fill -->
-	<clipPath id="bottom">
-		<rect x="14" y="24" width="20" height="16"/>
-	</clipPath>
-	<rect x="14" y="8" width="20" height="32" rx="10" ry="10"
-		  fill="url(#g)" opacity="0.85" clip-path="url(#bottom)"/>
+    <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#AAAAA"/>
+        </linearGradient>
+    </defs>
+    <path d="M24 6 C24 6 12 22 12 30 C12 36.627 17.373 42 24 42 C30.627 42 36 36.627 36 30 C36 22 24 6 24 6Z"
+          fill="url(#g)" opacity="0.85" stroke="url(#g)" stroke-width="2" stroke-linejoin="round"/>
 </svg>

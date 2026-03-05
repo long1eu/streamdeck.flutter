@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+
+<head lang="en">
+    <meta charset="utf-8"/>
+    <title>Tapper Settings</title>
+    <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+</head>
+
+<body>
+<sdpi-item label="Status URL">
+    <sdpi-textfield setting="statusUrl"
+                    placeholder="https://taper.long1.eu/status">
+    </sdpi-textfield>
+</sdpi-item>
+
+<sdpi-item label="Log URL">
+    <sdpi-textfield setting="logUrl"
+                    placeholder="https://taper.long1.eu/log">
+    </sdpi-textfield>
+</sdpi-item>
+
+<sdpi-item label="Max Backoff (s)">
+    <sdpi-textfield setting="maxBackoffSeconds"
+                    placeholder="60"
+                    type="number">
+    </sdpi-textfield>
+</sdpi-item>
+
+<sdpi-item label="Max Dose">
+    <sdpi-textfield setting="maxDose"
+                    placeholder="100"
+                    type="number">
+    </sdpi-textfield>
+</sdpi-item>
+
+</body>
+</html>

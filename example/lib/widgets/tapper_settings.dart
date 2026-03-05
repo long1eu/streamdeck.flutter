@@ -10,6 +10,10 @@ sealed class TapperSettings with _$TapperSettings {
     @Default(0) int usedToday,
     @Default(25) int lastDose,
     @Default(DisplayMode.remaining) DisplayMode display,
+    @Default('https://taper.long1.eu/status') String statusUrl,
+    @Default('https://taper.long1.eu/log') String logUrl,
+    @Default(60) int maxBackoffSeconds,
+    @Default(100) int maxDose,
   }) = _TapperSettings;
 
   factory TapperSettings.fromJson(Map<String, dynamic> json) => _$TapperSettingsFromJson(json);

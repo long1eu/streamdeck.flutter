@@ -16,6 +16,7 @@
       "Name": "Tapper",
       "Tooltip": "Tracks daily usage from a REST endpoint.",
       "Icon": "assets/imgs/tapper-icon",
+      "PropertyInspectorPath": "assets/ui/tapper.html",
       "Controllers": [
         "Keypad",
         "Encoder"
@@ -30,7 +31,7 @@
       },
       "States": [
         {
-          "Image": "assets/imgs/tapper-icon"
+          "Image": "assets/imgs/tapper-image"
         }
       ]
     },
