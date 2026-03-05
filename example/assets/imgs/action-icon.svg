@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48">
+	<defs>
+		<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0%" stop-color="#a6b34e"/>
+			<stop offset="100%" stop-color="#ccae3d"/>
+		</linearGradient>
+	</defs>
+	<circle cx="24.0" cy="24.0" r="18.7" fill="none" stroke="#222" stroke-width="4.7"/>
+	<circle cx="24.0" cy="24.0" r="18.7" fill="none" stroke="url(#g)" stroke-width="4.7"
+			stroke-dasharray="87.96459430051421 29.32153143350473" stroke-dashoffset="29.321531433504735"
+			stroke-linecap="round"/>
+	<text x="24.0" y="28.0" text-anchor="middle" fill="white" font-size="12.0" font-weight="bold"
+		  font-family="-apple-system,sans-serif">42
+	</text>
+</svg>

@@ -14,6 +14,7 @@ final _log = Logger('TapperAction');
 const _statusUrl = 'https://taper.long1.eu/status';
 const _logUrl = 'https://taper.long1.eu/log';
 const _maxBackoffSeconds = 60;
+const _maxDose = 100;
 
 /// Delegates to top-level [http] functions so no real client is created
 /// unless tests inject one.
@@ -103,18 +104,17 @@ class _TapperActionState extends State<TapperAction> {
       }
 
       setState(() => _isAdjusting = false);
-      _saveSettings(_settings.copyWith(display: DisplayMode.remaining));
     });
   }
 
   void _onDialRotate(int ticks) {
     setState(() => _isAdjusting = true);
-    _saveSettings(_settings.copyWith(lastDose: (_settings.lastDose + ticks).clamp(0, 100)));
+    _saveSettings(_settings.copyWith(lastDose: (_settings.lastDose + ticks).clamp(0, _maxDose)));
     _scheduleDialReset(const Duration(seconds: 3));
   }
 
   Future<void> _onDialDownEvent() async {
-    if (_isLoading || _settings.lastDose < 0) {
+    if (_isLoading) {
       return;
     }
 
@@ -167,10 +167,14 @@ class _TapperActionState extends State<TapperAction> {
         column: action.payload.coordinates.column,
         row: action.payload.coordinates.row,
         continuous: true,
-        child: GestureDetector(
-          onTap: () => _saveSettings(_settings.copyWith(display: _settings.display.next)),
-          child: _TapperKeyFill(settings: _settings),
-        ),
+        onCreated: (controller) {
+          controller.events.listen((event) {
+            if (event is KeyDownEvent) {
+              _saveSettings(_settings.copyWith(display: _settings.display.next));
+            }
+          });
+        },
+        child: _TapperKeyFill(settings: _settings),
       );
     }
 
@@ -245,42 +249,38 @@ class _TapperDialFill extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = settings.remaining + settings.usedToday;
     final usedFraction = total > 0 ? (settings.usedToday / total).clamp(0.0, 1.0) : 0.0;
-    final doseFraction = (settings.lastDose / 100.0).clamp(0.0, 1.0);
+    final doseFraction = (settings.lastDose / _maxDose).clamp(0.0, 1.0);
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return Container(
-          color: const Color(0xFF263238),
-          child: isLoading
-              ? const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-              : Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned(
-                      left: 8,
-                      right: 8,
-                      bottom: 6,
-                      height: 16,
-                      child: CustomPaint(
-                        size: const Size(double.infinity, 16),
-                        painter: isAdjusting
-                            ? _BarPainter(fraction: doseFraction, blue: true)
-                            : _BarPainter(fraction: usedFraction),
-                      ),
-                    ),
-                    isAdjusting
-                        ? Text(
-                            '${settings.lastDose}',
-                            style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold),
-                          )
-                        : Text(
-                            settings.displayValue,
-                            style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
-                          ),
-                  ],
+    return Container(
+      color: const Color(0xFF263238),
+      child: isLoading
+          ? const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+          : Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  left: 8,
+                  right: 8,
+                  bottom: 6,
+                  height: 16,
+                  child: CustomPaint(
+                    size: const Size(double.infinity, 16),
+                    painter: isAdjusting
+                        ? _BarPainter(fraction: doseFraction, blue: true)
+                        : _BarPainter(fraction: usedFraction),
+                  ),
                 ),
-        );
-      },
+                isAdjusting
+                    ? Text(
+                        '${settings.lastDose}',
+                        style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold),
+                      )
+                    : Text(
+                        settings.displayValue,
+                        style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                      ),
+              ],
+            ),
     );
   }
 }
