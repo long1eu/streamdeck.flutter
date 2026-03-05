@@ -33,6 +33,7 @@ class _TapperActionState extends State<TapperAction> {
 
   late TapperSettings _settings = TapperSettings.fromJson(widget.action.payload.settings);
   late StreamSubscription<TapperSettings>? _sub;
+  StreamSubscription<Map<String, dynamic>>? _settingsSub;
   bool _isLoading = false;
   bool _isAdjusting = false;
   Timer? _resetTimer;
@@ -46,20 +47,25 @@ class _TapperActionState extends State<TapperAction> {
         .mergeWith([_fetchTrigger])
         .asyncMap((_) => _doFetch())
         .where((result) => mounted && result != _settings)
-        .map((result) => result.copyWith(
-              lastDose: _settings.lastDose,
-              display: _settings.display,
-              statusUrl: _settings.statusUrl,
-              logUrl: _settings.logUrl,
-              maxBackoffSeconds: _settings.maxBackoffSeconds,
-              maxDose: _settings.maxDose,
-              bgColor: _settings.bgColor,
-              barStartColor: _settings.barStartColor,
-              barEndColor: _settings.barEndColor,
-              doseStartColor: _settings.doseStartColor,
-              doseEndColor: _settings.doseEndColor,
-            ))
         .listen(_saveSettings, onError: _onFetchError);
+  }
+
+  void _onControllerCreated(StreamDeckTileController controller) {
+    _settingsSub = controller.settings.skip(1).listen((json) {
+      if (!mounted) return;
+      final updated = TapperSettings.fromJson(json);
+      _saveSettings(_settings.copyWith(
+        statusUrl: updated.statusUrl,
+        logUrl: updated.logUrl,
+        maxBackoffSeconds: updated.maxBackoffSeconds,
+        maxDose: updated.maxDose,
+        bgColor: updated.bgColor,
+        barStartColor: updated.barStartColor,
+        barEndColor: updated.barEndColor,
+        doseStartColor: updated.doseStartColor,
+        doseEndColor: updated.doseEndColor,
+      ));
+    });
   }
 
   void _onFetchError(Object error, StackTrace stackTrace) {
@@ -87,7 +93,11 @@ class _TapperActionState extends State<TapperAction> {
     final response = await widget.httpClient.get(Uri.parse(_settings.statusUrl));
     if (response.statusCode == 200) {
       _consecutiveErrors = 0;
-      return TapperSettings.fromJson(jsonDecode(response.body));
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      return _settings.copyWith(
+        remaining: json['remaining'] as int? ?? 0,
+        usedToday: json['usedToday'] as int? ?? 0,
+      );
     }
     _log.warning('GET status ${response.statusCode}');
     throw HttpException(response.body, uri: response.request?.url);
@@ -149,6 +159,7 @@ class _TapperActionState extends State<TapperAction> {
   void dispose() {
     _resetTimer?.cancel();
     _sub?.cancel();
+    _settingsSub?.cancel();
     _fetchTrigger.close();
     super.dispose();
   }
@@ -165,6 +176,7 @@ class _TapperActionState extends State<TapperAction> {
         row: action.payload.coordinates.row,
         continuous: true,
         onCreated: (controller) {
+          _onControllerCreated(controller);
           controller.events.listen((event) {
             if (event is KeyDownEvent) {
               _saveSettings(_settings.copyWith(display: _settings.display.next));
@@ -181,6 +193,7 @@ class _TapperActionState extends State<TapperAction> {
       col: action.payload.coordinates.column,
       continuous: true,
       onCreated: (controller) {
+        _onControllerCreated(controller);
         controller.events.listen((event) {
           switch (event) {
             case DialRotateEvent(:final ticks):
