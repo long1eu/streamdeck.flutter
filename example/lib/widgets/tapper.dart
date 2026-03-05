@@ -43,7 +43,10 @@ class _TapperActionState extends State<TapperAction> {
   Timer? _debounceTimer;
   Timer? _confirmTimer;
   Timer? _staleTimer;
+  Timer? _longPressTimer;
+  Timer? _queueTimer;
   int _consecutiveErrors = 0;
+  int _queuedDoses = 0;
 
   @override
   void initState() {
@@ -67,6 +70,7 @@ class _TapperActionState extends State<TapperAction> {
         maxDose: updated.maxDose,
         defaultDose: updated.defaultDose,
         confirmThreshold: updated.confirmThreshold,
+        units: updated.units,
         bgColor: updated.bgColor,
         barStartColor: updated.barStartColor,
         barEndColor: updated.barEndColor,
@@ -161,37 +165,43 @@ class _TapperActionState extends State<TapperAction> {
     _scheduleDialReset(const Duration(seconds: 3));
   }
 
-  Future<void> _onDialDownEvent() async {
-    if (_isLoading) {
-      return;
-    }
-
-    final needsConfirm = _settings.lastDose >= _settings.confirmThreshold;
-    if (needsConfirm && !_pendingConfirm) {
-      setState(() => _pendingConfirm = true);
-      _confirmTimer?.cancel();
-      _confirmTimer = Timer(const Duration(seconds: 3), () {
-        if (mounted) {
-          setState(() => _pendingConfirm = false);
-        }
-      });
-      return;
-    }
-    _confirmTimer?.cancel();
-    setState(() {
-      _pendingConfirm = false;
-      _isLoading = true;
+  void _onKeyDown() {
+    _longPressTimer?.cancel();
+    _longPressTimer = Timer(const Duration(seconds: 1), () {
+      if (!mounted) return;
+      _postDose(_settings.defaultDose);
     });
+  }
+
+  void _onKeyUp() {
+    if (_longPressTimer?.isActive ?? false) {
+      _longPressTimer?.cancel();
+      _saveSettings(_settings.copyWith(display: _settings.display.next));
+    }
+  }
+
+  void _queueDose() {
+    _queuedDoses++;
+    _queueTimer?.cancel();
+    _queueTimer = Timer(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      final total = _queuedDoses * _settings.lastDose;
+      _queuedDoses = 0;
+      _postDose(total);
+    });
+    setState(() {});
+  }
+
+  Future<void> _postDose(int units) async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
     try {
       final response = await widget.httpClient.post(
         Uri.parse(_settings.logUrl),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'units': _settings.lastDose}),
+        body: jsonEncode({'units': units}),
       );
-      if (!mounted) {
-        return;
-      }
-
+      if (!mounted) return;
       if (response.statusCode >= 200 && response.statusCode < 300) {
         _saveSettings(_settings.copyWith(lastDose: _settings.defaultDose));
         _fetchTrigger.add(null);
@@ -211,12 +221,33 @@ class _TapperActionState extends State<TapperAction> {
     }
   }
 
+  void _onDialDownEvent() {
+    if (_isLoading) return;
+
+    final needsConfirm = _settings.lastDose >= _settings.confirmThreshold;
+    if (needsConfirm && !_pendingConfirm) {
+      setState(() => _pendingConfirm = true);
+      _confirmTimer?.cancel();
+      _confirmTimer = Timer(const Duration(seconds: 3), () {
+        if (mounted) {
+          setState(() => _pendingConfirm = false);
+        }
+      });
+      return;
+    }
+    _confirmTimer?.cancel();
+    setState(() => _pendingConfirm = false);
+    _queueDose();
+  }
+
   @override
   void dispose() {
     _resetTimer?.cancel();
     _debounceTimer?.cancel();
     _confirmTimer?.cancel();
     _staleTimer?.cancel();
+    _longPressTimer?.cancel();
+    _queueTimer?.cancel();
     _sub?.cancel();
     _settingsSub?.cancel();
     _fetchTrigger.close();
@@ -238,11 +269,13 @@ class _TapperActionState extends State<TapperAction> {
           _onControllerCreated(controller);
           controller.events.listen((event) {
             if (event is KeyDownEvent) {
-              _saveSettings(_settings.copyWith(display: _settings.display.next));
+              _onKeyDown();
+            } else if (event is KeyUpEvent) {
+              _onKeyUp();
             }
           });
         },
-        child: _TapperKeyFill(settings: _settings, hasError: _hasError, isStale: _isStale),
+        child: _TapperKeyFill(settings: _settings, hasError: _hasError, isStale: _isStale, isLoading: _isLoading),
       );
     }
 
@@ -275,27 +308,43 @@ class _TapperActionState extends State<TapperAction> {
         hasError: _hasError,
         isStale: _isStale,
         pendingConfirm: _pendingConfirm,
+        queuedDoses: _queuedDoses,
       ),
     );
   }
 }
 
 class _TapperKeyFill extends StatelessWidget {
-  const _TapperKeyFill({required this.settings, required this.hasError, required this.isStale});
+  const _TapperKeyFill({
+    required this.settings,
+    required this.hasError,
+    required this.isStale,
+    required this.isLoading,
+  });
 
   final TapperSettings settings;
   final bool hasError;
   final bool isStale;
+  final bool isLoading;
 
   @override
   Widget build(BuildContext context) {
     final total = settings.remaining + settings.usedToday;
     final fraction = total > 0 ? (settings.usedToday / total).clamp(0.0, 1.0) : 0.0;
-    final label = settings.display == DisplayMode.remaining ? 'remaining' : 'used today';
 
     final bg = _parseHex(settings.bgColor, const Color(0xFF263238));
     final barStart = _parseHex(settings.barStartColor, const Color(0xFFFF00BF));
     final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
+
+    final String label;
+    switch (settings.display) {
+      case DisplayMode.remaining:
+        label = 'remaining';
+      case DisplayMode.daily:
+        label = 'used today';
+      case DisplayMode.compact:
+        label = 'used / remaining';
+    }
 
     final Color valueColor;
     final String statusLabel;
@@ -310,6 +359,16 @@ class _TapperKeyFill extends StatelessWidget {
       statusLabel = label;
     }
 
+    final units = settings.units.isNotEmpty ? ' ${settings.units}' : '';
+
+    if (isLoading) {
+      return Container(
+        color: bg,
+        padding: const EdgeInsets.all(8),
+        child: const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)),
+      );
+    }
+
     return Container(
       color: bg,
       padding: const EdgeInsets.all(8),
@@ -317,8 +376,12 @@ class _TapperKeyFill extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            settings.displayValue,
-            style: TextStyle(color: valueColor, fontSize: 32, fontWeight: FontWeight.bold),
+            '${settings.displayValue}$units',
+            style: TextStyle(
+              color: valueColor,
+              fontSize: settings.display == DisplayMode.compact ? 22 : 28,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -344,6 +407,7 @@ class _TapperDialFill extends StatelessWidget {
     required this.hasError,
     required this.isStale,
     required this.pendingConfirm,
+    required this.queuedDoses,
   });
 
   final TapperSettings settings;
@@ -352,6 +416,7 @@ class _TapperDialFill extends StatelessWidget {
   final bool hasError;
   final bool isStale;
   final bool pendingConfirm;
+  final int queuedDoses;
 
   @override
   Widget build(BuildContext context) {
@@ -365,6 +430,7 @@ class _TapperDialFill extends StatelessWidget {
     final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
     final doseStart = _parseHex(settings.doseStartColor, const Color(0xFF42A5F5));
     final doseEnd = _parseHex(settings.doseEndColor, const Color(0xFF1565C0));
+    final units = settings.units.isNotEmpty ? ' ${settings.units}' : '';
 
     final Color valueColor;
     if (hasError) {
@@ -384,15 +450,31 @@ class _TapperDialFill extends StatelessWidget {
 
     final String label;
     final String value;
-    if (pendingConfirm) {
-      label = 'press again to confirm';
+    final bool showDoseBar;
+    if (queuedDoses > 0) {
+      final queueTotal = queuedDoses * settings.lastDose;
+      label = '${queuedDoses}x = $queueTotal$units';
       value = '${settings.lastDose}';
+      showDoseBar = true;
+    } else if (pendingConfirm) {
+      label = 'press again to confirm';
+      value = '${settings.lastDose}$units';
+      showDoseBar = true;
     } else if (isAdjusting) {
       label = 'dose';
-      value = '${settings.lastDose}';
+      value = '${settings.lastDose}$units';
+      showDoseBar = true;
     } else {
-      label = settings.display == DisplayMode.remaining ? 'remaining' : 'used today';
-      value = settings.displayValue;
+      switch (settings.display) {
+        case DisplayMode.remaining:
+          label = 'remaining';
+        case DisplayMode.daily:
+          label = 'used today';
+        case DisplayMode.compact:
+          label = 'used / remaining';
+      }
+      value = '${settings.displayValue}$units';
+      showDoseBar = false;
     }
 
     final String statusLabel;
@@ -403,6 +485,8 @@ class _TapperDialFill extends StatelessWidget {
     } else {
       statusLabel = label;
     }
+
+    final bool isCompact = !showDoseBar && settings.display == DisplayMode.compact;
 
     return Container(
       color: bg,
@@ -416,7 +500,7 @@ class _TapperDialFill extends StatelessWidget {
             height: 16,
             child: CustomPaint(
               size: const Size(double.infinity, 16),
-              painter: isAdjusting || pendingConfirm
+              painter: showDoseBar
                   ? _BarPainter(fraction: doseFraction, borderColors: [doseStart, doseEnd], fillColors: [doseStart, doseEnd])
                   : _BarPainter(fraction: usedFraction, borderColors: [barStart, barEnd], fillColors: [barStart, barEnd]),
             ),
@@ -428,14 +512,16 @@ class _TapperDialFill extends StatelessWidget {
                 value,
                 style: TextStyle(
                   color: pendingConfirm ? const Color(0xFFFFAB40) : valueColor,
-                  fontSize: isAdjusting || pendingConfirm ? 36 : 28,
+                  fontSize: showDoseBar ? 36 : (isCompact ? 22 : 28),
                   fontWeight: FontWeight.bold,
                 ),
               ),
               Text(
                 statusLabel,
                 style: TextStyle(
-                  color: hasError || isStale || pendingConfirm ? (pendingConfirm ? const Color(0xFFFFAB40) : valueColor) : Colors.white70,
+                  color: hasError || isStale || pendingConfirm
+                      ? (pendingConfirm ? const Color(0xFFFFAB40) : valueColor)
+                      : Colors.white70,
                   fontSize: 10,
                 ),
               ),

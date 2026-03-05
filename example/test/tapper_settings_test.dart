@@ -16,6 +16,7 @@ void main() {
           'maxDose': 50,
           'defaultDose': 10,
           'confirmThreshold': 40,
+          'units': 'ml',
           'bgColor': '#1A1A2E',
           'barStartColor': '#00FF00',
           'barEndColor': '#FF0000',
@@ -33,6 +34,7 @@ void main() {
         expect(settings.maxDose, 50);
         expect(settings.defaultDose, 10);
         expect(settings.confirmThreshold, 40);
+        expect(settings.units, 'ml');
         expect(settings.bgColor, '#1A1A2E');
         expect(settings.barStartColor, '#00FF00');
         expect(settings.barEndColor, '#FF0000');
@@ -53,6 +55,7 @@ void main() {
         expect(settings.maxDose, 100);
         expect(settings.defaultDose, 25);
         expect(settings.confirmThreshold, 80);
+        expect(settings.units, 'mg');
         expect(settings.bgColor, '#263238');
         expect(settings.barStartColor, '#FF00BF');
         expect(settings.barEndColor, '#FF5722');
@@ -76,6 +79,11 @@ void main() {
         const settings = TapperSettings(usedToday: 7, display: DisplayMode.daily);
         expect(settings.displayValue, '7');
       });
+
+      test('shows compact format when display is compact', () {
+        const settings = TapperSettings(remaining: 100, usedToday: 7, display: DisplayMode.compact);
+        expect(settings.displayValue, '7/100');
+      });
     });
 
     group('copyWith', () {
@@ -94,8 +102,12 @@ void main() {
       expect(DisplayMode.remaining.next, DisplayMode.daily);
     });
 
-    test('next toggles daily to remaining', () {
-      expect(DisplayMode.daily.next, DisplayMode.remaining);
+    test('next toggles daily to compact', () {
+      expect(DisplayMode.daily.next, DisplayMode.compact);
+    });
+
+    test('next toggles compact to remaining', () {
+      expect(DisplayMode.compact.next, DisplayMode.remaining);
     });
   });
 }

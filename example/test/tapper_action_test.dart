@@ -137,8 +137,8 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // Fetch returns remaining=100, which should be displayed
-      expect(find.text('100'), findsOneWidget);
+      // Fetch returns remaining=100, displayed with units
+      expect(find.text('100 mg'), findsOneWidget);
       verify(() => client.setSettings(
             context: 'key_0_0',
             settings: any(named: 'settings'),
@@ -188,8 +188,8 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // Default remaining=0 should still be displayed
-      expect(find.text('0'), findsOneWidget);
+      // Default remaining=0 should still be displayed with units
+      expect(find.text('0 mg'), findsOneWidget);
       verifyNever(() => client.setSettings(
             context: any(named: 'context'),
             settings: any(named: 'settings'),
@@ -244,7 +244,7 @@ void main() {
     testWidgets('renders display value from fetch', (tester) async {
       await pumpEncoder(tester);
 
-      expect(find.text('100'), findsOneWidget);
+      expect(find.text('100 mg'), findsOneWidget);
     });
 
     testWidgets('shows loading indicator during POST', (tester) async {
@@ -258,7 +258,7 @@ void main() {
 
       await pumpEncoder(tester, settings: {'lastDose': 5});
 
-      // Trigger dialDown
+      // Trigger dialDown (queues the dose)
       contextStream.add({
         'event': 'dialDown',
         'payload': {
@@ -266,6 +266,8 @@ void main() {
         },
       });
       await tester.pump();
+      // Advance past the 2s queue timer to trigger POST
+      await tester.pump(const Duration(seconds: 3));
       await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -303,6 +305,8 @@ void main() {
         },
       });
       await tester.pump();
+      // Advance past the 2s queue timer to trigger POST
+      await tester.pump(const Duration(seconds: 3));
       await tester.pump();
       await tester.pump();
       // Advance past the 3s dial reset timer
@@ -332,6 +336,8 @@ void main() {
         },
       });
       await tester.pump();
+      // Advance past the 2s queue timer to trigger POST
+      await tester.pump(const Duration(seconds: 3));
       await tester.pump();
       await tester.pump();
       // Advance past the 3s dial reset timer

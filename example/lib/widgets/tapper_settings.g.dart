@@ -21,6 +21,7 @@ _TapperSettings _$TapperSettingsFromJson(Map<String, dynamic> json) =>
       maxDose: (json['maxDose'] as num?)?.toInt() ?? 100,
       defaultDose: (json['defaultDose'] as num?)?.toInt() ?? 25,
       confirmThreshold: (json['confirmThreshold'] as num?)?.toInt() ?? 80,
+      units: json['units'] as String? ?? 'mg',
       bgColor: json['bgColor'] as String? ?? '#263238',
       barStartColor: json['barStartColor'] as String? ?? '#FF00BF',
       barEndColor: json['barEndColor'] as String? ?? '#FF5722',
@@ -40,6 +41,7 @@ Map<String, dynamic> _$TapperSettingsToJson(_TapperSettings instance) =>
       'maxDose': instance.maxDose,
       'defaultDose': instance.defaultDose,
       'confirmThreshold': instance.confirmThreshold,
+      'units': instance.units,
       'bgColor': instance.bgColor,
       'barStartColor': instance.barStartColor,
       'barEndColor': instance.barEndColor,
@@ -50,4 +52,5 @@ Map<String, dynamic> _$TapperSettingsToJson(_TapperSettings instance) =>
 const _$DisplayModeEnumMap = {
   DisplayMode.remaining: 'remaining',
   DisplayMode.daily: 'daily',
+  DisplayMode.compact: 'compact',
 };

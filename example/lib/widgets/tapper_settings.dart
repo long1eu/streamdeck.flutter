@@ -18,6 +18,7 @@ sealed class TapperSettings with _$TapperSettings {
     @Default(100) int maxDose,
     @Default(25) int defaultDose,
     @Default(80) int confirmThreshold,
+    @Default('mg') String units,
     @Default('#263238') String bgColor,
     @Default('#FF00BF') String barStartColor,
     @Default('#FF5722') String barEndColor,
@@ -32,18 +33,22 @@ sealed class TapperSettings with _$TapperSettings {
   String get displayValue => switch (display) {
     DisplayMode.remaining => '$remaining',
     DisplayMode.daily => '$usedToday',
+    DisplayMode.compact => '$usedToday/$remaining',
   };
 }
 
 enum DisplayMode {
   remaining,
-  daily;
+  daily,
+  compact;
 
   DisplayMode get next {
     switch (this) {
       case DisplayMode.remaining:
         return DisplayMode.daily;
       case DisplayMode.daily:
+        return DisplayMode.compact;
+      case DisplayMode.compact:
         return DisplayMode.remaining;
     }
   }
