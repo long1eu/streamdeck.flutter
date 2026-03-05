@@ -11,6 +11,12 @@ import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
 
 final _log = Logger('TapperAction');
 
+Color _parseHex(String hex, Color fallback) {
+  final h = hex.replaceFirst('#', '');
+  final v = int.tryParse(h, radix: 16);
+  if (v == null) return fallback;
+  return h.length == 6 ? Color(0xFF000000 | v) : Color(v);
+}
 
 class TapperAction extends StatefulWidget {
   TapperAction({super.key, required this.action, http.Client? httpClient}) : httpClient = httpClient ?? http.Client();
@@ -47,6 +53,11 @@ class _TapperActionState extends State<TapperAction> {
               logUrl: _settings.logUrl,
               maxBackoffSeconds: _settings.maxBackoffSeconds,
               maxDose: _settings.maxDose,
+              bgColor: _settings.bgColor,
+              barStartColor: _settings.barStartColor,
+              barEndColor: _settings.barEndColor,
+              doseStartColor: _settings.doseStartColor,
+              doseEndColor: _settings.doseEndColor,
             ))
         .listen(_saveSettings, onError: _onFetchError);
   }
@@ -201,8 +212,12 @@ class _TapperKeyFill extends StatelessWidget {
     final fraction = total > 0 ? (settings.usedToday / total).clamp(0.0, 1.0) : 0.0;
     final label = settings.display == DisplayMode.remaining ? 'remaining' : 'used today';
 
+    final bg = _parseHex(settings.bgColor, const Color(0xFF263238));
+    final barStart = _parseHex(settings.barStartColor, const Color(0xFFFF00BF));
+    final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
+
     return Container(
-      color: const Color(0xFF263238),
+      color: bg,
       padding: const EdgeInsets.all(8),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -216,7 +231,7 @@ class _TapperKeyFill extends StatelessWidget {
           const SizedBox(height: 6),
           CustomPaint(
             size: const Size(double.infinity, 20),
-            painter: _BarPainter(fraction: fraction),
+            painter: _BarPainter(fraction: fraction, borderColors: [barStart, barEnd], fillColors: [barStart, barEnd]),
           ),
         ],
       ),
@@ -238,8 +253,14 @@ class _TapperDialFill extends StatelessWidget {
     final maxDose = settings.maxDose > 0 ? settings.maxDose : 100;
     final doseFraction = (settings.lastDose / maxDose).clamp(0.0, 1.0);
 
+    final bg = _parseHex(settings.bgColor, const Color(0xFF263238));
+    final barStart = _parseHex(settings.barStartColor, const Color(0xFFFF00BF));
+    final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
+    final doseStart = _parseHex(settings.doseStartColor, const Color(0xFF42A5F5));
+    final doseEnd = _parseHex(settings.doseEndColor, const Color(0xFF1565C0));
+
     return Container(
-      color: const Color(0xFF263238),
+      color: bg,
       child: isLoading
           ? const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
           : Stack(
@@ -253,8 +274,8 @@ class _TapperDialFill extends StatelessWidget {
                   child: CustomPaint(
                     size: const Size(double.infinity, 16),
                     painter: isAdjusting
-                        ? _BarPainter(fraction: doseFraction, blue: true)
-                        : _BarPainter(fraction: usedFraction),
+                        ? _BarPainter(fraction: doseFraction, borderColors: [doseStart, doseEnd], fillColors: [doseStart, doseEnd])
+                        : _BarPainter(fraction: usedFraction, borderColors: [barStart, barEnd], fillColors: [barStart, barEnd]),
                   ),
                 ),
                 isAdjusting
@@ -273,23 +294,17 @@ class _TapperDialFill extends StatelessWidget {
 }
 
 class _BarPainter extends CustomPainter {
-  _BarPainter({required this.fraction, this.blue = false});
+  _BarPainter({required this.fraction, required this.borderColors, required this.fillColors});
 
   final double fraction;
-  final bool blue;
+  final List<Color> borderColors;
+  final List<Color> fillColors;
 
   @override
   void paint(Canvas canvas, Size size) {
     final r = size.height / 2;
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     final outer = RRect.fromRectAndRadius(rect, Radius.circular(r));
-
-    final borderColors = blue
-        ? const [Color(0xFF42A5F5), Color(0xFF1565C0)]
-        : const [Color(0xFFFF00BF), Color(0xFFFF5722)];
-    final fillColors = blue
-        ? const [Color(0xFF42A5F5), Color(0xFF0D47A1)]
-        : const [Color(0xFFFF00BF), Color(0xFFFF3D00)];
 
     // Gradient border
     final borderPaint = Paint()
@@ -314,5 +329,5 @@ class _BarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BarPainter old) => old.fraction != fraction || old.blue != blue;
+  bool shouldRepaint(_BarPainter old) => old.fraction != fraction || old.borderColors != borderColors || old.fillColors != fillColors;
 }

@@ -3,7 +3,7 @@
   "Author": "long1eu",
   "Name": "long1eu flutter",
   "SDKVersion": 3,
-  "Description": "Renders Flutter UI on Stream Deck keys and touchscreen",
+  "Description": "Flutter-powered Stream Deck plugin with live keys and encoder dials",
   "Category": "long1eu flutter",
   "CategoryIcon": "assets/imgs/plugin-icon",
   "Icon": "assets/imgs/marketplace",
@@ -14,7 +14,7 @@
     {
       "UUID": "eu.long1.flutter.tapper",
       "Name": "Tapper",
-      "Tooltip": "Tracks daily usage from a REST endpoint.",
+      "Tooltip": "Tracks daily intake from a REST endpoint with remaining/used display and dose logging.",
       "Icon": "assets/imgs/tapper-icon",
       "PropertyInspectorPath": "assets/ui/tapper.html",
       "Controllers": [
@@ -24,9 +24,9 @@
       "Encoder": {
         "layout": "assets/layouts/canvas.json",
         "TriggerDescription": {
-          "Rotate": "Scroll",
-          "Push": "Press",
-          "Touch": "Tap"
+          "Rotate": "Adjust dose",
+          "Push": "Log dose",
+          "Touch": "Toggle display"
         }
       },
       "States": [
@@ -38,7 +38,7 @@
     {
       "UUID": "eu.long1.flutter.clock",
       "Name": "Clock",
-      "Tooltip": "Displays the current time.",
+      "Tooltip": "Displays a live analog or digital clock.",
       "Icon": "assets/imgs/action-icon",
       "Controllers": [
         "Keypad"
@@ -52,7 +52,7 @@
     {
       "UUID": "eu.long1.flutter.stopwatch",
       "Name": "Stopwatch",
-      "Tooltip": "Start/stop stopwatch with tap, reset with dial rotation.",
+      "Tooltip": "A stopwatch with start/stop and reset controls.",
       "Icon": "assets/imgs/action-icon",
       "Controllers": [
         "Keypad",
@@ -62,8 +62,8 @@
         "layout": "assets/layouts/canvas.json",
         "TriggerDescription": {
           "Rotate": "Reset",
-          "Push": "Start/Stop",
-          "Touch": "Tap"
+          "Push": "Start / Stop",
+          "Touch": "Lap"
         }
       },
       "States": [
@@ -75,7 +75,7 @@
     {
       "UUID": "eu.long1.flutter.system",
       "Name": "System Monitor",
-      "Tooltip": "Shows CPU and memory usage with circular gauge.",
+      "Tooltip": "Live CPU and memory usage gauges.",
       "Icon": "assets/imgs/action-icon",
       "Controllers": [
         "Keypad",
@@ -84,9 +84,9 @@
       "Encoder": {
         "layout": "assets/layouts/canvas.json",
         "TriggerDescription": {
-          "Rotate": "Refresh",
+          "Rotate": "Switch metric",
           "Push": "Refresh",
-          "Touch": "Refresh"
+          "Touch": "Toggle CPU / Memory"
         }
       },
       "States": [
@@ -98,7 +98,7 @@
     {
       "UUID": "eu.long1.flutter.dice",
       "Name": "Dice",
-      "Tooltip": "Roll a die with a tap animation.",
+      "Tooltip": "Roll a die with an animated result.",
       "Icon": "assets/imgs/action-icon",
       "Controllers": [
         "Keypad"

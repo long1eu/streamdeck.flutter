@@ -19,6 +19,11 @@ _TapperSettings _$TapperSettingsFromJson(Map<String, dynamic> json) =>
       logUrl: json['logUrl'] as String? ?? 'https://taper.long1.eu/log',
       maxBackoffSeconds: (json['maxBackoffSeconds'] as num?)?.toInt() ?? 60,
       maxDose: (json['maxDose'] as num?)?.toInt() ?? 100,
+      bgColor: json['bgColor'] as String? ?? '#263238',
+      barStartColor: json['barStartColor'] as String? ?? '#FF00BF',
+      barEndColor: json['barEndColor'] as String? ?? '#FF5722',
+      doseStartColor: json['doseStartColor'] as String? ?? '#42A5F5',
+      doseEndColor: json['doseEndColor'] as String? ?? '#1565C0',
     );
 
 Map<String, dynamic> _$TapperSettingsToJson(_TapperSettings instance) =>
@@ -31,6 +36,11 @@ Map<String, dynamic> _$TapperSettingsToJson(_TapperSettings instance) =>
       'logUrl': instance.logUrl,
       'maxBackoffSeconds': instance.maxBackoffSeconds,
       'maxDose': instance.maxDose,
+      'bgColor': instance.bgColor,
+      'barStartColor': instance.barStartColor,
+      'barEndColor': instance.barEndColor,
+      'doseStartColor': instance.doseStartColor,
+      'doseEndColor': instance.doseEndColor,
     };
 
 const _$DisplayModeEnumMap = {

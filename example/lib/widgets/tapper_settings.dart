@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'tapper_settings.freezed.dart';
@@ -14,6 +16,11 @@ sealed class TapperSettings with _$TapperSettings {
     @Default('https://taper.long1.eu/log') String logUrl,
     @Default(60) int maxBackoffSeconds,
     @Default(100) int maxDose,
+    @Default('#263238') String bgColor,
+    @Default('#FF00BF') String barStartColor,
+    @Default('#FF5722') String barEndColor,
+    @Default('#42A5F5') String doseStartColor,
+    @Default('#1565C0') String doseEndColor,
   }) = _TapperSettings;
 
   factory TapperSettings.fromJson(Map<String, dynamic> json) => _$TapperSettingsFromJson(json);
