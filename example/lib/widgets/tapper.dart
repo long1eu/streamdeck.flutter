@@ -72,8 +72,7 @@ class _TapperActionState extends State<TapperAction> {
   Future<TapperSettings> _doFetch() async {
     final response = await widget.httpClient.get(Uri.parse('https://taper.long1.eu/status'));
     if (response.statusCode == 200) {
-      final settings = TapperSettings.fromJson(jsonDecode(response.body));
-      return settings.copyWith(lastDose: _settings.lastDose);
+      return TapperSettings.fromJson(jsonDecode(response.body));
     }
     _log.warning('GET status ${response.statusCode}');
     throw HttpException(response.body, uri: response.request?.url);
@@ -113,6 +112,7 @@ class _TapperActionState extends State<TapperAction> {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         _client.setSettings(context: widget.action.context, settings: _settings.toJson());
+        _fetchTrigger.add(null);
       } else {
         _client.showAlert(context: widget.action.context);
       }
@@ -131,6 +131,7 @@ class _TapperActionState extends State<TapperAction> {
 
   @override
   void dispose() {
+    _resetTimer?.cancel();
     _sub?.cancel();
     super.dispose();
   }
@@ -146,21 +147,16 @@ class _TapperActionState extends State<TapperAction> {
         column: action.payload.coordinates.column,
         row: action.payload.coordinates.row,
         continuous: true,
-        child: GestureDetector(
-          onTap: () {
-            _fetchTrigger.add(null);
-          },
-          child: Container(
-            color: Colors.blueGrey,
-            padding: const EdgeInsets.all(8),
-            child: Center(
-              child: Text(
-                _settings.displayValue,
-                style: const TextStyle(color: Colors.white, fontSize: 32),
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
+        child: Container(
+          color: Colors.blueGrey,
+          padding: const EdgeInsets.all(8),
+          child: Center(
+            child: Text(
+              _settings.displayValue,
+              style: const TextStyle(color: Colors.white, fontSize: 32),
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
@@ -178,7 +174,7 @@ class _TapperActionState extends State<TapperAction> {
             case DialRotateEvent(:final ticks):
               _onDialRotate(ticks);
             case TouchTapEvent():
-              _settings = _settings.copyWith(display: _settings.display.next);
+              _saveSettings(_settings.copyWith(display: _settings.display.next));
             case DialDownEvent():
               _onDialDownEvent();
             case DialUpEvent():
