@@ -147,18 +147,9 @@ class _TapperActionState extends State<TapperAction> {
         column: action.payload.coordinates.column,
         row: action.payload.coordinates.row,
         continuous: true,
-        child: Container(
-          color: Colors.blueGrey,
-          padding: const EdgeInsets.all(8),
-          child: Center(
-            child: Text(
-              _settings.displayValue,
-              style: const TextStyle(color: Colors.white, fontSize: 32),
-              textAlign: TextAlign.center,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
+        child: GestureDetector(
+          onTap: () => _saveSettings(_settings.copyWith(display: _settings.display.next)),
+          child: _TapperKeyFill(settings: _settings),
         ),
       );
     }
@@ -196,6 +187,79 @@ class _TapperActionState extends State<TapperAction> {
                   textAlign: TextAlign.center,
                 ),
         ),
+      ),
+    );
+  }
+}
+
+class _TapperKeyFill extends StatelessWidget {
+  const _TapperKeyFill({required this.settings});
+
+  final TapperSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = settings.remaining + settings.usedToday;
+    final fraction = total > 0 ? settings.usedToday / total : 0.0;
+    final label = settings.display == DisplayMode.remaining
+        ? 'remaining'
+        : 'used today';
+
+    return Container(
+      color: const Color(0xFF263238),
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            settings.displayValue,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 10,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            height: 16,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.white38, width: 1.5),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(7),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Stack(
+                    children: [
+                      Container(color: Colors.white10),
+                      Container(
+                        width: constraints.maxWidth * fraction,
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color(0xFF00E676),
+                              Color(0xFFFF4081),
+                              Color(0xFFFF9100),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
