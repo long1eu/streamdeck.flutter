@@ -33,7 +33,7 @@ class _DefaultHttpClient implements http.Client {
 
 class TapperAction extends StatefulWidget {
   const TapperAction({super.key, required this.action, http.Client? httpClient})
-      : httpClient = httpClient ?? const _DefaultHttpClient();
+    : httpClient = httpClient ?? const _DefaultHttpClient();
 
   final ActionContext action;
   final http.Client httpClient;
@@ -48,6 +48,7 @@ class _TapperActionState extends State<TapperAction> {
   late TapperSettings _settings = TapperSettings.fromJson(widget.action.payload.settings);
   late StreamSubscription<TapperSettings>? _sub;
   bool _isLoading = false;
+  bool _isAdjusting = false;
   Timer? _resetTimer;
   int _consecutiveErrors = 0;
 
@@ -101,12 +102,14 @@ class _TapperActionState extends State<TapperAction> {
         return;
       }
 
+      setState(() => _isAdjusting = false);
       _saveSettings(_settings.copyWith(display: DisplayMode.remaining));
     });
   }
 
   void _onDialRotate(int ticks) {
-    _saveSettings(_settings.copyWith(lastDose: (_settings.lastDose + ticks).clamp(0, 998)));
+    setState(() => _isAdjusting = true);
+    _saveSettings(_settings.copyWith(lastDose: (_settings.lastDose + ticks).clamp(0, 100)));
     _scheduleDialReset(const Duration(seconds: 3));
   }
 
@@ -192,7 +195,7 @@ class _TapperActionState extends State<TapperAction> {
           }
         });
       },
-      child: _TapperDialFill(settings: _settings, isLoading: _isLoading),
+      child: _TapperDialFill(settings: _settings, isLoading: _isLoading, isAdjusting: _isAdjusting),
     );
   }
 }
@@ -205,10 +208,8 @@ class _TapperKeyFill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = settings.remaining + settings.usedToday;
-    final fraction = total > 0 ? settings.usedToday / total : 0.0;
-    final label = settings.display == DisplayMode.remaining
-        ? 'remaining'
-        : 'used today';
+    final fraction = total > 0 ? (settings.usedToday / total).clamp(0.0, 1.0) : 0.0;
+    final label = settings.display == DisplayMode.remaining ? 'remaining' : 'used today';
 
     return Container(
       color: const Color(0xFF263238),
@@ -218,20 +219,10 @@ class _TapperKeyFill extends StatelessWidget {
         children: [
           Text(
             settings.displayValue,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 10,
-            ),
-          ),
+          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10)),
           const SizedBox(height: 6),
           CustomPaint(
             size: const Size(double.infinity, 20),
@@ -244,82 +235,61 @@ class _TapperKeyFill extends StatelessWidget {
 }
 
 class _TapperDialFill extends StatelessWidget {
-  const _TapperDialFill({required this.settings, required this.isLoading});
+  const _TapperDialFill({required this.settings, required this.isLoading, required this.isAdjusting});
 
   final TapperSettings settings;
   final bool isLoading;
+  final bool isAdjusting;
 
   @override
   Widget build(BuildContext context) {
     final total = settings.remaining + settings.usedToday;
-    final fraction = total > 0 ? settings.usedToday / total : 0.0;
+    final usedFraction = total > 0 ? (settings.usedToday / total).clamp(0.0, 1.0) : 0.0;
+    final doseFraction = (settings.lastDose / 100.0).clamp(0.0, 1.0);
 
-    return Container(
-      color: const Color(0xFF263238),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: isLoading
-          ? const Center(
-              child: CircularProgressIndicator(
-                color: Colors.white,
-                strokeWidth: 2,
-              ),
-            )
-          : Row(
-              children: [
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Container(
+          color: const Color(0xFF263238),
+          child: isLoading
+              ? const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+              : Stack(
+                  alignment: Alignment.center,
                   children: [
-                    Text(
-                      settings.displayValue,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
+                    Positioned(
+                      left: 8,
+                      right: 8,
+                      bottom: 6,
+                      height: 16,
+                      child: CustomPaint(
+                        size: const Size(double.infinity, 16),
+                        painter: isAdjusting
+                            ? _BarPainter(fraction: doseFraction, blue: true)
+                            : _BarPainter(fraction: usedFraction),
                       ),
                     ),
-                    Text(
-                      settings.display == DisplayMode.remaining
-                          ? 'remaining'
-                          : 'used today',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 9,
-                      ),
-                    ),
+                    isAdjusting
+                        ? Text(
+                            '${settings.lastDose}',
+                            style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold),
+                          )
+                        : Text(
+                            settings.displayValue,
+                            style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                          ),
                   ],
                 ),
-                const Spacer(),
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '${settings.lastDose}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Text(
-                      'dose',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 9,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+        );
+      },
     );
   }
 }
 
 class _BarPainter extends CustomPainter {
-  _BarPainter({required this.fraction});
+  _BarPainter({required this.fraction, this.blue = false});
 
   final double fraction;
+  final bool blue;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -327,11 +297,16 @@ class _BarPainter extends CustomPainter {
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     final outer = RRect.fromRectAndRadius(rect, Radius.circular(r));
 
+    final borderColors = blue
+        ? const [Color(0xFF42A5F5), Color(0xFF1565C0)]
+        : const [Color(0xFFFF00BF), Color(0xFFFF5722)];
+    final fillColors = blue
+        ? const [Color(0xFF42A5F5), Color(0xFF0D47A1)]
+        : const [Color(0xFFFF00BF), Color(0xFFFF3D00)];
+
     // Gradient border
     final borderPaint = Paint()
-      ..shader = const LinearGradient(
-        colors: [Color(0xFFFF00BF), Color(0xFFFF5722)],
-      ).createShader(rect)
+      ..shader = LinearGradient(colors: borderColors).createShader(rect)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
     canvas.drawRRect(outer, borderPaint);
@@ -343,21 +318,16 @@ class _BarPainter extends CustomPainter {
       final fillR = fillH / 2;
       final fillW = (size.width - inset * 2) * fraction.clamp(0.0, 1.0);
       if (fillW > 0) {
-        final fillRect = RRect.fromLTRBR(
-          inset, inset, inset + fillW, inset + fillH,
-          Radius.circular(fillR),
-        );
+        final fillRect = RRect.fromLTRBR(inset, inset, inset + fillW, inset + fillH, Radius.circular(fillR));
         final fillPaint = Paint()
-          ..shader = const LinearGradient(
-            colors: [Color(0xFFFF00BF), Color(0xFFFF3D00)],
-          ).createShader(
-            Rect.fromLTWH(inset, inset, fillW, fillH),
-          );
+          ..shader = LinearGradient(
+            colors: fillColors,
+          ).createShader(Rect.fromLTWH(inset, inset, fillW, fillH));
         canvas.drawRRect(fillRect, fillPaint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_BarPainter old) => old.fraction != fraction;
+  bool shouldRepaint(_BarPainter old) => old.fraction != fraction || old.blue != blue;
 }
