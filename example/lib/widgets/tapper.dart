@@ -11,6 +11,10 @@ import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
 
 final _log = Logger('TapperAction');
 
+const _statusUrl = 'https://taper.long1.eu/status';
+const _logUrl = 'https://taper.long1.eu/log';
+const _maxBackoffSeconds = 60;
+
 /// Delegates to top-level [http] functions so no real client is created
 /// unless tests inject one.
 class _DefaultHttpClient implements http.Client {
@@ -45,6 +49,7 @@ class _TapperActionState extends State<TapperAction> {
   late StreamSubscription<TapperSettings>? _sub;
   bool _isLoading = false;
   Timer? _resetTimer;
+  int _consecutiveErrors = 0;
 
   @override
   void initState() {
@@ -55,7 +60,13 @@ class _TapperActionState extends State<TapperAction> {
         .asyncMap((_) => _doFetch())
         .where((result) => mounted && result != _settings)
         .map((result) => result.copyWith(lastDose: _settings.lastDose, display: _settings.display))
-        .listen(_saveSettings, onError: (Object e, StackTrace s) => _log.warning('Fetch failed', e, s));
+        .listen(_saveSettings, onError: _onFetchError);
+  }
+
+  void _onFetchError(Object error, StackTrace stackTrace) {
+    _consecutiveErrors++;
+    final backoff = (_consecutiveErrors * 2).clamp(2, _maxBackoffSeconds);
+    _log.warning('Fetch failed ($_consecutiveErrors, next in ${backoff}s)', error, stackTrace);
   }
 
   void _saveSettings(TapperSettings event) {
@@ -70,8 +81,13 @@ class _TapperActionState extends State<TapperAction> {
   StreamDeckClient get _client => StreamDeckScope.of(context).client;
 
   Future<TapperSettings> _doFetch() async {
-    final response = await widget.httpClient.get(Uri.parse('https://taper.long1.eu/status'));
+    if (_consecutiveErrors > 0) {
+      final backoff = (_consecutiveErrors * 2).clamp(2, _maxBackoffSeconds);
+      await Future<void>.delayed(Duration(seconds: backoff));
+    }
+    final response = await widget.httpClient.get(Uri.parse(_statusUrl));
     if (response.statusCode == 200) {
+      _consecutiveErrors = 0;
       return TapperSettings.fromJson(jsonDecode(response.body));
     }
     _log.warning('GET status ${response.statusCode}');
@@ -102,7 +118,7 @@ class _TapperActionState extends State<TapperAction> {
     setState(() => _isLoading = true);
     try {
       final response = await widget.httpClient.post(
-        Uri.parse('https://taper.long1.eu/log'),
+        Uri.parse(_logUrl),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'units': _settings.lastDose}),
       );
@@ -133,6 +149,7 @@ class _TapperActionState extends State<TapperAction> {
   void dispose() {
     _resetTimer?.cancel();
     _sub?.cancel();
+    _fetchTrigger.close();
     super.dispose();
   }
 
@@ -175,19 +192,7 @@ class _TapperActionState extends State<TapperAction> {
           }
         });
       },
-      child: Container(
-        color: Colors.blueGrey,
-        padding: const EdgeInsets.all(8),
-        child: Center(
-          child: _isLoading
-              ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-              : Text(
-                  _settings.displayValue,
-                  style: const TextStyle(color: Colors.white, fontSize: 32),
-                  textAlign: TextAlign.center,
-                ),
-        ),
-      ),
+      child: _TapperDialFill(settings: _settings, isLoading: _isLoading),
     );
   }
 }
@@ -234,6 +239,79 @@ class _TapperKeyFill extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _TapperDialFill extends StatelessWidget {
+  const _TapperDialFill({required this.settings, required this.isLoading});
+
+  final TapperSettings settings;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final total = settings.remaining + settings.usedToday;
+    final fraction = total > 0 ? settings.usedToday / total : 0.0;
+
+    return Container(
+      color: const Color(0xFF263238),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: isLoading
+          ? const Center(
+              child: CircularProgressIndicator(
+                color: Colors.white,
+                strokeWidth: 2,
+              ),
+            )
+          : Row(
+              children: [
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      settings.displayValue,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      settings.display == DisplayMode.remaining
+                          ? 'remaining'
+                          : 'used today',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 9,
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '${settings.lastDose}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Text(
+                      'dose',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 9,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
     );
   }
 }
