@@ -104,7 +104,7 @@ class _TapperActionState extends State<TapperAction> {
     try {
       final response = await widget.httpClient.post(
         Uri.parse('https://taper.long1.eu/log'),
-        headers: {'Content-Type': '/json'},
+        headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'units': _settings.lastDose}),
       );
       if (!mounted) {
