@@ -36,7 +36,9 @@ class _TapperActionState extends State<TapperAction> {
   StreamSubscription<Map<String, dynamic>>? _settingsSub;
   bool _isLoading = false;
   bool _isAdjusting = false;
+  bool _hasError = false;
   Timer? _resetTimer;
+  Timer? _debounceTimer;
   int _consecutiveErrors = 0;
 
   @override
@@ -70,6 +72,9 @@ class _TapperActionState extends State<TapperAction> {
 
   void _onFetchError(Object error, StackTrace stackTrace) {
     _consecutiveErrors++;
+    if (mounted) {
+      setState(() => _hasError = true);
+    }
     final backoff = (_consecutiveErrors * 2).clamp(2, _settings.maxBackoffSeconds);
     _log.warning('Fetch failed ($_consecutiveErrors, next in ${backoff}s)', error, stackTrace);
   }
@@ -93,6 +98,9 @@ class _TapperActionState extends State<TapperAction> {
     final response = await widget.httpClient.get(Uri.parse(_settings.statusUrl));
     if (response.statusCode == 200) {
       _consecutiveErrors = 0;
+      if (mounted && _hasError) {
+        setState(() => _hasError = false);
+      }
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       return _settings.copyWith(
         remaining: json['remaining'] as int? ?? 0,
@@ -115,8 +123,18 @@ class _TapperActionState extends State<TapperAction> {
   }
 
   void _onDialRotate(int ticks) {
-    setState(() => _isAdjusting = true);
-    _saveSettings(_settings.copyWith(lastDose: (_settings.lastDose + ticks).clamp(0, _settings.maxDose)));
+    final newDose = (_settings.lastDose + ticks).clamp(0, _settings.maxDose);
+    setState(() {
+      _isAdjusting = true;
+      _settings = _settings.copyWith(lastDose: newDose);
+    });
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 150), () {
+      _client.setSettings(
+        context: widget.action.context,
+        settings: _settings.toJson(),
+      );
+    });
     _scheduleDialReset(const Duration(seconds: 3));
   }
 
@@ -137,7 +155,7 @@ class _TapperActionState extends State<TapperAction> {
       }
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
-        _client.setSettings(context: widget.action.context, settings: _settings.toJson());
+        _saveSettings(_settings.copyWith(lastDose: 25));
         _fetchTrigger.add(null);
       } else {
         _client.showAlert(context: widget.action.context);
@@ -158,6 +176,7 @@ class _TapperActionState extends State<TapperAction> {
   @override
   void dispose() {
     _resetTimer?.cancel();
+    _debounceTimer?.cancel();
     _sub?.cancel();
     _settingsSub?.cancel();
     _fetchTrigger.close();
@@ -183,7 +202,7 @@ class _TapperActionState extends State<TapperAction> {
             }
           });
         },
-        child: _TapperKeyFill(settings: _settings),
+        child: _TapperKeyFill(settings: _settings, hasError: _hasError),
       );
     }
 
@@ -209,15 +228,16 @@ class _TapperActionState extends State<TapperAction> {
           }
         });
       },
-      child: _TapperDialFill(settings: _settings, isLoading: _isLoading, isAdjusting: _isAdjusting),
+      child: _TapperDialFill(settings: _settings, isLoading: _isLoading, isAdjusting: _isAdjusting, hasError: _hasError),
     );
   }
 }
 
 class _TapperKeyFill extends StatelessWidget {
-  const _TapperKeyFill({required this.settings});
+  const _TapperKeyFill({required this.settings, required this.hasError});
 
   final TapperSettings settings;
+  final bool hasError;
 
   @override
   Widget build(BuildContext context) {
@@ -237,10 +257,20 @@ class _TapperKeyFill extends StatelessWidget {
         children: [
           Text(
             settings.displayValue,
-            style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: hasError ? const Color(0xFFFF5252) : Colors.white,
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10)),
+          Text(
+            hasError ? '⚠ offline' : label,
+            style: TextStyle(
+              color: hasError ? const Color(0xFFFF5252) : Colors.white70,
+              fontSize: 10,
+            ),
+          ),
           const SizedBox(height: 6),
           CustomPaint(
             size: const Size(double.infinity, 20),
@@ -253,11 +283,17 @@ class _TapperKeyFill extends StatelessWidget {
 }
 
 class _TapperDialFill extends StatelessWidget {
-  const _TapperDialFill({required this.settings, required this.isLoading, required this.isAdjusting});
+  const _TapperDialFill({
+    required this.settings,
+    required this.isLoading,
+    required this.isAdjusting,
+    required this.hasError,
+  });
 
   final TapperSettings settings;
   final bool isLoading;
   final bool isAdjusting;
+  final bool hasError;
 
   @override
   Widget build(BuildContext context) {
@@ -271,37 +307,64 @@ class _TapperDialFill extends StatelessWidget {
     final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
     final doseStart = _parseHex(settings.doseStartColor, const Color(0xFF42A5F5));
     final doseEnd = _parseHex(settings.doseEndColor, const Color(0xFF1565C0));
+    final valueColor = hasError ? const Color(0xFFFF5252) : Colors.white;
+
+    if (isLoading) {
+      return Container(
+        color: bg,
+        child: const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)),
+      );
+    }
+
+    final String label;
+    final String value;
+    if (isAdjusting) {
+      label = 'dose';
+      value = '${settings.lastDose}';
+    } else {
+      label = settings.display == DisplayMode.remaining ? 'remaining' : 'used today';
+      value = settings.displayValue;
+    }
 
     return Container(
       color: bg,
-      child: isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-          : Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned(
-                  left: 8,
-                  right: 8,
-                  bottom: 6,
-                  height: 16,
-                  child: CustomPaint(
-                    size: const Size(double.infinity, 16),
-                    painter: isAdjusting
-                        ? _BarPainter(fraction: doseFraction, borderColors: [doseStart, doseEnd], fillColors: [doseStart, doseEnd])
-                        : _BarPainter(fraction: usedFraction, borderColors: [barStart, barEnd], fillColors: [barStart, barEnd]),
-                  ),
-                ),
-                isAdjusting
-                    ? Text(
-                        '${settings.lastDose}',
-                        style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold),
-                      )
-                    : Text(
-                        settings.displayValue,
-                        style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
-                      ),
-              ],
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            left: 8,
+            right: 8,
+            bottom: 6,
+            height: 16,
+            child: CustomPaint(
+              size: const Size(double.infinity, 16),
+              painter: isAdjusting
+                  ? _BarPainter(fraction: doseFraction, borderColors: [doseStart, doseEnd], fillColors: [doseStart, doseEnd])
+                  : _BarPainter(fraction: usedFraction, borderColors: [barStart, barEnd], fillColors: [barStart, barEnd]),
             ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  color: valueColor,
+                  fontSize: isAdjusting ? 36 : 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                hasError ? '⚠ offline' : label,
+                style: TextStyle(
+                  color: hasError ? const Color(0xFFFF5252) : Colors.white70,
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

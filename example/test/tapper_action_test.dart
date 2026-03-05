@@ -356,6 +356,8 @@ void main() {
         },
       });
       await tester.pump();
+      // Advance past the 150ms debounce timer
+      await tester.pump(const Duration(milliseconds: 200));
       // Advance past the 3s dial reset timer
       await tester.pump(const Duration(seconds: 4));
 
@@ -385,6 +387,8 @@ void main() {
         },
       });
       await tester.pump();
+      // Advance past the 150ms debounce timer
+      await tester.pump(const Duration(milliseconds: 200));
       // Advance past the 3s dial reset timer
       await tester.pump(const Duration(seconds: 4));
 
