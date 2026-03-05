@@ -1,0 +1,37 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'tapper_settings.freezed.dart';
+part 'tapper_settings.g.dart';
+
+@freezed
+sealed class TapperSettings with _$TapperSettings {
+  const factory TapperSettings({
+    @Default(0) int remaining,
+    @Default(0) int usedToday,
+    @Default(25) int lastDose,
+    @Default(DisplayMode.remaining) DisplayMode display,
+  }) = _TapperSettings;
+
+  factory TapperSettings.fromJson(Map<String, dynamic> json) => _$TapperSettingsFromJson(json);
+
+  const TapperSettings._();
+
+  String get displayValue => switch (display) {
+    DisplayMode.remaining => '$remaining',
+    DisplayMode.daily => '$usedToday',
+  };
+}
+
+enum DisplayMode {
+  remaining,
+  daily;
+
+  DisplayMode get next {
+    switch (this) {
+      case DisplayMode.remaining:
+        return DisplayMode.daily;
+      case DisplayMode.daily:
+        return DisplayMode.remaining;
+    }
+  }
+}

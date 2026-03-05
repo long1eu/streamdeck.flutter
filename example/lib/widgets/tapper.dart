@@ -1,18 +1,38 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
+import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
 
 final _log = Logger('TapperAction');
 
+/// Delegates to top-level [http] functions so no real client is created
+/// unless tests inject one.
+class _DefaultHttpClient implements http.Client {
+  const _DefaultHttpClient();
+
+  @override
+  Future<http.Response> get(Uri url, {Map<String, String>? headers}) => http.get(url, headers: headers);
+
+  @override
+  Future<http.Response> post(Uri url, {Map<String, String>? headers, Object? body, Encoding? encoding}) =>
+      http.post(url, headers: headers, body: body, encoding: encoding);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 class TapperAction extends StatefulWidget {
-  const TapperAction({super.key, required this.action});
+  const TapperAction({super.key, required this.action, http.Client? httpClient})
+      : httpClient = httpClient ?? const _DefaultHttpClient();
 
   final ActionContext action;
+  final http.Client httpClient;
 
   @override
   State<TapperAction> createState() => _TapperActionState();
@@ -20,145 +40,99 @@ class TapperAction extends StatefulWidget {
 
 class _TapperActionState extends State<TapperAction> {
   final _fetchTrigger = PublishSubject<void>();
-  StreamSubscription<String>? _pollSub;
-  Timer? _pollTimer;
+
+  late TapperSettings _settings = TapperSettings.fromJson(widget.action.payload.settings);
+  late StreamSubscription<TapperSettings>? _sub;
+  bool _isLoading = false;
   Timer? _resetTimer;
-
-  late String _display = widget.action.payload.settings['lastDisplay'] as String? ?? '...';
-
-  // Dial state
-  int? _dialUnits;
-  bool _posting = false;
 
   @override
   void initState() {
     super.initState();
-
-    _pollSub = _fetchTrigger.stream
+    _sub = Stream.periodic(const Duration(seconds: 2))
         .startWith(null)
-        .exhaustMap((_) => Stream.fromFuture(_doFetch()))
-        .listen((value) {
-      if (!mounted) return;
-      if (value == _display) return;
-      setState(() => _display = value);
-      _saveSettings();
-    });
-
-    _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) {
-      _fetchTrigger.add(null);
-    });
+        .mergeWith([_fetchTrigger])
+        .asyncMap((_) => _doFetch())
+        .where((result) => mounted && result != _settings)
+        .map((result) => result.copyWith(lastDose: _settings.lastDose, display: _settings.display))
+        .listen(_saveSettings, onError: (Object e, StackTrace s) => _log.warning('Fetch failed', e, s));
   }
 
-  @override
-  void dispose() {
-    _resetTimer?.cancel();
-    _pollTimer?.cancel();
-    _pollSub?.cancel();
-    _fetchTrigger.close();
-    super.dispose();
-  }
-
-  StreamDeckClient get client => StreamDeckScope.of(context).client;
-
-  Future<String> _doFetch() async {
-    try {
-      final response = await http.get(
-        Uri.parse('https://taper.long1.eu/status'),
-      );
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body) as Map<String, dynamic>;
-        return '${body['remaining'] ?? '?'}';
-      }
-      return 'Error ${response.statusCode}';
-    } on Exception catch (e) {
-      _log.warning('GET failed: $e');
-      return 'Failed';
+  void _saveSettings(TapperSettings event) {
+    if (_settings == event) {
+      return;
     }
+
+    setState(() => _settings = event);
+    _client.setSettings(context: widget.action.context, settings: event.toJson());
   }
 
-  void _triggerRefresh() => _fetchTrigger.add(null);
+  StreamDeckClient get _client => StreamDeckScope.of(context).client;
 
-  void _saveSettings() {
-    client.setSettings(
-      context: widget.action.context,
-      settings: {
-        'lastDisplay': _display,
-        'lastUnits': _dialUnits ?? _lastUnits,
-      },
-    );
-  }
-
-  /// Finds a keypad context for the same action, since showOk/showAlert
-  /// only work on keypad actions.
-  String? _findKeypadContext() {
-    final action = widget.action;
-    if (action.payload.type == ActionType.keypad) {
-      return action.context;
+  Future<TapperSettings> _doFetch() async {
+    final response = await widget.httpClient.get(Uri.parse('https://taper.long1.eu/status'));
+    if (response.statusCode == 200) {
+      final settings = TapperSettings.fromJson(jsonDecode(response.body));
+      return settings.copyWith(lastDose: _settings.lastDose);
     }
-    for (final ac in client.activeContexts.values) {
-      if (ac.action == action.action &&
-          ac.payload.type == ActionType.keypad) {
-        return ac.context;
-      }
-    }
-    return null;
+    _log.warning('GET status ${response.statusCode}');
+    throw HttpException(response.body, uri: response.request?.url);
   }
 
   void _scheduleDialReset(Duration delay) {
     _resetTimer?.cancel();
     _resetTimer = Timer(delay, () {
-      if (!mounted) return;
-      setState(() => _dialUnits = null);
-    });
-  }
+      if (!mounted) {
+        return;
+      }
 
-  int get _lastUnits {
-    final saved = widget.action.payload.settings['lastUnits'];
-    if (saved is num) return saved.toInt();
-    return 25;
+      _saveSettings(_settings.copyWith(display: DisplayMode.remaining));
+    });
   }
 
   void _onDialRotate(int ticks) {
-    setState(() {
-      _dialUnits = ((_dialUnits ?? _lastUnits) + ticks).clamp(0, 999);
-    });
+    _saveSettings(_settings.copyWith(lastDose: (_settings.lastDose + ticks).clamp(0, 998)));
     _scheduleDialReset(const Duration(seconds: 3));
   }
 
-  Future<void> _onDialTap() async {
-    if (_posting || _dialUnits == null) return;
-    _resetTimer?.cancel();
-    setState(() => _posting = true);
+  Future<void> _onDialDownEvent() async {
+    if (_isLoading || _settings.lastDose < 0) {
+      return;
+    }
+
+    setState(() => _isLoading = true);
     try {
-      final response = await http.post(
+      final response = await widget.httpClient.post(
         Uri.parse('https://taper.long1.eu/log'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'units': _dialUnits}),
+        headers: {'Content-Type': '/json'},
+        body: jsonEncode({'units': _settings.lastDose}),
       );
-      if (!mounted) return;
-      final ok = response.statusCode >= 200 && response.statusCode < 300;
-      if (!ok) {
-        final keyCtx = _findKeypadContext();
-        if (keyCtx != null) {
-          client.showAlert(context: keyCtx);
-        }
+      if (!mounted) {
+        return;
       }
-      setState(() => _posting = false);
-      if (ok) {
-        _saveSettings();
-        _scheduleDialReset(const Duration(seconds: 2));
-        _triggerRefresh();
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        _client.setSettings(context: widget.action.context, settings: _settings.toJson());
+      } else {
+        _client.showAlert(context: widget.action.context);
       }
-    } on Exception catch (e) {
-      _log.warning('POST failed: $e');
+    } on Exception catch (error, stackTrace) {
+      _log.warning('POST failed: ', error, stackTrace);
       if (mounted) {
-        final keyCtx = _findKeypadContext();
-        if (keyCtx != null) {
-          client.showAlert(context: keyCtx);
-        }
-        setState(() => _posting = false);
+        _client.showAlert(context: widget.action.context);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        _scheduleDialReset(const Duration(seconds: 3));
       }
     }
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
   }
 
   @override
@@ -173,13 +147,15 @@ class _TapperActionState extends State<TapperAction> {
         row: action.payload.coordinates.row,
         continuous: true,
         child: GestureDetector(
-          onTap: _triggerRefresh,
+          onTap: () {
+            _fetchTrigger.add(null);
+          },
           child: Container(
             color: Colors.blueGrey,
             padding: const EdgeInsets.all(8),
             child: Center(
               child: Text(
-                _display,
+                _settings.displayValue,
                 style: const TextStyle(color: Colors.white, fontSize: 32),
                 textAlign: TextAlign.center,
                 maxLines: 3,
@@ -202,8 +178,9 @@ class _TapperActionState extends State<TapperAction> {
             case DialRotateEvent(:final ticks):
               _onDialRotate(ticks);
             case TouchTapEvent():
+              _settings = _settings.copyWith(display: _settings.display.next);
             case DialDownEvent():
-              _onDialTap();
+              _onDialDownEvent();
             case DialUpEvent():
             case KeyDownEvent():
             case KeyUpEvent():
@@ -215,20 +192,12 @@ class _TapperActionState extends State<TapperAction> {
         color: Colors.blueGrey,
         padding: const EdgeInsets.all(8),
         child: Center(
-          child: _posting
-              ? const CircularProgressIndicator(
-                  color: Colors.white, strokeWidth: 2)
-              : _dialUnits == null
-              ? Text(
-                  _display,
-                  style: const TextStyle(
-                    color: Colors.white, fontSize: 32),
-                  textAlign: TextAlign.center,
-                )
+          child: _isLoading
+              ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
               : Text(
-                  '$_dialUnits',
-                  style: const TextStyle(
-                    color: Colors.white, fontSize: 32),
+                  _settings.displayValue,
+                  style: const TextStyle(color: Colors.white, fontSize: 32),
+                  textAlign: TextAlign.center,
                 ),
         ),
       ),

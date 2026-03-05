@@ -1,0 +1,280 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'tapper_settings.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+
+/// @nodoc
+mixin _$TapperSettings {
+
+ int get remaining; int get usedToday; int get lastDose; DisplayMode get display;
+/// Create a copy of TapperSettings
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TapperSettingsCopyWith<TapperSettings> get copyWith => _$TapperSettingsCopyWithImpl<TapperSettings>(this as TapperSettings, _$identity);
+
+  /// Serializes this TapperSettings to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TapperSettings&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.usedToday, usedToday) || other.usedToday == usedToday)&&(identical(other.lastDose, lastDose) || other.lastDose == lastDose)&&(identical(other.display, display) || other.display == display));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,remaining,usedToday,lastDose,display);
+
+@override
+String toString() {
+  return 'TapperSettings(remaining: $remaining, usedToday: $usedToday, lastDose: $lastDose, display: $display)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TapperSettingsCopyWith<$Res>  {
+  factory $TapperSettingsCopyWith(TapperSettings value, $Res Function(TapperSettings) _then) = _$TapperSettingsCopyWithImpl;
+@useResult
+$Res call({
+ int remaining, int usedToday, int lastDose, DisplayMode display
+});
+
+
+
+
+}
+/// @nodoc
+class _$TapperSettingsCopyWithImpl<$Res>
+    implements $TapperSettingsCopyWith<$Res> {
+  _$TapperSettingsCopyWithImpl(this._self, this._then);
+
+  final TapperSettings _self;
+  final $Res Function(TapperSettings) _then;
+
+/// Create a copy of TapperSettings
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? remaining = null,Object? usedToday = null,Object? lastDose = null,Object? display = null,}) {
+  return _then(_self.copyWith(
+remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
+as int,usedToday: null == usedToday ? _self.usedToday : usedToday // ignore: cast_nullable_to_non_nullable
+as int,lastDose: null == lastDose ? _self.lastDose : lastDose // ignore: cast_nullable_to_non_nullable
+as int,display: null == display ? _self.display : display // ignore: cast_nullable_to_non_nullable
+as DisplayMode,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TapperSettings].
+extension TapperSettingsPatterns on TapperSettings {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TapperSettings value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TapperSettings() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TapperSettings value)  $default,){
+final _that = this;
+switch (_that) {
+case _TapperSettings():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TapperSettings value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TapperSettings() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TapperSettings() when $default != null:
+return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display)  $default,) {final _that = this;
+switch (_that) {
+case _TapperSettings():
+return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display)?  $default,) {final _that = this;
+switch (_that) {
+case _TapperSettings() when $default != null:
+return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TapperSettings extends TapperSettings {
+  const _TapperSettings({this.remaining = 0, this.usedToday = 0, this.lastDose = 25, this.display = DisplayMode.remaining}): super._();
+  factory _TapperSettings.fromJson(Map<String, dynamic> json) => _$TapperSettingsFromJson(json);
+
+@override@JsonKey() final  int remaining;
+@override@JsonKey() final  int usedToday;
+@override@JsonKey() final  int lastDose;
+@override@JsonKey() final  DisplayMode display;
+
+/// Create a copy of TapperSettings
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TapperSettingsCopyWith<_TapperSettings> get copyWith => __$TapperSettingsCopyWithImpl<_TapperSettings>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TapperSettingsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TapperSettings&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.usedToday, usedToday) || other.usedToday == usedToday)&&(identical(other.lastDose, lastDose) || other.lastDose == lastDose)&&(identical(other.display, display) || other.display == display));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,remaining,usedToday,lastDose,display);
+
+@override
+String toString() {
+  return 'TapperSettings(remaining: $remaining, usedToday: $usedToday, lastDose: $lastDose, display: $display)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TapperSettingsCopyWith<$Res> implements $TapperSettingsCopyWith<$Res> {
+  factory _$TapperSettingsCopyWith(_TapperSettings value, $Res Function(_TapperSettings) _then) = __$TapperSettingsCopyWithImpl;
+@override @useResult
+$Res call({
+ int remaining, int usedToday, int lastDose, DisplayMode display
+});
+
+
+
+
+}
+/// @nodoc
+class __$TapperSettingsCopyWithImpl<$Res>
+    implements _$TapperSettingsCopyWith<$Res> {
+  __$TapperSettingsCopyWithImpl(this._self, this._then);
+
+  final _TapperSettings _self;
+  final $Res Function(_TapperSettings) _then;
+
+/// Create a copy of TapperSettings
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? remaining = null,Object? usedToday = null,Object? lastDose = null,Object? display = null,}) {
+  return _then(_TapperSettings(
+remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
+as int,usedToday: null == usedToday ? _self.usedToday : usedToday // ignore: cast_nullable_to_non_nullable
+as int,lastDose: null == lastDose ? _self.lastDose : lastDose // ignore: cast_nullable_to_non_nullable
+as int,display: null == display ? _self.display : display // ignore: cast_nullable_to_non_nullable
+as DisplayMode,
+  ));
+}
+
+
+}
+
+// dart format on

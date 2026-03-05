@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:streamdeck_flutter_example/actions.dart';
 
 const pluginUUID = 'eu.long1.flutter.test';
+const deviceId = 'FAKE_DEVICE_ID';
 
 void main() async {
   final server = await HttpServer.bind('localhost', 0);
@@ -92,6 +93,7 @@ void _sendDemoPage(WebSocket ws) {
       'event': 'willAppear',
       'action': actionTapper,
       'context': 'key_${col}_0',
+      'device': deviceId,
       'payload': {
         'controller': 'Keypad',
         'coordinates': {'column': col, 'row': 0},
@@ -109,6 +111,7 @@ void _sendDemoPage(WebSocket ws) {
     'event': 'willAppear',
     'action': actionStopwatch,
     'context': 'key_2_0',
+    'device': deviceId,
     'payload': {
       'controller': 'Keypad',
       'coordinates': {'column': 2, 'row': 0},
@@ -121,6 +124,7 @@ void _sendDemoPage(WebSocket ws) {
     'event': 'willAppear',
     'action': actionDice,
     'context': 'key_3_0',
+    'device': deviceId,
     'payload': {
       'controller': 'Keypad',
       'coordinates': {'column': 3, 'row': 0},
@@ -134,6 +138,7 @@ void _sendDemoPage(WebSocket ws) {
       'event': 'willAppear',
       'action': actionClock,
       'context': 'key_${col}_1',
+      'device': deviceId,
       'payload': {
         'controller': 'Keypad',
         'coordinates': {'column': col, 'row': 1},
@@ -148,6 +153,7 @@ void _sendDemoPage(WebSocket ws) {
       'event': 'willAppear',
       'action': actionSystem,
       'context': 'key_${col}_1',
+      'device': deviceId,
       'payload': {
         'controller': 'Keypad',
         'coordinates': {'column': col, 'row': 1},
@@ -161,6 +167,7 @@ void _sendDemoPage(WebSocket ws) {
     'event': 'willAppear',
     'action': actionTapper,
     'context': 'enc_0',
+    'device': deviceId,
     'payload': {
       'controller': 'Encoder',
       'coordinates': {'column': 0, 'row': 0},
@@ -171,6 +178,7 @@ void _sendDemoPage(WebSocket ws) {
     'event': 'willAppear',
     'action': actionStopwatch,
     'context': 'enc_1',
+    'device': deviceId,
     'payload': {
       'controller': 'Encoder',
       'coordinates': {'column': 1, 'row': 0},
@@ -181,6 +189,7 @@ void _sendDemoPage(WebSocket ws) {
     'event': 'willAppear',
     'action': actionSystem,
     'context': 'enc_2',
+    'device': deviceId,
     'payload': {
       'controller': 'Encoder',
       'coordinates': {'column': 2, 'row': 0},
@@ -191,6 +200,7 @@ void _sendDemoPage(WebSocket ws) {
     'event': 'willAppear',
     'action': actionTapper,
     'context': 'enc_3',
+    'device': deviceId,
     'payload': {
       'controller': 'Encoder',
       'coordinates': {'column': 3, 'row': 0},
