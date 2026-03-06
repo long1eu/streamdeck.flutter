@@ -49,14 +49,7 @@ $ActionContextCopyWith<ActionContext> get copyWith => _$ActionContextCopyWithImp
   Map<String, dynamic> toJson();
 
 
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionContext&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.event, event) || other.event == event)&&(identical(other.payload, payload) || other.payload == payload));
-}
 
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,action,context,device,event,payload);
 
 @override
 String toString() {
@@ -265,14 +258,7 @@ Map<String, dynamic> toJson() {
   return _$ActionContextWillAppearToJson(this, );
 }
 
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionContextWillAppear&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.event, event) || other.event == event)&&(identical(other.payload, payload) || other.payload == payload));
-}
 
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,action,context,device,event,payload);
 
 @override
 String toString() {
@@ -352,14 +338,7 @@ Map<String, dynamic> toJson() {
   return _$ActionContextDidReceiveSettingsToJson(this, );
 }
 
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionContextDidReceiveSettings&&(identical(other.id, id) || other.id == id)&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.event, event) || other.event == event)&&(identical(other.payload, payload) || other.payload == payload));
-}
 
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,id,action,context,device,event,payload);
 
 @override
 String toString() {
@@ -430,14 +409,7 @@ $ActionPayloadCopyWith<ActionPayload> get copyWith => _$ActionPayloadCopyWithImp
   Map<String, dynamic> toJson();
 
 
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionPayload&&(identical(other.type, type) || other.type == type)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&const DeepCollectionEquality().equals(other.resources, resources)&&const DeepCollectionEquality().equals(other.settings, settings)&&(identical(other.state, state) || other.state == state));
-}
 
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,type,coordinates,isInMultiAction,const DeepCollectionEquality().hash(resources),const DeepCollectionEquality().hash(settings),state);
 
 @override
 String toString() {
@@ -620,8 +592,8 @@ return $default(_that.type,_that.coordinates,_that.isInMultiAction,_that.resourc
 /// @nodoc
 @JsonSerializable()
 
-class _ActionPayload extends ActionPayload {
-  const _ActionPayload({@JsonKey(name: 'controller') this.type = ActionType.keypad, this.coordinates = const ActionCoordinates(), this.isInMultiAction = false, final  Map<String, String> resources = const <String, String>{}, final  Map<String, dynamic> settings = const <String, dynamic>{}, this.state}): _resources = resources,_settings = settings,super._();
+class _ActionPayload implements ActionPayload {
+  const _ActionPayload({@JsonKey(name: 'controller') this.type = ActionType.keypad, this.coordinates = const ActionCoordinates(), this.isInMultiAction = false, final  Map<String, String> resources = const <String, String>{}, final  Map<String, dynamic> settings = const <String, dynamic>{}, this.state}): _resources = resources,_settings = settings;
   factory _ActionPayload.fromJson(Map<String, dynamic> json) => _$ActionPayloadFromJson(json);
 
 @override@JsonKey(name: 'controller') final  ActionType type;
@@ -654,14 +626,7 @@ Map<String, dynamic> toJson() {
   return _$ActionPayloadToJson(this, );
 }
 
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionPayload&&(identical(other.type, type) || other.type == type)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&const DeepCollectionEquality().equals(other._resources, _resources)&&const DeepCollectionEquality().equals(other._settings, _settings)&&(identical(other.state, state) || other.state == state));
-}
 
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,type,coordinates,isInMultiAction,const DeepCollectionEquality().hash(_resources),const DeepCollectionEquality().hash(_settings),state);
 
 @override
 String toString() {
@@ -732,14 +697,7 @@ $ActionCoordinatesCopyWith<ActionCoordinates> get copyWith => _$ActionCoordinate
   Map<String, dynamic> toJson();
 
 
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionCoordinates&&(identical(other.column, column) || other.column == column)&&(identical(other.row, row) || other.row == row));
-}
 
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,column,row);
 
 @override
 String toString() {
@@ -909,8 +867,8 @@ return $default(_that.column,_that.row);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _ActionCoordinates extends ActionCoordinates {
-  const _ActionCoordinates({this.column = 0, this.row = 0}): super._();
+class _ActionCoordinates implements ActionCoordinates {
+  const _ActionCoordinates({this.column = 0, this.row = 0});
   factory _ActionCoordinates.fromJson(Map<String, dynamic> json) => _$ActionCoordinatesFromJson(json);
 
 @override@JsonKey() final  int column;
@@ -927,14 +885,7 @@ Map<String, dynamic> toJson() {
   return _$ActionCoordinatesToJson(this, );
 }
 
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionCoordinates&&(identical(other.column, column) || other.column == column)&&(identical(other.row, row) || other.row == row));
-}
 
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,column,row);
 
 @override
 String toString() {
@@ -971,6 +922,264 @@ class __$ActionCoordinatesCopyWithImpl<$Res>
 column: null == column ? _self.column : column // ignore: cast_nullable_to_non_nullable
 as int,row: null == row ? _self.row : row // ignore: cast_nullable_to_non_nullable
 as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$PluginSetup {
+
+ int get port; String get uuid; String get registerEvent; Map<String, dynamic> get info;
+/// Create a copy of PluginSetup
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PluginSetupCopyWith<PluginSetup> get copyWith => _$PluginSetupCopyWithImpl<PluginSetup>(this as PluginSetup, _$identity);
+
+  /// Serializes this PluginSetup to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+
+
+@override
+String toString() {
+  return 'PluginSetup(port: $port, uuid: $uuid, registerEvent: $registerEvent, info: $info)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PluginSetupCopyWith<$Res>  {
+  factory $PluginSetupCopyWith(PluginSetup value, $Res Function(PluginSetup) _then) = _$PluginSetupCopyWithImpl;
+@useResult
+$Res call({
+ int port, String uuid, String registerEvent, Map<String, dynamic> info
+});
+
+
+
+
+}
+/// @nodoc
+class _$PluginSetupCopyWithImpl<$Res>
+    implements $PluginSetupCopyWith<$Res> {
+  _$PluginSetupCopyWithImpl(this._self, this._then);
+
+  final PluginSetup _self;
+  final $Res Function(PluginSetup) _then;
+
+/// Create a copy of PluginSetup
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? port = null,Object? uuid = null,Object? registerEvent = null,Object? info = null,}) {
+  return _then(_self.copyWith(
+port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
+as int,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
+as String,registerEvent: null == registerEvent ? _self.registerEvent : registerEvent // ignore: cast_nullable_to_non_nullable
+as String,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [PluginSetup].
+extension PluginSetupPatterns on PluginSetup {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PluginSetup value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PluginSetup() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PluginSetup value)  $default,){
+final _that = this;
+switch (_that) {
+case _PluginSetup():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PluginSetup value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PluginSetup() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PluginSetup() when $default != null:
+return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)  $default,) {final _that = this;
+switch (_that) {
+case _PluginSetup():
+return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)?  $default,) {final _that = this;
+switch (_that) {
+case _PluginSetup() when $default != null:
+return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _PluginSetup implements PluginSetup {
+  const _PluginSetup({required this.port, required this.uuid, required this.registerEvent, required final  Map<String, dynamic> info}): _info = info;
+  factory _PluginSetup.fromJson(Map<String, dynamic> json) => _$PluginSetupFromJson(json);
+
+@override final  int port;
+@override final  String uuid;
+@override final  String registerEvent;
+ final  Map<String, dynamic> _info;
+@override Map<String, dynamic> get info {
+  if (_info is EqualUnmodifiableMapView) return _info;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_info);
+}
+
+
+/// Create a copy of PluginSetup
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PluginSetupCopyWith<_PluginSetup> get copyWith => __$PluginSetupCopyWithImpl<_PluginSetup>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$PluginSetupToJson(this, );
+}
+
+
+
+@override
+String toString() {
+  return 'PluginSetup(port: $port, uuid: $uuid, registerEvent: $registerEvent, info: $info)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PluginSetupCopyWith<$Res> implements $PluginSetupCopyWith<$Res> {
+  factory _$PluginSetupCopyWith(_PluginSetup value, $Res Function(_PluginSetup) _then) = __$PluginSetupCopyWithImpl;
+@override @useResult
+$Res call({
+ int port, String uuid, String registerEvent, Map<String, dynamic> info
+});
+
+
+
+
+}
+/// @nodoc
+class __$PluginSetupCopyWithImpl<$Res>
+    implements _$PluginSetupCopyWith<$Res> {
+  __$PluginSetupCopyWithImpl(this._self, this._then);
+
+  final _PluginSetup _self;
+  final $Res Function(_PluginSetup) _then;
+
+/// Create a copy of PluginSetup
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? port = null,Object? uuid = null,Object? registerEvent = null,Object? info = null,}) {
+  return _then(_PluginSetup(
+port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
+as int,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
+as String,registerEvent: null == registerEvent ? _self.registerEvent : registerEvent // ignore: cast_nullable_to_non_nullable
+as String,info: null == info ? _self._info : info // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,
   ));
 }
 

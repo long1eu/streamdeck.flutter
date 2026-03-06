@@ -2,87 +2,30 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
-import 'package:streamdeck_flutter/src/models.dart';
+import 'package:flutter/animation.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:streamdeck_flutter/src/models.dart';
 
 final _log = Logger('StreamDeckClient');
 
 /// The type of Stream Deck action controller.
 class StreamDeckClient {
-  StreamDeckClient({
-    required this.port,
-    required this.pluginUUID,
-    required this.registerEvent,
-    required this.info,
+  StreamDeckClient(
+    this.setup, {
     this.maxReconnectAttempts = 10,
     this.onDisconnect,
     this.onReconnect,
     this.onReconnectFailed,
   });
 
-  factory StreamDeckClient.fromArgs(
-    List<String> args, {
-    int maxReconnectAttempts = 10,
-    void Function()? onDisconnect,
-    void Function()? onReconnect,
-    void Function()? onReconnectFailed,
-  }) {
-    final parsed = parseArgs(args);
-    return StreamDeckClient(
-      port: parsed.port,
-      pluginUUID: parsed.pluginUUID,
-      registerEvent: parsed.registerEvent,
-      info: parsed.info,
-      maxReconnectAttempts: maxReconnectAttempts,
-      onDisconnect: onDisconnect,
-      onReconnect: onReconnect,
-      onReconnectFailed: onReconnectFailed,
-    );
-  }
-
-  /// Parses Stream Deck CLI args without creating a client.
-  static ({int port, String pluginUUID, String registerEvent, Map<String, dynamic> info}) parseArgs(
-    List<String> args,
-  ) {
-    int? port;
-    String? pluginUUID;
-    String? registerEvent;
-    Map<String, dynamic>? info;
-
-    for (var i = 0; i < args.length; i++) {
-      switch (args[i]) {
-        case '-port':
-          if (++i >= args.length) throw ArgumentError('Missing value for -port');
-          port = int.parse(args[i]);
-        case '-pluginUUID':
-          if (++i >= args.length) throw ArgumentError('Missing value for -pluginUUID');
-          pluginUUID = args[i];
-        case '-registerEvent':
-          if (++i >= args.length) throw ArgumentError('Missing value for -registerEvent');
-          registerEvent = args[i];
-        case '-info':
-          if (++i >= args.length) throw ArgumentError('Missing value for -info');
-          info = jsonDecode(args[i]) as Map<String, dynamic>;
-      }
-    }
-
-    if (port == null || pluginUUID == null || registerEvent == null || info == null) {
-      throw ArgumentError('Missing required SD args: -port, -pluginUUID, -registerEvent, -info');
-    }
-
-    return (port: port, pluginUUID: pluginUUID, registerEvent: registerEvent, info: info);
-  }
-
-  final int port;
-  final String pluginUUID;
-  final String registerEvent;
-  final Map<String, dynamic> info;
+  final PluginSetup setup;
   final int maxReconnectAttempts;
-  final void Function()? onDisconnect;
-  final void Function()? onReconnect;
-  final void Function()? onReconnectFailed;
+  final VoidCallback? onDisconnect;
+  final VoidCallback? onReconnect;
+  final VoidCallback? onReconnectFailed;
 
   WebSocket? _socket;
   final _contexts = BehaviorSubject<Map<String, ActionContext>>.seeded({});
@@ -112,18 +55,18 @@ class StreamDeckClient {
   bool get isConnected => _socket != null;
 
   Future<void> connect() async {
-    _log.info('Connecting to ws://localhost:$port');
+    _log.info('Connecting to ws://localhost:${setup.port}');
     try {
-      _socket = await WebSocket.connect('ws://localhost:$port');
+      _socket = await WebSocket.connect('ws://localhost:${setup.port}');
     } on SocketException catch (e) {
       _log.severe('Connection failed: $e');
       rethrow;
     }
-    _log.info('Connected to Stream Deck on port $port');
+    _log.info('Connected to Stream Deck on port ${setup.port}');
     _reconnectAttempts = 0;
 
-    _socket!.add(jsonEncode({'event': registerEvent, 'uuid': pluginUUID}));
-    _log.info('Sent registration: $registerEvent');
+    _socket!.add(jsonEncode({'event': setup.registerEvent, 'uuid': setup.uuid}));
+    _log.info('Sent registration: ${setup.registerEvent}');
 
     _socket!.listen(
       _handleMessage,
@@ -135,19 +78,19 @@ class StreamDeckClient {
     );
   }
 
-  void setImage({required String context, required String base64Png}) {
+  void setImage({required String context, required Uint8List data}) {
     _send({
       'event': 'setImage',
       'context': context,
-      'payload': {'image': 'data:image/png;base64,$base64Png', 'target': 0},
+      'payload': {'image': '${UriData.fromBytes(data, mimeType: 'image/png')}', 'target': 0},
     });
   }
 
-  void setFeedback({required String context, required String base64Png}) {
+  void setFeedback({required String context, required Uint8List data}) {
     _send({
       'event': 'setFeedback',
       'context': context,
-      'payload': {'canvas': 'data:image/png;base64,$base64Png'},
+      'payload': {'canvas': '${UriData.fromBytes(data, mimeType: 'image/png')}'},
     });
   }
 
@@ -159,15 +102,8 @@ class StreamDeckClient {
     });
   }
 
-  void setSettings({
-    required String context,
-    required Map<String, dynamic> settings,
-  }) {
-    _send({
-      'event': 'setSettings',
-      'context': context,
-      'payload': settings,
-    });
+  void setSettings({required String context, required Map<String, dynamic> settings}) {
+    _send({'event': 'setSettings', 'context': context, 'payload': settings});
   }
 
   void showOk({required String context}) {
@@ -176,6 +112,14 @@ class StreamDeckClient {
 
   void showAlert({required String context}) {
     _send({'event': 'showAlert', 'context': context});
+  }
+
+  void sendToPropertyInspector({
+    required String action,
+    required String context,
+    required Map<String, dynamic> payload,
+  }) {
+    _send({'event': 'sendToPropertyInspector', 'action': action, 'context': context, 'payload': payload});
   }
 
   Future<void> disconnect() async {
@@ -236,7 +180,7 @@ class StreamDeckClient {
       }
 
       _eventController.add(msg);
-    } on Exception catch (error, stackTrace) {
+    } on Object catch (error, stackTrace) {
       _log.warning('Failed to parse SD message: ', error, stackTrace);
     }
   }
@@ -248,14 +192,12 @@ class StreamDeckClient {
     updated[context.context] = context;
     _contexts.add(updated);
     _log.info('Action appeared: ${context.action} at (${context.payload}) context=$context');
-
-    if (context.payload.type == ActionType.encoder) {
-      setFeedbackLayout(context: context.context, layout: 'assets/layouts/canvas.json');
-    }
   }
 
   void _handleSettings(Map<String, dynamic> msg) {
-    if (_disposed) return;
+    if (_disposed) {
+      return;
+    }
     final context = msg['context'] as String?;
     final payload = msg['payload'] as Map<String, dynamic>?;
     if (context == null || payload == null) {
@@ -273,9 +215,13 @@ class StreamDeckClient {
   }
 
   void _handleWillDisappear(Map<String, dynamic> msg) {
-    if (_disposed) return;
+    if (_disposed) {
+      return;
+    }
     final context = msg['context'] as String?;
-    if (context == null) return;
+    if (context == null) {
+      return;
+    }
     final updated = Map<String, ActionContext>.of(_contexts.value);
     updated.remove(context);
     _contexts.add(updated);

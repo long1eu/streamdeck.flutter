@@ -1,13 +1,13 @@
 import 'package:streamdeck_flutter/src/stream_deck_event.dart';
-import 'package:streamdeck_flutter/src/stream_deck_handler.dart';
+import 'package:streamdeck_flutter/src/stream_deck_plugin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('StreamDeckTileController', () {
-    late StreamDeckTileController controller;
+  group('StreamDeckActionController', () {
+    late StreamDeckActionController controller;
 
     setUp(() {
-      controller = StreamDeckTileController();
+      controller = StreamDeckActionController();
     });
 
     tearDown(() {
@@ -125,6 +125,7 @@ void main() {
           DialDownEvent() => 'dialDown',
           DialUpEvent() => 'dialUp',
           TouchTapEvent(:final position) => 'tap:$position',
+          SendToPluginEvent(:final payload) => 'sendToPlugin:$payload',
         };
       }
 
@@ -133,10 +134,8 @@ void main() {
       expect(describe(const DialRotateEvent(-2)), 'rotate:-2');
       expect(describe(const DialDownEvent()), 'dialDown');
       expect(describe(const DialUpEvent()), 'dialUp');
-      expect(
-        describe(const TouchTapEvent(Offset(10, 20))),
-        'tap:Offset(10.0, 20.0)',
-      );
+      expect(describe(const TouchTapEvent(Offset(10, 20))), 'tap:Offset(10.0, 20.0)');
+      expect(describe(const SendToPluginEvent({'action': 'test'})), "sendToPlugin:{action: test}");
     });
   });
 }

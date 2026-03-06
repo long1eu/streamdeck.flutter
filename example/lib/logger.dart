@@ -9,11 +9,19 @@ void initLogging() {
   _logSink = File('app.log').openWrite(mode: FileMode.append);
   Logger.root.level = Level.ALL;
   Logger.root.onRecord.listen((record) {
-    final line =
-        '[${record.time.toIso8601String()}] '
-        '${record.loggerName}: ${record.message}';
+    final buffer = StringBuffer()
+      ..write('[${record.time.toIso8601String()}] ')
+      ..write('${record.loggerName}: ${record.message}');
+    if (record.error != null) {
+      buffer.write(' ${record.error}');
+    }
+    if (record.stackTrace != null) {
+      buffer
+        ..writeln()
+        ..write(record.stackTrace);
+    }
 
-    _logSink.writeln(line);
+    _logSink.writeln(buffer);
 
     log(
       record.message,

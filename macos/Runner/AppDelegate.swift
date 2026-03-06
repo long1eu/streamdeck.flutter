@@ -9,17 +9,15 @@ class AppDelegate: FlutterAppDelegate {
   override func applicationDidFinishLaunching(_ notification: Notification) {
     super.applicationDidFinishLaunching(notification)
 
-    // Disable App Nap — this headless plugin must keep its timers
-    // and event loop running even though the window is hidden.
+    // Disable App Nap so the plugin keeps running on hidden windows.
     activity = ProcessInfo.processInfo.beginActivity(
       options: [.userInitiated, .latencyCritical],
       reason: "Stream Deck plugin requires continuous frame capture"
     )
 
-    // Native GCD timer that pokes the Flutter engine to keep
-    // the Dart event loop alive when the window is hidden.
-    // Flutter's Dart timers get starved on hidden macOS windows
-    // because the engine stops pumping vsync-driven callbacks.
+    // Native GCD timer keeps the Dart event loop alive on hidden
+    // macOS windows where the engine throttles Dart timers.
+    // HeadlessFlutterBinding handles frame pumping from the Dart side.
     guard let controller = mainFlutterWindow?.contentViewController
             as? FlutterViewController else { return }
     let channel = FlutterMethodChannel(

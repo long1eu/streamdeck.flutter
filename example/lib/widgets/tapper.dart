@@ -34,6 +34,7 @@ class _TapperActionState extends State<TapperAction> {
   late TapperSettings _settings = TapperSettings.fromJson(widget.action.payload.settings);
   late StreamSubscription<TapperSettings>? _sub;
   StreamSubscription<Map<String, dynamic>>? _settingsSub;
+  int _keyState = 0;
   bool _isLoading = false;
   bool _isAdjusting = false;
   bool _hasError = false;
@@ -51,6 +52,7 @@ class _TapperActionState extends State<TapperAction> {
   @override
   void initState() {
     super.initState();
+    _keyState = widget.action.payload.state ?? 0;
     _sub = Stream.periodic(const Duration(seconds: 2))
         .startWith(null)
         .mergeWith([_fetchTrigger])
@@ -59,24 +61,26 @@ class _TapperActionState extends State<TapperAction> {
         .listen(_saveSettings, onError: _onFetchError);
   }
 
-  void _onControllerCreated(StreamDeckTileController controller) {
+  void _onControllerCreated(StreamDeckActionController controller) {
     _settingsSub = controller.settings.skip(1).listen((json) {
       if (!mounted) return;
       final updated = TapperSettings.fromJson(json);
-      _saveSettings(_settings.copyWith(
-        statusUrl: updated.statusUrl,
-        logUrl: updated.logUrl,
-        maxBackoffSeconds: updated.maxBackoffSeconds,
-        maxDose: updated.maxDose,
-        defaultDose: updated.defaultDose,
-        confirmThreshold: updated.confirmThreshold,
-        units: updated.units,
-        bgColor: updated.bgColor,
-        barStartColor: updated.barStartColor,
-        barEndColor: updated.barEndColor,
-        doseStartColor: updated.doseStartColor,
-        doseEndColor: updated.doseEndColor,
-      ));
+      _saveSettings(
+        _settings.copyWith(
+          statusUrl: updated.statusUrl,
+          logUrl: updated.logUrl,
+          maxBackoffSeconds: updated.maxBackoffSeconds,
+          maxDose: updated.maxDose,
+          defaultDose: updated.defaultDose,
+          confirmThreshold: updated.confirmThreshold,
+          units: updated.units,
+          bgColor: updated.bgColor,
+          barStartColor: updated.barStartColor,
+          barEndColor: updated.barEndColor,
+          doseStartColor: updated.doseStartColor,
+          doseEndColor: updated.doseEndColor,
+        ),
+      );
     });
   }
 
@@ -117,8 +121,8 @@ class _TapperActionState extends State<TapperAction> {
       }
       final json = jsonDecode(response.body) as Map<String, dynamic>;
       return _settings.copyWith(
-        remaining: json['remaining'] as int? ?? 0,
-        usedToday: json['usedToday'] as int? ?? 0,
+        remaining: (json['remaining'] as num?)?.toInt() ?? 0,
+        usedToday: (json['usedToday'] as num?)?.toInt() ?? 0,
       );
     }
     _log.warning('GET status ${response.statusCode}');
@@ -157,10 +161,7 @@ class _TapperActionState extends State<TapperAction> {
     });
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 150), () {
-      _client.setSettings(
-        context: widget.action.context,
-        settings: _settings.toJson(),
-      );
+      _client.setSettings(context: widget.action.context, settings: _settings.toJson());
     });
     _scheduleDialReset(const Duration(seconds: 3));
   }
@@ -176,7 +177,7 @@ class _TapperActionState extends State<TapperAction> {
   void _onKeyUp() {
     if (_longPressTimer?.isActive ?? false) {
       _longPressTimer?.cancel();
-      _saveSettings(_settings.copyWith(display: _settings.display.next));
+      setState(() => _keyState = _keyState == 0 ? 1 : 0);
     }
   }
 
@@ -259,7 +260,7 @@ class _TapperActionState extends State<TapperAction> {
     final action = widget.action;
 
     if (action.payload.type == ActionType.keypad) {
-      return StreamDeckKey(
+      return StreamDeckKeypad(
         key: ValueKey(action.context),
         context: action.context,
         column: action.payload.coordinates.column,
@@ -275,11 +276,17 @@ class _TapperActionState extends State<TapperAction> {
             }
           });
         },
-        child: _TapperKeyFill(settings: _settings, hasError: _hasError, isStale: _isStale, isLoading: _isLoading),
+        child: _TapperKeyFill(
+          settings: _settings,
+          keyState: _keyState,
+          hasError: _hasError,
+          isStale: _isStale,
+          isLoading: _isLoading,
+        ),
       );
     }
 
-    return StreamDeckDial(
+    return StreamDeckEncoder(
       key: ValueKey(action.context),
       context: action.context,
       col: action.payload.coordinates.column,
@@ -297,6 +304,7 @@ class _TapperActionState extends State<TapperAction> {
             case DialUpEvent():
             case KeyDownEvent():
             case KeyUpEvent():
+            case SendToPluginEvent():
               break;
           }
         });
@@ -317,12 +325,14 @@ class _TapperActionState extends State<TapperAction> {
 class _TapperKeyFill extends StatelessWidget {
   const _TapperKeyFill({
     required this.settings,
+    required this.keyState,
     required this.hasError,
     required this.isStale,
     required this.isLoading,
   });
 
   final TapperSettings settings;
+  final int keyState;
   final bool hasError;
   final bool isStale;
   final bool isLoading;
@@ -336,6 +346,16 @@ class _TapperKeyFill extends StatelessWidget {
     final barStart = _parseHex(settings.barStartColor, const Color(0xFFFF00BF));
     final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
 
+    final String displayValue;
+    final String modeLabel;
+    if (keyState == 0) {
+      displayValue = '${settings.remaining}';
+      modeLabel = 'remaining';
+    } else {
+      displayValue = '${settings.usedToday}';
+      modeLabel = 'used';
+    }
+
     final Color valueColor;
     final String statusLabel;
     if (hasError) {
@@ -346,7 +366,7 @@ class _TapperKeyFill extends StatelessWidget {
       statusLabel = '⏳ stale';
     } else {
       valueColor = Colors.white;
-      statusLabel = settings.units;
+      statusLabel = '$modeLabel ${settings.units}';
     }
 
     if (isLoading) {
@@ -366,15 +386,12 @@ class _TapperKeyFill extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              settings.displayValue,
+              displayValue,
               style: TextStyle(color: valueColor, fontSize: 28, fontWeight: FontWeight.bold),
             ),
           ),
           const SizedBox(height: 2),
-          Text(
-            statusLabel,
-            style: TextStyle(color: hasError || isStale ? valueColor : Colors.white70, fontSize: 14),
-          ),
+          Text(statusLabel, style: TextStyle(color: hasError || isStale ? valueColor : Colors.white70, fontSize: 14)),
           const SizedBox(height: 4),
           CustomPaint(
             size: const Size(double.infinity, 14),
@@ -479,8 +496,16 @@ class _TapperDialFill extends StatelessWidget {
             child: CustomPaint(
               size: const Size(double.infinity, 16),
               painter: showDoseBar
-                  ? _BarPainter(fraction: doseFraction, borderColors: [doseStart, doseEnd], fillColors: [doseStart, doseEnd])
-                  : _BarPainter(fraction: usedFraction, borderColors: [barStart, barEnd], fillColors: [barStart, barEnd]),
+                  ? _BarPainter(
+                      fraction: doseFraction,
+                      borderColors: [doseStart, doseEnd],
+                      fillColors: [doseStart, doseEnd],
+                    )
+                  : _BarPainter(
+                      fraction: usedFraction,
+                      borderColors: [barStart, barEnd],
+                      fillColors: [barStart, barEnd],
+                    ),
             ),
           ),
           Column(
@@ -550,5 +575,6 @@ class _BarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BarPainter old) => old.fraction != fraction || old.borderColors != borderColors || old.fillColors != fillColors;
+  bool shouldRepaint(_BarPainter old) =>
+      old.fraction != fraction || old.borderColors != borderColors || old.fillColors != fillColors;
 }

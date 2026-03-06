@@ -31,74 +31,14 @@
       },
       "States": [
         {
-          "Image": "assets/imgs/tapper-image"
+          "Image": "assets/imgs/tapper-icom"
         }
       ]
     },
     {
-      "UUID": "eu.long1.flutter.clock",
-      "Name": "Clock",
-      "Tooltip": "Displays a live analog or digital clock.",
-      "Icon": "assets/imgs/action-icon",
-      "Controllers": [
-        "Keypad"
-      ],
-      "States": [
-        {
-          "Image": "assets/imgs/action-icon"
-        }
-      ]
-    },
-    {
-      "UUID": "eu.long1.flutter.stopwatch",
-      "Name": "Stopwatch",
-      "Tooltip": "A stopwatch with start/stop and reset controls.",
-      "Icon": "assets/imgs/action-icon",
-      "Controllers": [
-        "Keypad",
-        "Encoder"
-      ],
-      "Encoder": {
-        "layout": "assets/layouts/canvas.json",
-        "TriggerDescription": {
-          "Rotate": "Reset",
-          "Push": "Start / Stop",
-          "Touch": "Lap"
-        }
-      },
-      "States": [
-        {
-          "Image": "assets/imgs/action-icon"
-        }
-      ]
-    },
-    {
-      "UUID": "eu.long1.flutter.system",
-      "Name": "System Monitor",
-      "Tooltip": "Live CPU and memory usage gauges.",
-      "Icon": "assets/imgs/action-icon",
-      "Controllers": [
-        "Keypad",
-        "Encoder"
-      ],
-      "Encoder": {
-        "layout": "assets/layouts/canvas.json",
-        "TriggerDescription": {
-          "Rotate": "Switch metric",
-          "Push": "Refresh",
-          "Touch": "Toggle CPU / Memory"
-        }
-      },
-      "States": [
-        {
-          "Image": "assets/imgs/action-icon"
-        }
-      ]
-    },
-    {
-      "UUID": "eu.long1.flutter.dice",
-      "Name": "Dice",
-      "Tooltip": "Roll a die with an animated result.",
+      "UUID": "eu.long1.flutter.demo",
+      "Name": "Demo Animation",
+      "Tooltip": "A continuously animated orbiting dot demo.",
       "Icon": "assets/imgs/action-icon",
       "Controllers": [
         "Keypad"

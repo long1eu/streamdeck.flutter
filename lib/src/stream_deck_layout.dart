@@ -1,31 +1,74 @@
 import 'package:flutter/widgets.dart';
 
-/// Stream Deck + physical layout (pixel measurements from template).
+/// Physical layout description for a Stream Deck device.
 ///
-/// Keys: 4x2 grid, each 122x122px.
-/// Touchscreen: 800x100px continuous strip below keys.
-/// Total canvas: 800x480px.
+/// Use named constructors for known devices, or create a custom layout
+/// for unsupported hardware.
 class StreamDeckLayout {
-  static const int keyCols = 4;
-  static const int keyRows = 2;
+  const StreamDeckLayout({
+    required this.keyCols,
+    required this.keyRows,
+    required this.keySize,
+    required this.keyMarginLeft,
+    required this.keyMarginTop,
+    required this.keyGapH,
+    required this.keyGapV,
+    this.encoderCols = 0,
+    this.touchSlotWidth = 0,
+    this.touchHeight = 0,
+    this.touchTop = 0,
+    required this.canvasWidth,
+    required this.canvasHeight,
+  });
+
+  /// Stream Deck + layout: 4x2 keys at 122px, 4 encoder touchscreen slots.
+  const StreamDeckLayout.sdPlus()
+      : keyCols = 4,
+        keyRows = 2,
+        keySize = 122,
+        keyMarginLeft = 12,
+        keyMarginTop = 11,
+        keyGapH = 97,
+        keyGapV = 38,
+        encoderCols = 4,
+        touchSlotWidth = 200,
+        touchHeight = 100,
+        touchTop = 380,
+        canvasWidth = 800,
+        canvasHeight = 480;
 
   // Key grid
-  static const double keySize = 122;
-  static const double keyMarginLeft = 12;
-  static const double keyMarginTop = 11;
-  static const double keyGapH = 97;
-  static const double keyGapV = 38;
-  static const double keyStepH = keySize + keyGapH; // 219
-  static const double keyStepV = keySize + keyGapV; // 160
+  final int keyCols;
+  final int keyRows;
+  final double keySize;
+  final double keyMarginLeft;
+  final double keyMarginTop;
+  final double keyGapH;
+  final double keyGapV;
 
-  // Touchscreen (4 encoder slots)
-  static const double touchSlotWidth = 200;
-  static const double touchHeight = 100;
-  static const double touchTop = 380;
+  // Encoder touchscreen (0 if device has no encoders)
+  final int encoderCols;
+  final double touchSlotWidth;
+  final double touchHeight;
+  final double touchTop;
 
   // Canvas
-  static const double canvasWidth = 800;
-  static const double canvasHeight = 480;
+  final double canvasWidth;
+  final double canvasHeight;
+
+  // Computed
+  double get keyStepH => keySize + keyGapH;
+  double get keyStepV => keySize + keyGapV;
+  bool get hasEncoders => encoderCols > 0;
+
+  /// Key origin for grid position (col, row).
+  Offset keyOrigin(int col, int row) => Offset(keyMarginLeft + col * keyStepH, keyMarginTop + row * keyStepV);
+
+  /// Center point of a key at (col, row), for pointer injection.
+  Offset keyCenter(int col, int row) => keyOrigin(col, row) + Offset(keySize / 2, keySize / 2);
+
+  /// Center of an encoder touchscreen slot, for default tap position.
+  Offset touchCenter() => Offset(touchSlotWidth / 2, touchHeight / 2);
 
   /// Stream Deck device type for the SD+ (type 7).
   static const int sdPlusDeviceType = 7;
@@ -42,10 +85,4 @@ class StreamDeckLayout {
     }
     return null;
   }
-
-  /// Key origin for grid position (col, row).
-  static Offset keyOrigin(int col, int row) => Offset(
-        keyMarginLeft + col * keyStepH,
-        keyMarginTop + row * keyStepV,
-      );
 }

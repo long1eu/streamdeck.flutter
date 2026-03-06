@@ -40,7 +40,7 @@ ActionContextDidReceiveSettings _$ActionContextDidReceiveSettingsFromJson(
 Map<String, dynamic> _$ActionContextDidReceiveSettingsToJson(
   ActionContextDidReceiveSettings instance,
 ) => <String, dynamic>{
-  'id': instance.id,
+  'id': ?instance.id,
   'action': instance.action,
   'context': instance.context,
   'device': instance.device,
@@ -75,7 +75,7 @@ Map<String, dynamic> _$ActionPayloadToJson(_ActionPayload instance) =>
       'isInMultiAction': instance.isInMultiAction,
       'resources': instance.resources,
       'settings': instance.settings,
-      'state': instance.state,
+      'state': ?instance.state,
     };
 
 const _$ActionTypeEnumMap = {
@@ -91,3 +91,18 @@ _ActionCoordinates _$ActionCoordinatesFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ActionCoordinatesToJson(_ActionCoordinates instance) =>
     <String, dynamic>{'column': instance.column, 'row': instance.row};
+
+_PluginSetup _$PluginSetupFromJson(Map<String, dynamic> json) => _PluginSetup(
+  port: (json['port'] as num).toInt(),
+  uuid: json['uuid'] as String,
+  registerEvent: json['registerEvent'] as String,
+  info: json['info'] as Map<String, dynamic>,
+);
+
+Map<String, dynamic> _$PluginSetupToJson(_PluginSetup instance) =>
+    <String, dynamic>{
+      'port': instance.port,
+      'uuid': instance.uuid,
+      'registerEvent': instance.registerEvent,
+      'info': instance.info,
+    };

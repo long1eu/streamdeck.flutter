@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'models.freezed.dart';
@@ -44,8 +46,6 @@ sealed class ActionPayload with _$ActionPayload {
   }) = _ActionPayload;
 
   factory ActionPayload.fromJson(Map<String, dynamic> json) => _$ActionPayloadFromJson(json);
-
-  const ActionPayload._();
 }
 
 @freezed
@@ -53,6 +53,46 @@ sealed class ActionCoordinates with _$ActionCoordinates {
   const factory ActionCoordinates({@Default(0) int column, @Default(0) int row}) = _ActionCoordinates;
 
   factory ActionCoordinates.fromJson(Map<String, dynamic> json) => _$ActionCoordinatesFromJson(json);
+}
 
-  const ActionCoordinates._();
+@freezed
+sealed class PluginSetup with _$PluginSetup {
+  const factory PluginSetup({
+    required int port,
+    required String uuid,
+    required String registerEvent,
+    required Map<String, dynamic> info,
+  }) = _PluginSetup;
+
+  factory PluginSetup.fromArgs(List<String> args) {
+    int? port;
+    String? uuid;
+    String? registerEvent;
+    Map<String, dynamic>? info;
+
+    for (var i = 0; i < args.length; i++) {
+      switch (args[i]) {
+        case '-port':
+          if (++i >= args.length) throw ArgumentError('Missing value for -port');
+          port = int.parse(args[i]);
+        case '-pluginUUID':
+          if (++i >= args.length) throw ArgumentError('Missing value for -pluginUUID');
+          uuid = args[i];
+        case '-registerEvent':
+          if (++i >= args.length) throw ArgumentError('Missing value for -registerEvent');
+          registerEvent = args[i];
+        case '-info':
+          if (++i >= args.length) throw ArgumentError('Missing value for -info');
+          info = jsonDecode(args[i]) as Map<String, dynamic>;
+      }
+    }
+
+    if (port == null || uuid == null || registerEvent == null || info == null) {
+      throw ArgumentError('Missing required arguments');
+    }
+
+    return PluginSetup(port: port, uuid: uuid, registerEvent: registerEvent, info: info);
+  }
+
+  factory PluginSetup.fromJson(Map<String, dynamic> json) => _$PluginSetupFromJson(json);
 }

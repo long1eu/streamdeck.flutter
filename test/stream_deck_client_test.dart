@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 void main() {
-  group('StreamDeckClient.fromArgs', () {
+  group('PluginSetup.fromArgs', () {
     test('parses valid args', () {
-      final client = StreamDeckClient.fromArgs([
+      final setup = PluginSetup.fromArgs([
         '-port',
         '28196',
         '-pluginUUID',
@@ -17,50 +17,35 @@ void main() {
         '{"application":{"language":"en"}}',
       ]);
 
-      expect(client.port, 28196);
-      expect(client.pluginUUID, 'eu.long1.flutter');
-      expect(client.registerEvent, 'registerPlugin');
-      expect(client.info, {'application': {'language': 'en'}});
+      expect(setup.port, 28196);
+      expect(setup.uuid, 'eu.long1.flutter');
+      expect(setup.registerEvent, 'registerPlugin');
+      expect(setup.info, {
+        'application': {'language': 'en'},
+      });
     });
 
     test('throws on missing args', () {
-      expect(
-        () => StreamDeckClient.fromArgs(['-port', '8080']),
-        throwsA(isA<ArgumentError>()),
-      );
+      expect(() => PluginSetup.fromArgs(['-port', '8080']), throwsA(isA<ArgumentError>()));
     });
 
     test('throws on trailing flag without value', () {
       expect(
-        () => StreamDeckClient.fromArgs(['-port']),
-        throwsA(isA<ArgumentError>().having(
-          (e) => e.message,
-          'message',
-          contains('-port'),
-        )),
+        () => PluginSetup.fromArgs(['-port']),
+        throwsA(isA<ArgumentError>().having((e) => e.message, 'message', contains('-port'))),
       );
     });
 
     test('throws on malformed port', () {
       expect(
-        () => StreamDeckClient.fromArgs([
-          '-port',
-          'abc',
-          '-pluginUUID',
-          'id',
-          '-registerEvent',
-          'reg',
-          '-info',
-          '{}',
-        ]),
+        () => PluginSetup.fromArgs(['-port', 'abc', '-pluginUUID', 'id', '-registerEvent', 'reg', '-info', '{}']),
         throwsA(isA<FormatException>()),
       );
     });
   });
 
   // Helper to simulate real JSON (nested maps get proper types).
-  Map<String, dynamic> roundTripJson(Map<String, dynamic> map) =>
-      jsonDecode(jsonEncode(map)) as Map<String, dynamic>;
+  Map<String, dynamic> roundTripJson(Map<String, dynamic> map) => jsonDecode(jsonEncode(map)) as Map<String, dynamic>;
 
   group('ActionContext.fromJson', () {
     test('parses willAppear event', () {
@@ -133,9 +118,7 @@ void main() {
       });
 
       final ac = ActionContext.fromJson(json);
-      final updated = ac.copyWith.payload(
-        settings: {'key': 'new'},
-      );
+      final updated = ac.copyWith.payload(settings: {'key': 'new'});
       expect(updated.payload.settings, {'key': 'new'});
       expect(updated.context, 'ctx1');
       expect(updated.payload.type, ActionType.keypad);

@@ -67,40 +67,92 @@ void main() {
     });
   });
 
+  group('StreamDeckLayout.sdPlus', () {
+    const layout = StreamDeckLayout.sdPlus();
+
+    test('has correct key grid dimensions', () {
+      expect(layout.keyCols, 4);
+      expect(layout.keyRows, 2);
+      expect(layout.keySize, 122);
+    });
+
+    test('has correct encoder dimensions', () {
+      expect(layout.encoderCols, 4);
+      expect(layout.touchSlotWidth, 200);
+      expect(layout.touchHeight, 100);
+      expect(layout.touchTop, 380);
+      expect(layout.hasEncoders, isTrue);
+    });
+
+    test('has correct canvas dimensions', () {
+      expect(layout.canvasWidth, 800);
+      expect(layout.canvasHeight, 480);
+    });
+
+    test('step values match size + gap', () {
+      expect(layout.keyStepH, layout.keySize + layout.keyGapH);
+      expect(layout.keyStepV, layout.keySize + layout.keyGapV);
+    });
+  });
+
   group('StreamDeckLayout.keyOrigin', () {
+    const layout = StreamDeckLayout.sdPlus();
+
     test('returns correct origin for (0, 0)', () {
-      final origin = StreamDeckLayout.keyOrigin(0, 0);
-      expect(origin.dx, StreamDeckLayout.keyMarginLeft);
-      expect(origin.dy, StreamDeckLayout.keyMarginTop);
+      final origin = layout.keyOrigin(0, 0);
+      expect(origin.dx, layout.keyMarginLeft);
+      expect(origin.dy, layout.keyMarginTop);
     });
 
     test('returns correct origin for (1, 0)', () {
-      final origin = StreamDeckLayout.keyOrigin(1, 0);
-      expect(
-        origin.dx,
-        StreamDeckLayout.keyMarginLeft + StreamDeckLayout.keyStepH,
-      );
-      expect(origin.dy, StreamDeckLayout.keyMarginTop);
+      final origin = layout.keyOrigin(1, 0);
+      expect(origin.dx, layout.keyMarginLeft + layout.keyStepH);
+      expect(origin.dy, layout.keyMarginTop);
     });
 
     test('returns correct origin for (0, 1)', () {
-      final origin = StreamDeckLayout.keyOrigin(0, 1);
-      expect(origin.dx, StreamDeckLayout.keyMarginLeft);
-      expect(
-        origin.dy,
-        StreamDeckLayout.keyMarginTop + StreamDeckLayout.keyStepV,
-      );
+      final origin = layout.keyOrigin(0, 1);
+      expect(origin.dx, layout.keyMarginLeft);
+      expect(origin.dy, layout.keyMarginTop + layout.keyStepV);
     });
+  });
 
-    test('step constants match size + gap', () {
-      expect(
-        StreamDeckLayout.keyStepH,
-        StreamDeckLayout.keySize + StreamDeckLayout.keyGapH,
+  group('StreamDeckLayout.keyCenter', () {
+    const layout = StreamDeckLayout.sdPlus();
+
+    test('returns center of key at (0, 0)', () {
+      final center = layout.keyCenter(0, 0);
+      final origin = layout.keyOrigin(0, 0);
+      expect(center.dx, origin.dx + layout.keySize / 2);
+      expect(center.dy, origin.dy + layout.keySize / 2);
+    });
+  });
+
+  group('StreamDeckLayout.touchCenter', () {
+    const layout = StreamDeckLayout.sdPlus();
+
+    test('returns center of touch slot', () {
+      final center = layout.touchCenter();
+      expect(center.dx, layout.touchSlotWidth / 2);
+      expect(center.dy, layout.touchHeight / 2);
+    });
+  });
+
+  group('StreamDeckLayout custom', () {
+    test('device without encoders reports hasEncoders false', () {
+      const layout = StreamDeckLayout(
+        keyCols: 5,
+        keyRows: 3,
+        keySize: 72,
+        keyMarginLeft: 10,
+        keyMarginTop: 10,
+        keyGapH: 10,
+        keyGapV: 10,
+        canvasWidth: 480,
+        canvasHeight: 272,
       );
-      expect(
-        StreamDeckLayout.keyStepV,
-        StreamDeckLayout.keySize + StreamDeckLayout.keyGapV,
-      );
+      expect(layout.hasEncoders, isFalse);
+      expect(layout.encoderCols, 0);
     });
   });
 }

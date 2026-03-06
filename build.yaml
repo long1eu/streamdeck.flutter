@@ -1,0 +1,11 @@
+targets:
+  $default:
+    builders:
+      freezed:
+        options:
+          # Disable the generation of copyWith/== for the entire project
+          copy_with: true
+          equal: false
+      json_serializable:
+        options:
+          include_if_null: false

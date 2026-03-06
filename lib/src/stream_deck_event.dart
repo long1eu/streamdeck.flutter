@@ -38,3 +38,11 @@ final class TouchTapEvent extends StreamDeckEvent {
 
   final Offset position;
 }
+
+// --- Property Inspector events ---
+
+final class SendToPluginEvent extends StreamDeckEvent {
+  const SendToPluginEvent(this.payload);
+
+  final Map<String, dynamic> payload;
+}

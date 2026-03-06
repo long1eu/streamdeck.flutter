@@ -19,21 +19,40 @@ Flutter macOS App (WS Client / Plugin)
 
 ```
 lib/
-  main.dart                          # Entry point, CLI arg parsing, wiring
-  services/
-    stream_deck_client.dart          # WebSocket client, SD protocol, context tracking
-    frame_capture_service.dart       # RepaintBoundary capture, tile slicing, change detection
-    input_injection_service.dart     # SD event → Flutter gesture mapping, layout constants
-streamdeck/
-  manifest.json                      # SD plugin manifest (Keypad + Encoder actions)
-assets/
-  imgs/                              # Plugin/action icons
-  layouts/canvas.json                # Full-canvas pixmap layout for encoder touchscreen
+  streamdeck_flutter.dart              # Barrel file — public API exports
+  src/
+    stream_deck_client.dart            # WebSocket client, SD protocol, context tracking
+    stream_deck_plugin.dart            # StreamDeckPlugin widget, StreamDeckScope, Key/Dial widgets
+    stream_deck_event.dart             # Sealed event hierarchy (KeyDown, DialRotate, etc.)
+    stream_deck_layout.dart            # Physical layout constants for SD+
+    frame_capture_service.dart         # RepaintBoundary capture, tile slicing, change detection
+    models.dart                        # ActionContext, ActionPayload (freezed)
+    tool/
+      manifest.dart                    # SD manifest JSON schema (build/tooling only, not runtime)
+test/
+  stream_deck_plugin_test.dart         # Widget tests for StreamDeckScope, StreamDeckKey, StreamDeckDial
+  stream_deck_event_test.dart          # StreamDeckActionController tests
+  stream_deck_client_test.dart         # CLI arg parsing, JSON model tests
+  stream_deck_layout_test.dart         # Layout constant and device ID tests
+  frame_capture_service_test.dart      # FNV hash tests
+  frame_capture_dirty_test.dart        # Tile registration and dirty tracking tests
+example/
+  lib/
+    main.dart                          # Entry point, CLI arg parsing, wiring
+    actions.dart                       # Action UUID constants
+    widgets/
+      tapper.dart                      # Tapper action (key + dial)
+      tapper_settings.dart             # TapperSettings (freezed)
+      demo_animation_key.dart          # Demo animation key
+  streamdeck/
+    manifest.json                      # SD plugin manifest (Keypad + Encoder actions)
+  assets/
+    imgs/                              # Plugin/action icons
+    layouts/canvas.json                # Full-canvas pixmap layout for encoder touchscreen
+    ui/tapper.html                     # Property inspector UI
 scripts/
-  build_plugin.sh                    # Assembles .sdPlugin bundle in build/
-macos/Runner/
-  MainFlutterWindow.swift            # Always-hidden window (headless plugin)
-test_client.dart                     # Mock SD WebSocket server for testing
+  build_plugin.sh                      # Assembles .sdPlugin bundle in build/
+  dev.sh                               # Hot-reload dev workflow with mock server
 ```
 
 ## Stream Deck Protocol

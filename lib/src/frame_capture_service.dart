@@ -1,37 +1,32 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 
 final _log = Logger('FrameCapture');
 
-class TileFrame {
-  const TileFrame({required this.contextId, required this.base64Png});
-
-  final String contextId;
-  final String base64Png;
-}
-
 class FrameCaptureService {
   FrameCaptureService({this.maxFps = 10});
 
   final int maxFps;
 
-  final _tileController = PublishSubject<TileFrame>();
+  final _frames = PublishSubject<TileFrame>();
   bool _capturing = false;
   bool _disposed = false;
   bool _captureInProgress = false;
-  Timer? _captureTimer;
+  bool _callbackRegistered = false;
+  late final Duration _interval = Duration(milliseconds: 1000 ~/ maxFps);
+  DateTime _lastCapture = DateTime.fromMillisecondsSinceEpoch(0);
 
-  final Map<String, GlobalKey> _boundaries = {};
-  final Map<String, int> _tileHashes = {};
-  final Set<String> _dirty = {};
-  final Set<String> _continuousTiles = {};
+  final _boundaries = <String, GlobalKey>{};
+  final _frameHashes = <String, int>{};
+  final _dirty = <String>{};
+  final _continuousTiles = <String>{};
 
   // Periodic summary counters.
   int _frameCount = 0;
@@ -39,28 +34,28 @@ class FrameCaptureService {
   int _totalFrameUs = 0;
   DateTime _lastSummary = DateTime.now();
 
-  Stream<TileFrame> get frames => _tileController.stream;
+  Stream<TileFrame> get frames => _frames.stream;
 
-  void registerTile(String contextId, GlobalKey boundaryKey) {
-    _boundaries[contextId] = boundaryKey;
-    _tileHashes.remove(contextId);
-    _dirty.add(contextId);
-    _log.fine('registerTile: $contextId');
+  void registerTile(String context, GlobalKey boundaryKey) {
+    _boundaries[context] = boundaryKey;
+    _frameHashes.remove(context);
+    _dirty.add(context);
+    _log.fine('registerTile: $context');
   }
 
-  void unregisterTile(String contextId) {
-    _boundaries.remove(contextId);
-    _tileHashes.remove(contextId);
-    _dirty.remove(contextId);
-    _continuousTiles.remove(contextId);
-    _log.fine('unregisterTile: $contextId');
+  void unregisterTile(String context) {
+    _boundaries.remove(context);
+    _frameHashes.remove(context);
+    _dirty.remove(context);
+    _continuousTiles.remove(context);
+    _log.fine('unregisterTile: $context');
   }
 
-  void markDirty(String contextId) {
-    if (!_boundaries.containsKey(contextId)) {
+  void markDirty(String context) {
+    if (!_boundaries.containsKey(context)) {
       return;
     }
-    _dirty.add(contextId);
+    _dirty.add(context);
   }
 
   void markAllDirty() {
@@ -68,40 +63,38 @@ class FrameCaptureService {
   }
 
   void start() {
-    if (_capturing) {
-      return;
-    }
+    if (_capturing) return;
     _capturing = true;
-    final interval = Duration(milliseconds: 1000 ~/ maxFps);
-    _captureTimer = Timer.periodic(interval, (_) => _captureFrame());
+    if (!_callbackRegistered) {
+      _callbackRegistered = true;
+      SchedulerBinding.instance.addPersistentFrameCallback(_onFrame);
+    }
   }
 
   void stop() {
     _capturing = false;
-    _captureTimer?.cancel();
-    _captureTimer = null;
   }
 
-  /// External tick entry point. Called by the native GCD timer via
-  /// MethodChannel to keep captures running even when Flutter's
-  /// engine throttles Dart timers on hidden macOS windows.
-  void tick() {
+  void _onFrame(Duration timestamp) {
     if (!_capturing) return;
+    final now = DateTime.now();
+    if (now.difference(_lastCapture) < _interval) return;
+    _lastCapture = now;
     _captureFrame();
   }
 
-  void startContinuousCapture(String contextId) {
-    _continuousTiles.add(contextId);
+  void startContinuousCapture(String context) {
+    _continuousTiles.add(context);
   }
 
-  void stopContinuousCapture(String contextId) {
-    _continuousTiles.remove(contextId);
+  void stopContinuousCapture(String context) {
+    _continuousTiles.remove(context);
   }
 
   void dispose() {
     stop();
     _disposed = true;
-    _tileController.close();
+    _frames.close();
   }
 
   Future<void> _captureFrame() async {
@@ -111,9 +104,12 @@ class FrameCaptureService {
       // Timeout prevents a stuck toImage/toByteData from blocking
       // the capture loop permanently on hidden macOS windows.
       final timeout = Duration(milliseconds: 1000 ~/ maxFps * 3);
-      await _doCaptureFrame().timeout(timeout, onTimeout: () {
-        _log.warning('capture timed out after ${timeout.inMilliseconds}ms');
-      });
+      await _doCaptureFrame().timeout(
+        timeout,
+        onTimeout: () {
+          _log.warning('capture timed out after ${timeout.inMilliseconds}ms');
+        },
+      );
     } finally {
       _captureInProgress = false;
     }
@@ -143,9 +139,9 @@ class FrameCaptureService {
     for (final t in results) {
       if (t != null) {
         sent++;
-        captureUs += t.captureUs;
-        hashUs += t.hashUs;
-        pngUs += t.pngUs;
+        captureUs += t.capture;
+        hashUs += t.hash;
+        pngUs += t.png;
       }
     }
     final totalMs = sw.elapsedMilliseconds;
@@ -171,21 +167,21 @@ class FrameCaptureService {
     }
   }
 
-  Future<_TileTiming?> _captureTile(String contextId) async {
-    final key = _boundaries[contextId];
+  Future<_FrameTiming?> _captureTile(String context) async {
+    final key = _boundaries[context];
     if (key == null) {
       return null;
     }
 
     final boundary = _findBoundary(key);
     if (boundary == null) {
-      _tileHashes.remove(contextId);
+      _frameHashes.remove(context);
       return null;
     }
 
     final sw = Stopwatch()..start();
     final image = await boundary.toImage(pixelRatio: 2.0);
-    final captureUs = sw.elapsedMicroseconds;
+    final capture = sw.elapsedMicroseconds;
 
     // Hash raw RGBA to detect changes cheaply.
     sw.reset();
@@ -199,24 +195,27 @@ class FrameCaptureService {
     final hash = hashBytes(rawBytes);
     final hashUs = sw.elapsedMicroseconds;
 
-    if (_tileHashes[contextId] == hash) {
+    if (_frameHashes[context] == hash) {
       image.dispose();
       return null;
     }
-    _tileHashes[contextId] = hash;
+    _frameHashes[context] = hash;
 
     // Only PNG-encode tiles that actually changed.
     sw.reset();
-    final pngData = await image.toByteData(format: ui.ImageByteFormat.png);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
-    final pngUs = sw.elapsedMicroseconds;
+    final png = sw.elapsedMicroseconds;
 
-    if (pngData == null) return null;
+    if (data == null) {
+      return null;
+    }
 
     if (!_disposed) {
-      _tileController.add(TileFrame(contextId: contextId, base64Png: base64Encode(pngData.buffer.asUint8List())));
+      final asUint8List = data.buffer.asUint8List();
+      _frames.add(TileFrame(context: context, bytes: asUint8List));
     }
-    return _TileTiming(captureUs: captureUs, hashUs: hashUs, pngUs: pngUs);
+    return _FrameTiming(capture: capture, hash: hashUs, png: png);
   }
 
   /// FNV-1a hash for change detection.
@@ -239,10 +238,17 @@ class FrameCaptureService {
   }
 }
 
-class _TileTiming {
-  const _TileTiming({required this.captureUs, required this.hashUs, required this.pngUs});
+class TileFrame {
+  const TileFrame({required this.context, required this.bytes});
 
-  final int captureUs;
-  final int hashUs;
-  final int pngUs;
+  final String context;
+  final Uint8List bytes;
+}
+
+class _FrameTiming {
+  const _FrameTiming({required this.capture, required this.hash, required this.png});
+
+  final int capture;
+  final int hash;
+  final int png;
 }
