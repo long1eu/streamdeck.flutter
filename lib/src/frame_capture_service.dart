@@ -3,7 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
@@ -19,9 +18,7 @@ class FrameCaptureService {
   bool _capturing = false;
   bool _disposed = false;
   bool _captureInProgress = false;
-  bool _callbackRegistered = false;
-  late final Duration _interval = Duration(milliseconds: 1000 ~/ maxFps);
-  DateTime _lastCapture = DateTime.fromMillisecondsSinceEpoch(0);
+  Timer? _captureTimer;
 
   final _boundaries = <String, GlobalKey>{};
   final _frameHashes = <String, int>{};
@@ -65,22 +62,14 @@ class FrameCaptureService {
   void start() {
     if (_capturing) return;
     _capturing = true;
-    if (!_callbackRegistered) {
-      _callbackRegistered = true;
-      SchedulerBinding.instance.addPersistentFrameCallback(_onFrame);
-    }
+    final interval = Duration(milliseconds: 1000 ~/ maxFps);
+    _captureTimer = Timer.periodic(interval, (_) => _captureFrame());
   }
 
   void stop() {
     _capturing = false;
-  }
-
-  void _onFrame(Duration timestamp) {
-    if (!_capturing) return;
-    final now = DateTime.now();
-    if (now.difference(_lastCapture) < _interval) return;
-    _lastCapture = now;
-    _captureFrame();
+    _captureTimer?.cancel();
+    _captureTimer = null;
   }
 
   void startContinuousCapture(String context) {
