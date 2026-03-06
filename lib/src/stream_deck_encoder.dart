@@ -1,21 +1,18 @@
-import 'package:flutter/widgets.dart';
-import 'package:streamdeck_flutter/src/action_registration_mixin.dart';
-import 'package:streamdeck_flutter/src/stream_deck_action_controller.dart';
-import 'package:streamdeck_flutter/src/stream_deck_event.dart';
+part of '../streamdeck_flutter.dart';
 
 class StreamDeckEncoder extends StatefulWidget {
   const StreamDeckEncoder({
     super.key,
     required this.context,
     required this.col,
-    this.continuous = false,
+    this.animating = false,
     this.onCreated,
     required this.child,
   });
 
   final String context;
   final int col;
-  final bool continuous;
+  final bool animating;
   final ValueChanged<StreamDeckActionController>? onCreated;
   final Widget child;
 
@@ -23,63 +20,34 @@ class StreamDeckEncoder extends StatefulWidget {
   State<StreamDeckEncoder> createState() => _StreamDeckEncoderState();
 }
 
-class _StreamDeckEncoderState extends State<StreamDeckEncoder> with ActionRegistrationMixin {
+class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckActionRegistrationMixin {
   @override
-  String get tileContextId => widget.context;
+  String get actionContextId => widget.context;
 
   @override
-  bool get tileContinuous => widget.continuous;
+  bool get actionAnimating => widget.animating;
 
   @override
-  ValueChanged<StreamDeckActionController>? get onTileCreated => widget.onCreated;
+  ValueChanged<StreamDeckActionController>? get onActionCreated => widget.onCreated;
+
+  @override
+  void initState() {
+    super.initState();
+
+    ensureController().events.listen((event) {
+      if (event is WillAppearEvent) {
+        scope?.client.setFeedbackLayout(
+          context: widget.context,
+          layout: 'assets/layouts/canvas.json',
+        );
+      }
+    });
+  }
 
   @override
   void didUpdateWidget(StreamDeckEncoder oldWidget) {
     super.didUpdateWidget(oldWidget);
-    didUpdateTileContinuous(oldWidget.continuous);
-  }
-
-  @override
-  void onTileEvent(Map<String, dynamic> msg) {
-    final event = msg['event'] as String?;
-    final payload = msg['payload'] as Map<String, dynamic>? ?? {};
-    final controller = ensureController();
-
-    switch (event) {
-      case 'willAppear':
-        updateRegistration();
-        final sdLayout = scope?.encoderLayout;
-        if (sdLayout != null) {
-          scope!.client.setFeedbackLayout(context: widget.context, layout: sdLayout);
-        }
-        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        controller.updateSettings(settings);
-      case 'dialRotate':
-        final ticks = (payload['ticks'] as num?)?.toInt() ?? 0;
-        controller.addEvent(DialRotateEvent(ticks));
-        markDirty();
-      case 'dialDown':
-        controller.addEvent(const DialDownEvent());
-        markDirty();
-      case 'dialUp':
-        controller.addEvent(const DialUpEvent());
-        markDirty();
-      case 'touchTap':
-        final tapPos = payload['tapPos'] as List<dynamic>?;
-        final l = layout;
-        final pos = tapPos != null && tapPos.length >= 2
-            ? Offset((tapPos[0] as num).toDouble(), (tapPos[1] as num).toDouble())
-            : l.touchCenter();
-        controller.addEvent(TouchTapEvent(pos));
-        markDirty();
-      case 'didReceiveSettings':
-        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        controller.updateSettings(settings);
-      case 'sendToPlugin':
-        controller.addEvent(SendToPluginEvent(payload));
-      case 'willDisappear':
-        unregister();
-    }
+    didUpdateActionAnimating(oldWidget.animating);
   }
 
   @override
@@ -90,7 +58,12 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with ActionRegist
       top: l.touchTop,
       width: l.touchSlotWidth,
       height: l.touchHeight,
-      child: RepaintBoundary(key: boundaryKey, child: widget.child),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          size: Size(l.touchSlotWidth, l.touchHeight),
+        ),
+        child: RepaintBoundary(key: boundaryKey, child: widget.child),
+      ),
     );
   }
 }

@@ -265,7 +265,7 @@ class _TapperActionState extends State<TapperAction> {
         context: action.context,
         column: action.payload.coordinates.column,
         row: action.payload.coordinates.row,
-        continuous: true,
+        animating: true,
         onCreated: (controller) {
           _onControllerCreated(controller);
           controller.events.listen((event) {
@@ -290,7 +290,7 @@ class _TapperActionState extends State<TapperAction> {
       key: ValueKey(action.context),
       context: action.context,
       col: action.payload.coordinates.column,
-      continuous: true,
+      animating: true,
       onCreated: (controller) {
         _onControllerCreated(controller);
         controller.events.listen((event) {
@@ -305,6 +305,8 @@ class _TapperActionState extends State<TapperAction> {
             case KeyDownEvent():
             case KeyUpEvent():
             case SendToPluginEvent():
+            case WillAppearEvent():
+            case WillDisappearEvent():
               break;
           }
         });

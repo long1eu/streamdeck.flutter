@@ -1,9 +1,4 @@
-import 'package:flutter/gestures.dart';
-import 'package:flutter/widgets.dart';
-import 'package:streamdeck_flutter/src/action_registration_mixin.dart';
-import 'package:streamdeck_flutter/src/stream_deck_action_controller.dart';
-import 'package:streamdeck_flutter/src/stream_deck_event.dart' as sd;
-import 'package:streamdeck_flutter/streamdeck_flutter.dart' hide KeyDownEvent, KeyUpEvent;
+part of '../streamdeck_flutter.dart';
 
 class StreamDeckKeypad extends StatefulWidget {
   const StreamDeckKeypad({
@@ -11,7 +6,7 @@ class StreamDeckKeypad extends StatefulWidget {
     required this.context,
     required this.column,
     required this.row,
-    this.continuous = false,
+    this.animating = false,
     this.onCreated,
     required this.child,
   });
@@ -19,7 +14,7 @@ class StreamDeckKeypad extends StatefulWidget {
   final String context;
   final int column;
   final int row;
-  final bool continuous;
+  final bool animating;
   final ValueChanged<StreamDeckActionController>? onCreated;
   final Widget child;
 
@@ -27,48 +22,35 @@ class StreamDeckKeypad extends StatefulWidget {
   State<StreamDeckKeypad> createState() => _StreamDeckKeypadState();
 }
 
-class _StreamDeckKeypadState extends State<StreamDeckKeypad> with ActionRegistrationMixin {
+class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckActionRegistrationMixin {
   static int _nextPointer = 1;
   int? _activePointer;
 
   @override
-  String get tileContextId => widget.context;
+  String get actionContextId => widget.context;
 
   @override
-  bool get tileContinuous => widget.continuous;
+  bool get actionAnimating => widget.animating;
 
   @override
-  ValueChanged<StreamDeckActionController>? get onTileCreated => widget.onCreated;
+  ValueChanged<StreamDeckActionController>? get onActionCreated => widget.onCreated;
+
+  @override
+  void initState() {
+    super.initState();
+    ensureController().events.listen((event) {
+      if (event is sd.KeyDownEvent) {
+        _injectPointerDown();
+      } else if (event is sd.KeyUpEvent) {
+        _injectPointerUp();
+      }
+    });
+  }
 
   @override
   void didUpdateWidget(StreamDeckKeypad oldWidget) {
     super.didUpdateWidget(oldWidget);
-    didUpdateTileContinuous(oldWidget.continuous);
-  }
-
-  @override
-  void onTileEvent(Map<String, dynamic> msg) {
-    final event = msg['event'] as String?;
-    final payload = msg['payload'] as Map<String, dynamic>? ?? {};
-    switch (event) {
-      case 'willAppear':
-        updateRegistration();
-        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        ensureController().updateSettings(settings);
-      case 'keyDown':
-        _injectPointerDown();
-        ensureController().addEvent(const sd.KeyDownEvent());
-      case 'keyUp':
-        _injectPointerUp();
-        ensureController().addEvent(const sd.KeyUpEvent());
-      case 'didReceiveSettings':
-        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        ensureController().updateSettings(settings);
-      case 'sendToPlugin':
-        ensureController().addEvent(sd.SendToPluginEvent(payload));
-      case 'willDisappear':
-        unregister();
-    }
+    didUpdateActionAnimating(oldWidget.animating);
   }
 
   void _injectPointerDown() {
@@ -104,7 +86,12 @@ class _StreamDeckKeypadState extends State<StreamDeckKeypad> with ActionRegistra
       top: origin.dy,
       width: l.keySize,
       height: l.keySize,
-      child: RepaintBoundary(key: boundaryKey, child: widget.child),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          size: Size(l.keySize, l.keySize),
+        ),
+        child: RepaintBoundary(key: boundaryKey, child: widget.child),
+      ),
     );
   }
 }

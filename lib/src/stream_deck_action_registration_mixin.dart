@@ -1,0 +1,151 @@
+
+part of '../streamdeck_flutter.dart';
+
+mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
+  final GlobalKey boundaryKey = GlobalKey();
+  StreamSubscription<Map<String, dynamic>>? _sub;
+  String? contextId;
+  StreamDeckScope? scope;
+  StreamDeckActionController? actionController;
+  bool _controllerDelivered = false;
+
+  String get actionContextId;
+
+  bool get actionAnimating;
+
+  ValueChanged<StreamDeckActionController>? get onActionCreated;
+
+  StreamDeckLayout get layout => scope!.layout;
+
+  void onActionEvent(Map<String, dynamic> msg) {
+    final event = msg['event'] as String?;
+    final payload = msg['payload'] as Map<String, dynamic>? ?? {};
+    final controller = ensureController();
+
+    switch (event) {
+      case 'willAppear':
+        updateRegistration();
+        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
+        controller.updateSettings(settings);
+        controller.addEvent(sd.WillAppearEvent(settings));
+      case 'didReceiveSettings':
+        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
+        controller.updateSettings(settings);
+      case 'sendToPlugin':
+        controller.addEvent(sd.SendToPluginEvent(payload));
+      case 'willDisappear':
+        controller.addEvent(const sd.WillDisappearEvent());
+        unregister();
+      case 'keyDown':
+        controller.addEvent(const sd.KeyDownEvent());
+        markDirty();
+      case 'keyUp':
+        controller.addEvent(const sd.KeyUpEvent());
+        markDirty();
+      case 'dialRotate':
+        final ticks = (payload['ticks'] as num?)?.toInt() ?? 0;
+        controller.addEvent(sd.DialRotateEvent(ticks));
+        markDirty();
+      case 'dialDown':
+        controller.addEvent(const sd.DialDownEvent());
+        markDirty();
+      case 'dialUp':
+        controller.addEvent(const sd.DialUpEvent());
+        markDirty();
+      case 'touchTap':
+        final tapPos = payload['tapPos'] as List<dynamic>?;
+        final l = layout;
+        final pos = tapPos != null && tapPos.length >= 2
+            ? Offset((tapPos[0] as num).toDouble(), (tapPos[1] as num).toDouble())
+            : l.touchCenter();
+        controller.addEvent(sd.TouchTapEvent(pos));
+        markDirty();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    scope = StreamDeckScope.of(context);
+    updateRegistration();
+  }
+
+  @override
+  void dispose() {
+    unregister();
+    _sub?.cancel();
+    actionController?.dispose();
+    actionController = null;
+    super.dispose();
+  }
+
+  void didUpdateActionAnimating(bool oldAnimating) {
+    if (oldAnimating == actionAnimating) return;
+    final id = contextId;
+    if (id == null) return;
+    final capture = scope?.captureService;
+    if (capture == null) return;
+    if (actionAnimating) {
+      capture.startAnimating(id);
+    } else {
+      capture.stopAnimating(id);
+    }
+  }
+
+  StreamDeckActionController ensureController() {
+    var controller = actionController;
+    if (controller == null) {
+      controller = StreamDeckActionController();
+      actionController = controller;
+    }
+    if (!_controllerDelivered) {
+      _controllerDelivered = true;
+      onActionCreated?.call(controller);
+    }
+    return controller;
+  }
+
+  void updateRegistration() {
+    final s = scope;
+    if (s == null) {
+      return;
+    }
+    final newId = actionContextId;
+    if (newId == contextId) {
+      return;
+    }
+    unregister();
+    contextId = newId;
+    _sub = s.client.contextEvents(newId).listen(onActionEvent);
+    final actionContext = s.client.activeContexts[newId];
+    if (actionContext != null) {
+      s.captureService.registerAction(actionContext, boundaryKey);
+    }
+    if (actionAnimating) {
+      s.captureService.startAnimating(newId);
+    }
+  }
+
+  void unregister() {
+    _sub?.cancel();
+    _sub = null;
+    if (contextId != null) {
+      scope?.captureService.unregisterAction(contextId!);
+      contextId = null;
+    }
+  }
+
+  void markDirty() {
+    final id = contextId;
+    if (id == null) {
+      return;
+    }
+    final capture = scope?.captureService;
+    if (capture == null) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      capture.markDirty(id);
+    });
+  }
+}

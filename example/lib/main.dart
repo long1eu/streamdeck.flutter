@@ -21,14 +21,7 @@ void main(List<String> args) {
     exit(1);
   }
 
-  late final PluginSetup setup;
-  try {
-    setup = PluginSetup.fromArgs(args);
-  } on ArgumentError catch (e) {
-    _log.severe('Failed to parse SD args: $e');
-    exit(1);
-  }
-
+  final PluginSetup setup = PluginSetup.fromArgs(args);
   final deviceId = StreamDeckLayout.sdPlusDeviceId(setup.info);
   _log.info('Starting StreamDeckPlugin');
   runApp(_ExampleApp(setup: setup, deviceId: deviceId));
@@ -67,7 +60,7 @@ class _ExampleApp extends StatelessWidget {
       context: ac.context,
       column: coords.column,
       row: coords.row,
-      continuous: true,
+      animating: true,
       child: Container(
         decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(10)),
         child: DemoAnimationKey(color: _colorFor(ac)),

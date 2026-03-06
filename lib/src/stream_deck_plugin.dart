@@ -16,7 +16,6 @@ class StreamDeckPlugin extends StatefulWidget {
     this.maxReconnectAttempts = 5,
     this.maxFps = 10,
     this.deviceId,
-    this.encoderLayout = 'assets/layouts/canvas.json',
     required this.builder,
   });
 
@@ -25,7 +24,6 @@ class StreamDeckPlugin extends StatefulWidget {
   final int maxReconnectAttempts;
   final int maxFps;
   final String? deviceId;
-  final String? encoderLayout;
   final Map<String, ActionWidgetBuilder> builder;
 
   @override
@@ -41,7 +39,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     onDisconnect: _handleDisconnect,
     onReconnect: _handleReconnect,
   );
-  StreamSubscription<TileFrame>? _frameSub;
+  StreamSubscription<ActionFrame>? _frameSub;
 
   bool _disposed = false;
 
@@ -67,7 +65,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     _capture.start();
   }
 
-  void _onFrame(TileFrame event) {
+  void _onFrame(ActionFrame event) {
     final ac = _client.activeContexts[event.context];
     if (ac == null) {
       _log.fine('_onFrame: no context for ${event.context}');
@@ -111,7 +109,6 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       client: _client,
       captureService: _capture,
       layout: layout,
-      encoderLayout: widget.encoderLayout,
       child: SizedBox(
         width: layout.canvasWidth,
         height: layout.canvasHeight,

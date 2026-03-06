@@ -9,14 +9,12 @@ class StreamDeckScope extends InheritedWidget {
     required this.client,
     required this.captureService,
     required this.layout,
-    this.encoderLayout,
     required super.child,
   });
 
   final StreamDeckClient client;
   final FrameCaptureService captureService;
   final StreamDeckLayout layout;
-  final String? encoderLayout;
 
   static StreamDeckScope of(BuildContext context) {
     final result = context.dependOnInheritedWidgetOfExactType<StreamDeckScope>();
@@ -27,6 +25,5 @@ class StreamDeckScope extends InheritedWidget {
   @override
   bool updateShouldNotify(StreamDeckScope oldWidget) =>
       client != oldWidget.client ||
-      captureService != oldWidget.captureService ||
-      encoderLayout != oldWidget.encoderLayout;
+      captureService != oldWidget.captureService;
 }

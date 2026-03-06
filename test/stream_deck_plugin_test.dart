@@ -14,12 +14,11 @@ const _layout = StreamDeckLayout.sdPlus();
 
 void stubDefaults(MockStreamDeckClient client, MockFrameCaptureService capture) {
   when(() => client.contextEvents(any())).thenAnswer((_) => const Stream.empty());
-  when(() => client.setFeedbackLayout(context: any(named: 'context'), layout: any(named: 'layout'))).thenReturn(null);
-
-  when(() => capture.registerTile(any(), any())).thenReturn(null);
-  when(() => capture.unregisterTile(any())).thenReturn(null);
-  when(() => capture.startContinuousCapture(any())).thenReturn(null);
-  when(() => capture.stopContinuousCapture(any())).thenReturn(null);
+  when(() => client.activeContexts).thenReturn({});
+  when(() => capture.registerAction(any(), any())).thenReturn(null);
+  when(() => capture.unregisterAction(any())).thenReturn(null);
+  when(() => capture.startAnimating(any())).thenReturn(null);
+  when(() => capture.stopAnimating(any())).thenReturn(null);
   when(() => capture.markDirty(any())).thenReturn(null);
 }
 
@@ -27,7 +26,6 @@ Widget harness({
   required MockStreamDeckClient client,
   required MockFrameCaptureService capture,
   StreamDeckLayout layout = _layout,
-  String? encoderLayout,
   required List<Widget> children,
 }) {
   return MaterialApp(
@@ -35,7 +33,6 @@ Widget harness({
       client: client,
       captureService: capture,
       layout: layout,
-      encoderLayout: encoderLayout,
       child: SizedBox(
         width: layout.canvasWidth,
         height: layout.canvasHeight,
@@ -55,6 +52,15 @@ Map<String, dynamic> sdMsg(String event, [Map<String, dynamic>? payload]) {
 void main() {
   setUpAll(() {
     registerFallbackValue(GlobalKey());
+    registerFallbackValue(
+      const ActionContext.willAppear(
+        action: '',
+        context: '',
+        device: '',
+        event: 'willAppear',
+        payload: ActionPayload(),
+      ),
+    );
   });
 
   group('StreamDeckScope', () {
@@ -123,40 +129,11 @@ void main() {
       expect(newWidget.updateShouldNotify(oldWidget), isTrue);
     });
 
-    test('updateShouldNotify returns true when encoderLayout changes', () {
-      final oldWidget = StreamDeckScope(
-        client: client,
-        captureService: capture,
-        layout: _layout,
-        encoderLayout: 'layout_a.json',
-        child: const SizedBox(),
-      );
-      final newWidget = StreamDeckScope(
-        client: client,
-        captureService: capture,
-        layout: _layout,
-        encoderLayout: 'layout_b.json',
-        child: const SizedBox(),
-      );
-
-      expect(newWidget.updateShouldNotify(oldWidget), isTrue);
-    });
-
     test('updateShouldNotify returns false when nothing changes', () {
-      final oldWidget = StreamDeckScope(
-        client: client,
-        captureService: capture,
-        layout: _layout,
-        encoderLayout: 'layout.json',
-        child: const SizedBox(),
-      );
-      final newWidget = StreamDeckScope(
-        client: client,
-        captureService: capture,
-        layout: _layout,
-        encoderLayout: 'layout.json',
-        child: const SizedBox(),
-      );
+      final oldWidget =
+          StreamDeckScope(client: client, captureService: capture, layout: _layout, child: const SizedBox());
+      final newWidget =
+          StreamDeckScope(client: client, captureService: capture, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isFalse);
     });
@@ -195,7 +172,14 @@ void main() {
       expect(positioned.height, _layout.keySize);
     });
 
-    testWidgets('registers tile with FrameCaptureService on mount', (tester) async {
+    testWidgets('registers action with FrameCaptureService on willAppear', (tester) async {
+      final contextStream = PublishSubject<Map<String, dynamic>>();
+      when(() => client.contextEvents('ctx_key_reg')).thenAnswer((_) => contextStream.stream);
+      final ac = const ActionContext.willAppear(
+        action: 'com.test', context: 'ctx_key_reg', device: 'd1', event: 'willAppear', payload: ActionPayload(),
+      );
+      when(() => client.activeContexts).thenReturn({'ctx_key_reg': ac});
+
       await tester.pumpWidget(harness(
         client: client,
         capture: capture,
@@ -205,10 +189,21 @@ void main() {
       ));
       await tester.pump();
 
-      verify(() => capture.registerTile('ctx_key_reg', any())).called(1);
+      contextStream.add(sdMsg('willAppear', <String, dynamic>{'settings': <String, dynamic>{}}));
+      await tester.pump();
+
+      verify(() => capture.registerAction(any(), any())).called(1);
+      contextStream.close();
     });
 
-    testWidgets('unregisters tile on unmount', (tester) async {
+    testWidgets('unregisters action on unmount', (tester) async {
+      final contextStream = PublishSubject<Map<String, dynamic>>();
+      when(() => client.contextEvents('ctx_key_unreg')).thenAnswer((_) => contextStream.stream);
+      final ac = const ActionContext.willAppear(
+        action: 'com.test', context: 'ctx_key_unreg', device: 'd1', event: 'willAppear', payload: ActionPayload(),
+      );
+      when(() => client.activeContexts).thenReturn({'ctx_key_unreg': ac});
+
       await tester.pumpWidget(harness(
         client: client,
         capture: capture,
@@ -218,6 +213,9 @@ void main() {
       ));
       await tester.pump();
 
+      contextStream.add(sdMsg('willAppear', <String, dynamic>{'settings': <String, dynamic>{}}));
+      await tester.pump();
+
       await tester.pumpWidget(harness(
         client: client,
         capture: capture,
@@ -225,7 +223,8 @@ void main() {
       ));
       await tester.pump();
 
-      verify(() => capture.unregisterTile('ctx_key_unreg')).called(1);
+      verify(() => capture.unregisterAction('ctx_key_unreg')).called(1);
+      contextStream.close();
     });
 
     testWidgets('dispatches KeyDownEvent when keyDown message received', (tester) async {
@@ -355,7 +354,15 @@ void main() {
       expect(positioned.height, _layout.touchHeight);
     });
 
-    testWidgets('registers tile with FrameCaptureService on mount', (tester) async {
+    testWidgets('registers action with FrameCaptureService on willAppear', (tester) async {
+      final contextStream = PublishSubject<Map<String, dynamic>>();
+      when(() => client.contextEvents('ctx_dial_reg')).thenAnswer((_) => contextStream.stream);
+      final ac = const ActionContext.willAppear(
+        action: 'com.test', context: 'ctx_dial_reg', device: 'd1', event: 'willAppear',
+        payload: ActionPayload(type: ActionType.encoder),
+      );
+      when(() => client.activeContexts).thenReturn({'ctx_dial_reg': ac});
+
       await tester.pumpWidget(harness(
         client: client,
         capture: capture,
@@ -365,10 +372,22 @@ void main() {
       ));
       await tester.pump();
 
-      verify(() => capture.registerTile('ctx_dial_reg', any())).called(1);
+      contextStream.add(sdMsg('willAppear', <String, dynamic>{'settings': <String, dynamic>{}}));
+      await tester.pump();
+
+      verify(() => capture.registerAction(any(), any())).called(1);
+      contextStream.close();
     });
 
-    testWidgets('unregisters tile on unmount', (tester) async {
+    testWidgets('unregisters action on unmount', (tester) async {
+      final contextStream = PublishSubject<Map<String, dynamic>>();
+      when(() => client.contextEvents('ctx_dial_unreg')).thenAnswer((_) => contextStream.stream);
+      final ac = const ActionContext.willAppear(
+        action: 'com.test', context: 'ctx_dial_unreg', device: 'd1', event: 'willAppear',
+        payload: ActionPayload(type: ActionType.encoder),
+      );
+      when(() => client.activeContexts).thenReturn({'ctx_dial_unreg': ac});
+
       await tester.pumpWidget(harness(
         client: client,
         capture: capture,
@@ -378,6 +397,9 @@ void main() {
       ));
       await tester.pump();
 
+      contextStream.add(sdMsg('willAppear', <String, dynamic>{'settings': <String, dynamic>{}}));
+      await tester.pump();
+
       await tester.pumpWidget(harness(
         client: client,
         capture: capture,
@@ -385,30 +407,7 @@ void main() {
       ));
       await tester.pump();
 
-      verify(() => capture.unregisterTile('ctx_dial_unreg')).called(1);
-    });
-
-    testWidgets('sets feedback layout on willAppear when encoderLayout provided', (tester) async {
-      final contextStream = PublishSubject<Map<String, dynamic>>();
-      when(() => client.contextEvents('ctx_dial_layout')).thenAnswer((_) => contextStream.stream);
-
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        encoderLayout: 'assets/layouts/canvas.json',
-        children: [
-          StreamDeckEncoder(context: 'ctx_dial_layout', col: 0, child: const SizedBox()),
-        ],
-      ));
-      await tester.pump();
-
-      contextStream.add(sdMsg('willAppear', <String, dynamic>{'settings': <String, dynamic>{}}));
-      await tester.pump();
-
-      verify(
-        () => client.setFeedbackLayout(context: 'ctx_dial_layout', layout: 'assets/layouts/canvas.json'),
-      ).called(1);
-
+      verify(() => capture.unregisterAction('ctx_dial_unreg')).called(1);
       contextStream.close();
     });
 

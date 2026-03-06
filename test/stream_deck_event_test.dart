@@ -1,5 +1,5 @@
+import 'package:streamdeck_flutter/src/stream_deck_action_controller.dart';
 import 'package:streamdeck_flutter/src/stream_deck_event.dart';
-import 'package:streamdeck_flutter/src/stream_deck_plugin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -126,6 +126,8 @@ void main() {
           DialUpEvent() => 'dialUp',
           TouchTapEvent(:final position) => 'tap:$position',
           SendToPluginEvent(:final payload) => 'sendToPlugin:$payload',
+          WillAppearEvent(:final settings) => 'willAppear:$settings',
+          WillDisappearEvent() => 'willDisappear',
         };
       }
 

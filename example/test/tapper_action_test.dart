@@ -27,11 +27,12 @@ void stubDefaults(MockStreamDeckClient client, MockFrameCaptureService capture) 
   ).thenReturn(null);
   when(() => client.showAlert(context: any(named: 'context'))).thenReturn(null);
   when(() => client.contextEvents(any())).thenAnswer((_) => const Stream.empty());
+  when(() => client.activeContexts).thenReturn({});
 
-  when(() => capture.registerTile(any(), any())).thenReturn(null);
-  when(() => capture.unregisterTile(any())).thenReturn(null);
-  when(() => capture.startContinuousCapture(any())).thenReturn(null);
-  when(() => capture.stopContinuousCapture(any())).thenReturn(null);
+  when(() => capture.registerAction(any(), any())).thenReturn(null);
+  when(() => capture.unregisterAction(any())).thenReturn(null);
+  when(() => capture.startAnimating(any())).thenReturn(null);
+  when(() => capture.stopAnimating(any())).thenReturn(null);
   when(() => capture.markDirty(any())).thenReturn(null);
 }
 
@@ -94,6 +95,15 @@ void main() {
   setUpAll(() {
     registerFallbackValue(FakeUri());
     registerFallbackValue(GlobalKey());
+    registerFallbackValue(
+      const ActionContext.willAppear(
+        action: '',
+        context: '',
+        device: '',
+        event: 'willAppear',
+        payload: ActionPayload(),
+      ),
+    );
   });
 
   group('TapperAction keypad', () {

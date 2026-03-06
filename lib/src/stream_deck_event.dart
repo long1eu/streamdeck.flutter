@@ -1,10 +1,22 @@
 import 'dart:ui';
 
-/// Events emitted by a [StreamDeckTileController] for key and dial tiles.
+/// Events emitted by a [StreamDeckActionController] for key and dial actions.
 ///
 /// Use exhaustive `switch` on the sealed type to handle all variants.
 sealed class StreamDeckEvent {
   const StreamDeckEvent();
+}
+
+// --- Lifecycle events ---
+
+final class WillAppearEvent extends StreamDeckEvent {
+  const WillAppearEvent(this.settings);
+
+  final Map<String, dynamic> settings;
+}
+
+final class WillDisappearEvent extends StreamDeckEvent {
+  const WillDisappearEvent();
 }
 
 // --- Key events ---

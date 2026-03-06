@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:streamdeck_flutter/src/models.dart';
 
 final _log = Logger('FrameCapture');
 
@@ -14,16 +15,17 @@ class FrameCaptureService {
 
   final int maxFps;
 
-  final _frames = PublishSubject<TileFrame>();
+  final _frames = PublishSubject<ActionFrame>();
   bool _capturing = false;
   bool _disposed = false;
   bool _captureInProgress = false;
   Timer? _captureTimer;
 
   final _boundaries = <String, GlobalKey>{};
+  final _actionContexts = <String, ActionContext>{};
   final _frameHashes = <String, int>{};
   final _dirty = <String>{};
-  final _continuousTiles = <String>{};
+  final _animating = <String>{};
 
   // Periodic summary counters.
   int _frameCount = 0;
@@ -31,21 +33,24 @@ class FrameCaptureService {
   int _totalFrameUs = 0;
   DateTime _lastSummary = DateTime.now();
 
-  Stream<TileFrame> get frames => _frames.stream;
+  Stream<ActionFrame> get frames => _frames.stream;
 
-  void registerTile(String context, GlobalKey boundaryKey) {
-    _boundaries[context] = boundaryKey;
-    _frameHashes.remove(context);
-    _dirty.add(context);
-    _log.fine('registerTile: $context');
+  void registerAction(ActionContext actionContext, GlobalKey boundaryKey) {
+    final id = actionContext.context;
+    _boundaries[id] = boundaryKey;
+    _actionContexts[id] = actionContext;
+    _frameHashes.remove(id);
+    _dirty.add(id);
+    _log.fine('registerAction: $id (type=${actionContext.payload.type})');
   }
 
-  void unregisterTile(String context) {
+  void unregisterAction(String context) {
     _boundaries.remove(context);
+    _actionContexts.remove(context);
     _frameHashes.remove(context);
     _dirty.remove(context);
-    _continuousTiles.remove(context);
-    _log.fine('unregisterTile: $context');
+    _animating.remove(context);
+    _log.fine('unregisterAction: $context');
   }
 
   void markDirty(String context) {
@@ -72,12 +77,12 @@ class FrameCaptureService {
     _captureTimer = null;
   }
 
-  void startContinuousCapture(String context) {
-    _continuousTiles.add(context);
+  void startAnimating(String context) {
+    _animating.add(context);
   }
 
-  void stopContinuousCapture(String context) {
-    _continuousTiles.remove(context);
+  void stopAnimating(String context) {
+    _animating.remove(context);
   }
 
   void dispose() {
@@ -105,9 +110,9 @@ class FrameCaptureService {
   }
 
   Future<void> _doCaptureFrame() async {
-    // Determine which tiles to capture: dirty + continuous.
+    // Determine which actions to capture: dirty + animating.
     final targets = Set.of(_dirty);
-    for (final id in _continuousTiles) {
+    for (final id in _animating) {
       if (_boundaries.containsKey(id)) {
         targets.add(id);
       }
@@ -119,7 +124,7 @@ class FrameCaptureService {
 
     final now = DateTime.now();
     final sw = Stopwatch()..start();
-    final results = await Future.wait(targets.map(_captureTile));
+    final results = await Future.wait(targets.map(_captureAction));
 
     var sent = 0;
     var captureUs = 0;
@@ -140,7 +145,7 @@ class FrameCaptureService {
       'hash=${(hashUs / 1000).toStringAsFixed(1)}ms '
       'png=${(pngUs / 1000).toStringAsFixed(1)}ms '
       'sent=$sent/${targets.length} '
-      'tiles=${_boundaries.length}',
+      'actions=${_boundaries.length}',
     );
 
     _frameCount++;
@@ -148,7 +153,7 @@ class FrameCaptureService {
     _totalFrameUs += totalMs * 1000;
     if (now.difference(_lastSummary).inSeconds >= 10) {
       final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
-      _log.info('capture summary: $_frameCount frames, $_totalSent tiles sent, avg=${avgMs}ms/frame');
+      _log.info('capture summary: $_frameCount frames, $_totalSent actions sent, avg=${avgMs}ms/frame');
       _frameCount = 0;
       _totalSent = 0;
       _totalFrameUs = 0;
@@ -156,7 +161,7 @@ class FrameCaptureService {
     }
   }
 
-  Future<_FrameTiming?> _captureTile(String context) async {
+  Future<_FrameTiming?> _captureAction(String context) async {
     final key = _boundaries[context];
     if (key == null) {
       return null;
@@ -190,7 +195,7 @@ class FrameCaptureService {
     }
     _frameHashes[context] = hash;
 
-    // Only PNG-encode tiles that actually changed.
+    // Only PNG-encode actions that actually changed.
     sw.reset();
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
@@ -202,7 +207,7 @@ class FrameCaptureService {
 
     if (!_disposed) {
       final asUint8List = data.buffer.asUint8List();
-      _frames.add(TileFrame(context: context, bytes: asUint8List));
+      _frames.add(ActionFrame(context: context, bytes: asUint8List));
     }
     return _FrameTiming(capture: capture, hash: hashUs, png: png);
   }
@@ -227,8 +232,8 @@ class FrameCaptureService {
   }
 }
 
-class TileFrame {
-  const TileFrame({required this.context, required this.bytes});
+class ActionFrame {
+  const ActionFrame({required this.context, required this.bytes});
 
   final String context;
   final Uint8List bytes;
