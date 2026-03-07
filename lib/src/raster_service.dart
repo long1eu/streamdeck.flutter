@@ -8,20 +8,20 @@ import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/src/models.dart';
 
-final _log = Logger('FrameCapture');
+final _log = Logger('RasterService');
 
 class RasterService {
   RasterService({this.maxFps = 10});
 
   final int maxFps;
 
+  final _tasks = <String, RasterTask>{};
   final _frames = PublishSubject<RasterTask>();
+
   bool _capturing = false;
   bool _disposed = false;
   bool _captureInProgress = false;
   Timer? _captureTimer;
-
-  final _tasks = <String, RasterTask>{};
 
   // Periodic summary counters.
   int _frameCount = 0;
@@ -138,9 +138,7 @@ class RasterService {
     _totalFrameUs += totalMs * 1000;
 
     if (now.difference(_lastSummary).inSeconds >= 10) {
-      final avgMs = _frameCount > 0
-          ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1)
-          : '0.0';
+      final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
       _log.info(
         'capture summary: $_frameCount frames, '
         '$_totalSent actions sent, avg=${avgMs}ms/frame',
@@ -160,7 +158,6 @@ class RasterService {
 
     final boundary = _findBoundary(task.boundary);
     if (boundary == null) {
-      _tasks.remove(context);
       return null;
     }
 

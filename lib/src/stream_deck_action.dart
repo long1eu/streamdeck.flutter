@@ -23,9 +23,9 @@ class StreamDeckAction extends StatefulWidget {
     this.keypadChild,
     this.encoderChild,
   }) : assert(
-          keypadChild != null || encoderChild != null,
-          'At least one of keypadChild or encoderChild must be provided',
-        );
+         keypadChild != null || encoderChild != null,
+         'At least one of keypadChild or encoderChild must be provided',
+       );
 
   final ActionContext action;
   final bool animating;
@@ -82,9 +82,7 @@ class _StreamDeckActionState extends State<StreamDeckAction> {
     });
 
     if (widget.onSettings != null) {
-      _settingsSub = controller.settings.skip(1).listen(
-        widget.onSettings,
-      );
+      _settingsSub = controller.settings.skip(1).listen(widget.onSettings);
     }
 
     widget.onCreated?.call(controller);

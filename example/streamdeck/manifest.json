@@ -48,6 +48,29 @@
           "Image": "assets/imgs/action-icon"
         }
       ]
+    },
+    {
+      "UUID": "eu.long1.flutter.animation",
+      "Name": "Animation",
+      "Tooltip": "Animated key/dial with 8 styles. Press or tap to cycle. Dial rotate adjusts speed.",
+      "Icon": "assets/imgs/action-icon",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "assets/layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Adjust speed",
+          "Push": "Next animation",
+          "Touch": "Next animation"
+        }
+      },
+      "States": [
+        {
+          "Image": "assets/imgs/action-icon"
+        }
+      ]
     }
   ],
   "OS": [

@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 import 'package:streamdeck_flutter_example/actions.dart';
 import 'package:streamdeck_flutter_example/logger.dart';
+import 'package:streamdeck_flutter_example/widgets/animation_key.dart';
 import 'package:streamdeck_flutter_example/widgets/demo_animation_key.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 
@@ -71,6 +72,7 @@ class _ExampleApp extends StatelessWidget {
       builder: {
         actionTapper: (context, action) => TapperAction(action: action),
         actionDemo: (context, action) => _buildDemo(context, action),
+        actionAnimation: (context, action) => AnimationKey(action: action, defaultColor: _colorFor(action)),
       },
     );
   }
