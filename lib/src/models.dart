@@ -102,7 +102,7 @@ sealed class PluginSetup with _$PluginSetup {
 sealed class RasterTask with _$RasterTask {
   const factory RasterTask({
     required String context,
-    required GlobalKey boundry,
+    required GlobalKey boundary,
     @Default(-1) int hash,
     @Default(true) bool dirty,
     @Default(false) bool animating,

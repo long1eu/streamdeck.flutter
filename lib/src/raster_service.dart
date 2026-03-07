@@ -32,7 +32,7 @@ class RasterService {
   Stream<RasterTask> get frames => _frames.stream;
 
   void registerAction(ActionContext action, GlobalKey boundary) {
-    _tasks[action.context] = RasterTask(context: action.context, boundry: boundary);
+    _tasks[action.context] = RasterTask(context: action.context, boundary: boundary);
     _log.fine('registerAction: ${action.context} (type=${action.payload.type})');
   }
 
@@ -158,9 +158,8 @@ class RasterService {
       return null;
     }
 
-    final boundary = _findBoundary(task.boundry);
+    final boundary = _findBoundary(task.boundary);
     if (boundary == null) {
-      _log.warning('_captureAction: no boundary for $context, removing');
       _tasks.remove(context);
       return null;
     }

@@ -1189,7 +1189,7 @@ as Map<String, dynamic>,
 /// @nodoc
 mixin _$RasterTask {
 
- String get context; GlobalKey get boundry; int get hash; bool get dirty; bool get animating; List<int> get bytes;
+ String get context; GlobalKey get boundary; int get hash; bool get dirty; bool get animating; List<int> get bytes;
 /// Create a copy of RasterTask
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1202,7 +1202,7 @@ $RasterTaskCopyWith<RasterTask> get copyWith => _$RasterTaskCopyWithImpl<RasterT
 
 @override
 String toString() {
-  return 'RasterTask(context: $context, boundry: $boundry, hash: $hash, dirty: $dirty, animating: $animating, bytes: $bytes)';
+  return 'RasterTask(context: $context, boundary: $boundary, hash: $hash, dirty: $dirty, animating: $animating, bytes: $bytes)';
 }
 
 
@@ -1213,7 +1213,7 @@ abstract mixin class $RasterTaskCopyWith<$Res>  {
   factory $RasterTaskCopyWith(RasterTask value, $Res Function(RasterTask) _then) = _$RasterTaskCopyWithImpl;
 @useResult
 $Res call({
- String context, GlobalKey boundry, int hash, bool dirty, bool animating, List<int> bytes
+ String context, GlobalKey boundary, int hash, bool dirty, bool animating, List<int> bytes
 });
 
 
@@ -1230,10 +1230,10 @@ class _$RasterTaskCopyWithImpl<$Res>
 
 /// Create a copy of RasterTask
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? context = null,Object? boundry = null,Object? hash = null,Object? dirty = null,Object? animating = null,Object? bytes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? context = null,Object? boundary = null,Object? hash = null,Object? dirty = null,Object? animating = null,Object? bytes = null,}) {
   return _then(_self.copyWith(
 context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
-as String,boundry: null == boundry ? _self.boundry : boundry // ignore: cast_nullable_to_non_nullable
+as String,boundary: null == boundary ? _self.boundary : boundary // ignore: cast_nullable_to_non_nullable
 as GlobalKey,hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
 as int,dirty: null == dirty ? _self.dirty : dirty // ignore: cast_nullable_to_non_nullable
 as bool,animating: null == animating ? _self.animating : animating // ignore: cast_nullable_to_non_nullable
@@ -1320,10 +1320,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String context,  GlobalKey boundry,  int hash,  bool dirty,  bool animating,  List<int> bytes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String context,  GlobalKey boundary,  int hash,  bool dirty,  bool animating,  List<int> bytes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RasterTask() when $default != null:
-return $default(_that.context,_that.boundry,_that.hash,_that.dirty,_that.animating,_that.bytes);case _:
+return $default(_that.context,_that.boundary,_that.hash,_that.dirty,_that.animating,_that.bytes);case _:
   return orElse();
 
 }
@@ -1341,10 +1341,10 @@ return $default(_that.context,_that.boundry,_that.hash,_that.dirty,_that.animati
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String context,  GlobalKey boundry,  int hash,  bool dirty,  bool animating,  List<int> bytes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String context,  GlobalKey boundary,  int hash,  bool dirty,  bool animating,  List<int> bytes)  $default,) {final _that = this;
 switch (_that) {
 case _RasterTask():
-return $default(_that.context,_that.boundry,_that.hash,_that.dirty,_that.animating,_that.bytes);}
+return $default(_that.context,_that.boundary,_that.hash,_that.dirty,_that.animating,_that.bytes);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1358,10 +1358,10 @@ return $default(_that.context,_that.boundry,_that.hash,_that.dirty,_that.animati
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String context,  GlobalKey boundry,  int hash,  bool dirty,  bool animating,  List<int> bytes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String context,  GlobalKey boundary,  int hash,  bool dirty,  bool animating,  List<int> bytes)?  $default,) {final _that = this;
 switch (_that) {
 case _RasterTask() when $default != null:
-return $default(_that.context,_that.boundry,_that.hash,_that.dirty,_that.animating,_that.bytes);case _:
+return $default(_that.context,_that.boundary,_that.hash,_that.dirty,_that.animating,_that.bytes);case _:
   return null;
 
 }
@@ -1373,11 +1373,11 @@ return $default(_that.context,_that.boundry,_that.hash,_that.dirty,_that.animati
 
 
 class _RasterTask implements RasterTask {
-  const _RasterTask({required this.context, required this.boundry, this.hash = -1, this.dirty = true, this.animating = false, final  List<int> bytes = const []}): _bytes = bytes;
+  const _RasterTask({required this.context, required this.boundary, this.hash = -1, this.dirty = true, this.animating = false, final  List<int> bytes = const []}): _bytes = bytes;
   
 
 @override final  String context;
-@override final  GlobalKey boundry;
+@override final  GlobalKey boundary;
 @override@JsonKey() final  int hash;
 @override@JsonKey() final  bool dirty;
 @override@JsonKey() final  bool animating;
@@ -1401,7 +1401,7 @@ _$RasterTaskCopyWith<_RasterTask> get copyWith => __$RasterTaskCopyWithImpl<_Ras
 
 @override
 String toString() {
-  return 'RasterTask(context: $context, boundry: $boundry, hash: $hash, dirty: $dirty, animating: $animating, bytes: $bytes)';
+  return 'RasterTask(context: $context, boundary: $boundary, hash: $hash, dirty: $dirty, animating: $animating, bytes: $bytes)';
 }
 
 
@@ -1412,7 +1412,7 @@ abstract mixin class _$RasterTaskCopyWith<$Res> implements $RasterTaskCopyWith<$
   factory _$RasterTaskCopyWith(_RasterTask value, $Res Function(_RasterTask) _then) = __$RasterTaskCopyWithImpl;
 @override @useResult
 $Res call({
- String context, GlobalKey boundry, int hash, bool dirty, bool animating, List<int> bytes
+ String context, GlobalKey boundary, int hash, bool dirty, bool animating, List<int> bytes
 });
 
 
@@ -1429,10 +1429,10 @@ class __$RasterTaskCopyWithImpl<$Res>
 
 /// Create a copy of RasterTask
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? context = null,Object? boundry = null,Object? hash = null,Object? dirty = null,Object? animating = null,Object? bytes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? context = null,Object? boundary = null,Object? hash = null,Object? dirty = null,Object? animating = null,Object? bytes = null,}) {
   return _then(_RasterTask(
 context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
-as String,boundry: null == boundry ? _self.boundry : boundry // ignore: cast_nullable_to_non_nullable
+as String,boundary: null == boundary ? _self.boundary : boundary // ignore: cast_nullable_to_non_nullable
 as GlobalKey,hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
 as int,dirty: null == dirty ? _self.dirty : dirty // ignore: cast_nullable_to_non_nullable
 as bool,animating: null == animating ? _self.animating : animating // ignore: cast_nullable_to_non_nullable
