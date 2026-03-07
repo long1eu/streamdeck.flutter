@@ -12,13 +12,13 @@ import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
 
 class MockStreamDeckClient extends Mock implements StreamDeckClient {}
 
-class MockFrameCaptureService extends Mock implements FrameCaptureService {}
+class MockRasterService extends Mock implements RasterService {}
 
 class MockHttpClient extends Mock implements http.Client {}
 
 class FakeUri extends Fake implements Uri {}
 
-void stubDefaults(MockStreamDeckClient client, MockFrameCaptureService capture) {
+void stubDefaults(MockStreamDeckClient client, MockRasterService capture) {
   when(
     () => client.setSettings(
       context: any(named: 'context'),
@@ -39,13 +39,13 @@ void stubDefaults(MockStreamDeckClient client, MockFrameCaptureService capture) 
 Widget harness({
   required ActionContext action,
   required MockStreamDeckClient client,
-  required MockFrameCaptureService capture,
+  required MockRasterService capture,
   http.Client? httpClient,
 }) {
   return MaterialApp(
     home: StreamDeckScope(
       client: client,
-      captureService: capture,
+      raster: capture,
       layout: const StreamDeckLayout.sdPlus(),
       child: SizedBox(
         width: 800,
@@ -59,14 +59,14 @@ Widget harness({
 }
 
 ActionContext keypadAction({
-  String contextId = 'key_0_0',
+  String instanceId = 'key_0_0',
   int col = 0,
   int row = 0,
   Map<String, dynamic> settings = const {},
 }) {
   return ActionContext.willAppear(
     action: 'eu.long1.flutter.tapper',
-    context: contextId,
+    context: instanceId,
     device: 'FAKE',
     event: 'willAppear',
     payload: ActionPayload(
@@ -77,10 +77,10 @@ ActionContext keypadAction({
   );
 }
 
-ActionContext encoderAction({String contextId = 'enc_0', int col = 0, Map<String, dynamic> settings = const {}}) {
+ActionContext encoderAction({String instanceId = 'enc_0', int col = 0, Map<String, dynamic> settings = const {}}) {
   return ActionContext.willAppear(
     action: 'eu.long1.flutter.tapper',
-    context: contextId,
+    context: instanceId,
     device: 'FAKE',
     event: 'willAppear',
     payload: ActionPayload(
@@ -108,12 +108,12 @@ void main() {
 
   group('TapperAction keypad', () {
     late MockStreamDeckClient client;
-    late MockFrameCaptureService capture;
+    late MockRasterService capture;
     late MockHttpClient httpClient;
 
     setUp(() {
       client = MockStreamDeckClient();
-      capture = MockFrameCaptureService();
+      capture = MockRasterService();
       httpClient = MockHttpClient();
       stubDefaults(client, capture);
 
@@ -187,13 +187,13 @@ void main() {
 
   group('TapperAction encoder', () {
     late MockStreamDeckClient client;
-    late MockFrameCaptureService capture;
+    late MockRasterService capture;
     late MockHttpClient httpClient;
     late PublishSubject<Map<String, dynamic>> contextStream;
 
     setUp(() {
       client = MockStreamDeckClient();
-      capture = MockFrameCaptureService();
+      capture = MockRasterService();
       httpClient = MockHttpClient();
       contextStream = PublishSubject<Map<String, dynamic>>();
       stubDefaults(client, capture);

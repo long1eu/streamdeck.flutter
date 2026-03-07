@@ -13,11 +13,11 @@ ActionContext _fakeContext(String id) {
 }
 
 void main() {
-  group('FrameCaptureService registration and dirty tracking', () {
-    late FrameCaptureService service;
+  group('RasterService registration and dirty tracking', () {
+    late RasterService service;
 
     setUp(() {
-      service = FrameCaptureService();
+      service = RasterService();
     });
 
     tearDown(() {
@@ -71,7 +71,7 @@ void main() {
     });
 
     test('dispose prevents further frame emission', () async {
-      final frames = <ActionFrame>[];
+      final frames = <RasterTask>[];
       service.frames.listen(frames.add);
       service.dispose();
 

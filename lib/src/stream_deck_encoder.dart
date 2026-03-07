@@ -1,18 +1,17 @@
 part of '../streamdeck_flutter.dart';
 
-class StreamDeckEncoder extends StatefulWidget {
+class StreamDeckEncoder extends StatefulWidget implements ActionWidget {
   const StreamDeckEncoder({
     super.key,
-    required this.context,
-    required this.col,
     this.animating = false,
+    required this.action,
     this.onCreated,
     required this.child,
   });
 
-  final String context;
-  final int col;
   final bool animating;
+  @override
+  final ActionContext action;
   final ValueChanged<StreamDeckActionController>? onCreated;
   final Widget child;
 
@@ -22,9 +21,6 @@ class StreamDeckEncoder extends StatefulWidget {
 
 class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckActionRegistrationMixin {
   @override
-  String get actionContextId => widget.context;
-
-  @override
   bool get actionAnimating => widget.animating;
 
   @override
@@ -33,11 +29,10 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckA
   @override
   void initState() {
     super.initState();
-
     ensureController().events.listen((event) {
       if (event is WillAppearEvent) {
         scope?.client.setFeedbackLayout(
-          context: widget.context,
+          context: widget.action.context,
           layout: 'assets/layouts/canvas.json',
         );
       }
@@ -53,15 +48,14 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckA
   @override
   Widget build(BuildContext context) {
     final l = layout;
+    final col = widget.action.payload.coordinates.column;
     return Positioned(
-      left: widget.col * l.touchSlotWidth,
+      left: col * l.touchSlotWidth,
       top: l.touchTop,
       width: l.touchSlotWidth,
       height: l.touchHeight,
       child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          size: Size(l.touchSlotWidth, l.touchHeight),
-        ),
+        data: MediaQuery.of(context).copyWith(size: Size(l.touchSlotWidth, l.touchHeight)),
         child: RepaintBoundary(key: boundaryKey, child: widget.child),
       ),
     );

@@ -1,20 +1,17 @@
 part of '../streamdeck_flutter.dart';
 
-class StreamDeckKeypad extends StatefulWidget {
+class StreamDeckKeypad extends StatefulWidget implements ActionWidget {
   const StreamDeckKeypad({
     super.key,
-    required this.context,
-    required this.column,
-    required this.row,
+    required this.action,
     this.animating = false,
     this.onCreated,
     required this.child,
   });
 
-  final String context;
-  final int column;
-  final int row;
   final bool animating;
+  @override
+  final ActionContext action;
   final ValueChanged<StreamDeckActionController>? onCreated;
   final Widget child;
 
@@ -25,9 +22,6 @@ class StreamDeckKeypad extends StatefulWidget {
 class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckActionRegistrationMixin {
   static int _nextPointer = 1;
   int? _activePointer;
-
-  @override
-  String get actionContextId => widget.context;
 
   @override
   bool get actionAnimating => widget.animating;
@@ -59,7 +53,7 @@ class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckAct
     }
     final pointer = _nextPointer++;
     _activePointer = pointer;
-    final center = layout.keyCenter(widget.column, widget.row);
+    final center = layout.keyCenter(widget.action.payload.coordinates.column, widget.action.payload.coordinates.row);
     final event = PointerDownEvent(pointer: pointer, position: center, kind: PointerDeviceKind.touch);
     GestureBinding.instance.handlePointerEvent(event);
     markDirty();
@@ -71,7 +65,7 @@ class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckAct
       return;
     }
     _activePointer = null;
-    final center = layout.keyCenter(widget.column, widget.row);
+    final center = layout.keyCenter(widget.action.payload.coordinates.column, widget.action.payload.coordinates.row);
     final event = PointerUpEvent(pointer: pointer, position: center, kind: PointerDeviceKind.touch);
     GestureBinding.instance.handlePointerEvent(event);
     markDirty();
@@ -80,16 +74,14 @@ class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckAct
   @override
   Widget build(BuildContext context) {
     final l = layout;
-    final origin = l.keyOrigin(widget.column, widget.row);
+    final origin = l.keyOrigin(widget.action.payload.coordinates.column, widget.action.payload.coordinates.row);
     return Positioned(
       left: origin.dx,
       top: origin.dy,
       width: l.keySize,
       height: l.keySize,
       child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          size: Size(l.keySize, l.keySize),
-        ),
+        data: MediaQuery.of(context).copyWith(size: Size(l.keySize, l.keySize)),
         child: RepaintBoundary(key: boundaryKey, child: widget.child),
       ),
     );

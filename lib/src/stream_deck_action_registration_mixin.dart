@@ -1,21 +1,25 @@
-
 part of '../streamdeck_flutter.dart';
 
-mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
+abstract class ActionWidget extends StatefulWidget {
+  ActionContext get action;
+}
+
+mixin _StreamDeckActionRegistrationMixin<T extends ActionWidget> on State<T> {
   final GlobalKey boundaryKey = GlobalKey();
   StreamSubscription<Map<String, dynamic>>? _sub;
-  String? contextId;
+
+  String? instanceId;
   StreamDeckScope? scope;
   StreamDeckActionController? actionController;
   bool _controllerDelivered = false;
-
-  String get actionContextId;
 
   bool get actionAnimating;
 
   ValueChanged<StreamDeckActionController>? get onActionCreated;
 
   StreamDeckLayout get layout => scope!.layout;
+
+  StreamDeckClient get client => scope!.client;
 
   void onActionEvent(Map<String, dynamic> msg) {
     final event = msg['event'] as String?;
@@ -80,15 +84,21 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
   }
 
   void didUpdateActionAnimating(bool oldAnimating) {
-    if (oldAnimating == actionAnimating) return;
-    final id = contextId;
-    if (id == null) return;
-    final capture = scope?.captureService;
-    if (capture == null) return;
+    if (oldAnimating == actionAnimating) {
+      return;
+    }
+    final id = instanceId;
+    if (id == null) {
+      return;
+    }
+
+    if (scope?.raster == null) {
+      return;
+    }
     if (actionAnimating) {
-      capture.startAnimating(id);
+      scope!.raster.startAnimating(id);
     } else {
-      capture.stopAnimating(id);
+      scope!.raster.stopAnimating(id);
     }
   }
 
@@ -110,37 +120,34 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
     if (s == null) {
       return;
     }
-    final newId = actionContextId;
-    if (newId == contextId) {
+    final newContext = widget.action.context;
+    if (newContext == instanceId) {
       return;
     }
     unregister();
-    contextId = newId;
-    _sub = s.client.contextEvents(newId).listen(onActionEvent);
-    final actionContext = s.client.activeContexts[newId];
+    instanceId = newContext;
+    _sub = s.client.contextEvents(newContext).listen(onActionEvent);
+    final actionContext = s.client.activeContexts[newContext];
     if (actionContext != null) {
-      s.captureService.registerAction(actionContext, boundaryKey);
+      scope!.raster.registerAction(actionContext, boundaryKey);
     }
     if (actionAnimating) {
-      s.captureService.startAnimating(newId);
+      scope!.raster.startAnimating(newContext);
     }
   }
 
   void unregister() {
     _sub?.cancel();
     _sub = null;
-    if (contextId != null) {
-      scope?.captureService.unregisterAction(contextId!);
-      contextId = null;
+    if (instanceId != null) {
+      scope?.raster.unregisterAction(instanceId!);
+      instanceId = null;
     }
   }
 
   void markDirty() {
-    final id = contextId;
-    if (id == null) {
-      return;
-    }
-    final capture = scope?.captureService;
+    final id = widget.action.context;
+    final capture = scope?.raster;
     if (capture == null) {
       return;
     }

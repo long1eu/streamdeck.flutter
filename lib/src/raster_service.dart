@@ -10,22 +10,18 @@ import 'package:streamdeck_flutter/src/models.dart';
 
 final _log = Logger('FrameCapture');
 
-class FrameCaptureService {
-  FrameCaptureService({this.maxFps = 10});
+class RasterService {
+  RasterService({this.maxFps = 10});
 
   final int maxFps;
 
-  final _frames = PublishSubject<ActionFrame>();
+  final _frames = PublishSubject<RasterTask>();
   bool _capturing = false;
   bool _disposed = false;
   bool _captureInProgress = false;
   Timer? _captureTimer;
 
-  final _boundaries = <String, GlobalKey>{};
-  final _actionContexts = <String, ActionContext>{};
-  final _frameHashes = <String, int>{};
-  final _dirty = <String>{};
-  final _animating = <String>{};
+  final _tasks = <String, RasterTask>{};
 
   // Periodic summary counters.
   int _frameCount = 0;
@@ -33,39 +29,35 @@ class FrameCaptureService {
   int _totalFrameUs = 0;
   DateTime _lastSummary = DateTime.now();
 
-  Stream<ActionFrame> get frames => _frames.stream;
+  Stream<RasterTask> get frames => _frames.stream;
 
-  void registerAction(ActionContext actionContext, GlobalKey boundaryKey) {
-    final id = actionContext.context;
-    _boundaries[id] = boundaryKey;
-    _actionContexts[id] = actionContext;
-    _frameHashes.remove(id);
-    _dirty.add(id);
-    _log.fine('registerAction: $id (type=${actionContext.payload.type})');
+  void registerAction(ActionContext action, GlobalKey boundary) {
+    _tasks[action.context] = RasterTask(context: action.context, boundry: boundary);
+    _log.fine('registerAction: ${action.context} (type=${action.payload.type})');
   }
 
   void unregisterAction(String context) {
-    _boundaries.remove(context);
-    _actionContexts.remove(context);
-    _frameHashes.remove(context);
-    _dirty.remove(context);
-    _animating.remove(context);
+    _tasks.remove(context);
     _log.fine('unregisterAction: $context');
   }
 
   void markDirty(String context) {
-    if (!_boundaries.containsKey(context)) {
+    final RasterTask? task = _tasks[context];
+    if (task == null) {
       return;
     }
-    _dirty.add(context);
+
+    _tasks.update(context, (value) => value.copyWith(dirty: true));
   }
 
   void markAllDirty() {
-    _dirty.addAll(_boundaries.keys);
+    _tasks.updateAll((_, value) => value.copyWith(dirty: true));
   }
 
   void start() {
-    if (_capturing) return;
+    if (_capturing) {
+      return;
+    }
     _capturing = true;
     final interval = Duration(milliseconds: 1000 ~/ maxFps);
     _captureTimer = Timer.periodic(interval, (_) => _captureFrame());
@@ -78,11 +70,15 @@ class FrameCaptureService {
   }
 
   void startAnimating(String context) {
-    _animating.add(context);
+    if (_tasks.containsKey(context)) {
+      _tasks.update(context, (value) => value.copyWith(animating: true));
+    }
   }
 
   void stopAnimating(String context) {
-    _animating.remove(context);
+    if (_tasks.containsKey(context)) {
+      _tasks.update(context, (value) => value.copyWith(animating: false));
+    }
   }
 
   void dispose() {
@@ -92,7 +88,9 @@ class FrameCaptureService {
   }
 
   Future<void> _captureFrame() async {
-    if (_captureInProgress || !_capturing) return;
+    if (_captureInProgress || !_capturing) {
+      return;
+    }
     _captureInProgress = true;
     try {
       // Timeout prevents a stuck toImage/toByteData from blocking
@@ -110,50 +108,43 @@ class FrameCaptureService {
   }
 
   Future<void> _doCaptureFrame() async {
-    // Determine which actions to capture: dirty + animating.
-    final targets = Set.of(_dirty);
-    for (final id in _animating) {
-      if (_boundaries.containsKey(id)) {
-        targets.add(id);
+    // Mark animating actions as dirty so they're always captured.
+    for (final entry in _tasks.entries) {
+      if (entry.value.animating) {
+        _tasks[entry.key] = entry.value.copyWith(dirty: true);
       }
     }
+
+    final targets = _tasks.values.where((task) => task.dirty).toList();
     if (targets.isEmpty) {
       return;
     }
-    _dirty.removeAll(targets);
 
     final now = DateTime.now();
     final sw = Stopwatch()..start();
-    final results = await Future.wait(targets.map(_captureAction));
-
-    var sent = 0;
-    var captureUs = 0;
-    var hashUs = 0;
-    var pngUs = 0;
-    for (final t in results) {
-      if (t != null) {
-        sent++;
-        captureUs += t.capture;
-        hashUs += t.hash;
-        pngUs += t.png;
-      }
-    }
-    final totalMs = sw.elapsedMilliseconds;
-    _log.fine(
-      'frame: ${totalMs}ms '
-      'capture=${(captureUs / 1000).toStringAsFixed(1)}ms '
-      'hash=${(hashUs / 1000).toStringAsFixed(1)}ms '
-      'png=${(pngUs / 1000).toStringAsFixed(1)}ms '
-      'sent=$sent/${targets.length} '
-      'actions=${_boundaries.length}',
-    );
-
     _frameCount++;
-    _totalSent += sent;
+
+    // Clear dirty flag before capture.
+    for (final task in targets) {
+      _tasks.update(task.context, (v) => v.copyWith(dirty: false));
+    }
+
+    final contextIds = targets.map((task) => task.context).toList();
+    for (final id in contextIds) {
+      await _captureAction(id);
+    }
+
+    final totalMs = sw.elapsedMilliseconds;
     _totalFrameUs += totalMs * 1000;
+
     if (now.difference(_lastSummary).inSeconds >= 10) {
-      final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
-      _log.info('capture summary: $_frameCount frames, $_totalSent actions sent, avg=${avgMs}ms/frame');
+      final avgMs = _frameCount > 0
+          ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1)
+          : '0.0';
+      _log.info(
+        'capture summary: $_frameCount frames, '
+        '$_totalSent actions sent, avg=${avgMs}ms/frame',
+      );
       _frameCount = 0;
       _totalSent = 0;
       _totalFrameUs = 0;
@@ -161,21 +152,22 @@ class FrameCaptureService {
     }
   }
 
-  Future<_FrameTiming?> _captureAction(String context) async {
-    final key = _boundaries[context];
-    if (key == null) {
+  Future<FrameTiming?> _captureAction(String context) async {
+    final task = _tasks[context];
+    if (task == null) {
       return null;
     }
 
-    final boundary = _findBoundary(key);
+    final boundary = _findBoundary(task.boundry);
     if (boundary == null) {
-      _frameHashes.remove(context);
+      _log.warning('_captureAction: no boundary for $context, removing');
+      _tasks.remove(context);
       return null;
     }
 
     final sw = Stopwatch()..start();
     final image = await boundary.toImage(pixelRatio: 2.0);
-    final capture = sw.elapsedMicroseconds;
+    final capture$ = sw.elapsedMicroseconds;
 
     // Hash raw RGBA to detect changes cheaply.
     sw.reset();
@@ -187,19 +179,20 @@ class FrameCaptureService {
 
     final rawBytes = rawData.buffer.asUint8List();
     final hash = hashBytes(rawBytes);
-    final hashUs = sw.elapsedMicroseconds;
+    final hash$ = sw.elapsedMicroseconds;
 
-    if (_frameHashes[context] == hash) {
+    if (_tasks[context]?.hash == hash) {
       image.dispose();
       return null;
     }
-    _frameHashes[context] = hash;
+
+    _tasks.update(context, (value) => value.copyWith(hash: hash));
 
     // Only PNG-encode actions that actually changed.
     sw.reset();
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
-    final png = sw.elapsedMicroseconds;
+    final png$ = sw.elapsedMicroseconds;
 
     if (data == null) {
       return null;
@@ -207,9 +200,11 @@ class FrameCaptureService {
 
     if (!_disposed) {
       final asUint8List = data.buffer.asUint8List();
-      _frames.add(ActionFrame(context: context, bytes: asUint8List));
+      _tasks.update(context, (value) => value.copyWith(bytes: asUint8List));
+      _totalSent++;
+      _frames.add(_tasks[context]!);
     }
-    return _FrameTiming(capture: capture, hash: hashUs, png: png);
+    return FrameTiming(capture: capture$, hash: hash$, png: png$);
   }
 
   /// FNV-1a hash for change detection.
@@ -227,22 +222,9 @@ class FrameCaptureService {
 
   static RenderRepaintBoundary? _findBoundary(GlobalKey key) {
     final context = key.currentContext;
-    if (context == null) return null;
+    if (context == null) {
+      return null;
+    }
     return context.findRenderObject() as RenderRepaintBoundary?;
   }
-}
-
-class ActionFrame {
-  const ActionFrame({required this.context, required this.bytes});
-
-  final String context;
-  final Uint8List bytes;
-}
-
-class _FrameTiming {
-  const _FrameTiming({required this.capture, required this.hash, required this.png});
-
-  final int capture;
-  final int hash;
-  final int png;
 }

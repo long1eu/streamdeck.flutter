@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'models.freezed.dart';
@@ -95,4 +96,27 @@ sealed class PluginSetup with _$PluginSetup {
   }
 
   factory PluginSetup.fromJson(Map<String, dynamic> json) => _$PluginSetupFromJson(json);
+}
+
+@freezed
+sealed class RasterTask with _$RasterTask {
+  const factory RasterTask({
+    required String context,
+    required GlobalKey boundry,
+    @Default(-1) int hash,
+    @Default(true) bool dirty,
+    @Default(false) bool animating,
+    @Default([]) List<int> bytes,
+  }) = _RasterTask;
+}
+
+@freezed
+sealed class FrameTiming with _$FrameTiming {
+  const factory FrameTiming({required int capture, required int hash, required int png}) = _FrameTiming;
+
+  const FrameTiming._();
+
+  FrameTiming operator +(FrameTiming other) {
+    return FrameTiming(capture: capture + other.capture, hash: hash + other.hash, png: png + other.png);
+  }
 }

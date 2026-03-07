@@ -8,11 +8,11 @@ import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 class MockStreamDeckClient extends Mock implements StreamDeckClient {}
 
-class MockFrameCaptureService extends Mock implements FrameCaptureService {}
+class MockRasterService extends Mock implements RasterService {}
 
 const _layout = StreamDeckLayout.sdPlus();
 
-void stubDefaults(MockStreamDeckClient client, MockFrameCaptureService capture) {
+void stubDefaults(MockStreamDeckClient client, MockRasterService capture) {
   when(() => client.contextEvents(any())).thenAnswer((_) => const Stream.empty());
   when(() => client.activeContexts).thenReturn({});
   when(() => capture.registerAction(any(), any())).thenReturn(null);
@@ -24,14 +24,14 @@ void stubDefaults(MockStreamDeckClient client, MockFrameCaptureService capture) 
 
 Widget harness({
   required MockStreamDeckClient client,
-  required MockFrameCaptureService capture,
+  required MockRasterService capture,
   StreamDeckLayout layout = _layout,
   required List<Widget> children,
 }) {
   return MaterialApp(
     home: StreamDeckScope(
       client: client,
-      captureService: capture,
+      raster: capture,
       layout: layout,
       child: SizedBox(
         width: layout.canvasWidth,
@@ -47,6 +47,29 @@ Map<String, dynamic> sdMsg(String event, [Map<String, dynamic>? payload]) {
     'event': event,
     if (payload != null) 'payload': payload,
   };
+}
+
+ActionContext _keyAction(String contextId, {int col = 0, int row = 0}) {
+  return ActionContext.willAppear(
+    action: 'com.test',
+    context: contextId,
+    device: 'd1',
+    event: 'willAppear',
+    payload: ActionPayload(coordinates: ActionCoordinates(column: col, row: row)),
+  );
+}
+
+ActionContext _encoderAction(String contextId, {int col = 0}) {
+  return ActionContext.willAppear(
+    action: 'com.test',
+    context: contextId,
+    device: 'd1',
+    event: 'willAppear',
+    payload: ActionPayload(
+      type: ActionType.encoder,
+      coordinates: ActionCoordinates(column: col),
+    ),
+  );
 }
 
 void main() {
@@ -65,11 +88,11 @@ void main() {
 
   group('StreamDeckScope', () {
     late MockStreamDeckClient client;
-    late MockFrameCaptureService capture;
+    late MockRasterService capture;
 
     setUp(() {
       client = MockStreamDeckClient();
-      capture = MockFrameCaptureService();
+      capture = MockRasterService();
     });
 
     testWidgets('of returns the scope from ancestor', (tester) async {
@@ -78,7 +101,7 @@ void main() {
         MaterialApp(
           home: StreamDeckScope(
             client: client,
-            captureService: capture,
+            raster: capture,
             layout: _layout,
             child: Builder(
               builder: (context) {
@@ -91,7 +114,7 @@ void main() {
       );
 
       expect(foundScope.client, same(client));
-      expect(foundScope.captureService, same(capture));
+      expect(foundScope.raster, same(capture));
     });
 
     testWidgets('of asserts when no scope in tree', (tester) async {
@@ -112,28 +135,28 @@ void main() {
     test('updateShouldNotify returns true when client changes', () {
       final client2 = MockStreamDeckClient();
       final oldWidget =
-          StreamDeckScope(client: client, captureService: capture, layout: _layout, child: const SizedBox());
+          StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
       final newWidget =
-          StreamDeckScope(client: client2, captureService: capture, layout: _layout, child: const SizedBox());
+          StreamDeckScope(client: client2, raster: capture, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isTrue);
     });
 
-    test('updateShouldNotify returns true when captureService changes', () {
-      final capture2 = MockFrameCaptureService();
+    test('updateShouldNotify returns true when raster changes', () {
+      final capture2 = MockRasterService();
       final oldWidget =
-          StreamDeckScope(client: client, captureService: capture, layout: _layout, child: const SizedBox());
+          StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
       final newWidget =
-          StreamDeckScope(client: client, captureService: capture2, layout: _layout, child: const SizedBox());
+          StreamDeckScope(client: client, raster: capture2, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isTrue);
     });
 
     test('updateShouldNotify returns false when nothing changes', () {
       final oldWidget =
-          StreamDeckScope(client: client, captureService: capture, layout: _layout, child: const SizedBox());
+          StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
       final newWidget =
-          StreamDeckScope(client: client, captureService: capture, layout: _layout, child: const SizedBox());
+          StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isFalse);
     });
@@ -141,11 +164,11 @@ void main() {
 
   group('StreamDeckKey', () {
     late MockStreamDeckClient client;
-    late MockFrameCaptureService capture;
+    late MockRasterService capture;
 
     setUp(() {
       client = MockStreamDeckClient();
-      capture = MockFrameCaptureService();
+      capture = MockRasterService();
       stubDefaults(client, capture);
     });
 
@@ -155,9 +178,7 @@ void main() {
         capture: capture,
         children: [
           StreamDeckKeypad(
-            context: 'ctx_key',
-            column: 2,
-            row: 1,
+            action: _keyAction('ctx_key', col: 2, row: 1),
             child: const ColoredBox(color: Colors.red),
           ),
         ],
@@ -172,7 +193,7 @@ void main() {
       expect(positioned.height, _layout.keySize);
     });
 
-    testWidgets('registers action with FrameCaptureService on willAppear', (tester) async {
+    testWidgets('registers action with RasterService on willAppear', (tester) async {
       final contextStream = PublishSubject<Map<String, dynamic>>();
       when(() => client.contextEvents('ctx_key_reg')).thenAnswer((_) => contextStream.stream);
       final ac = const ActionContext.willAppear(
@@ -184,7 +205,7 @@ void main() {
         client: client,
         capture: capture,
         children: [
-          StreamDeckKeypad(context: 'ctx_key_reg', column: 0, row: 0, child: const SizedBox()),
+          StreamDeckKeypad(action: _keyAction('ctx_key_reg'), child: const SizedBox()),
         ],
       ));
       await tester.pump();
@@ -208,7 +229,7 @@ void main() {
         client: client,
         capture: capture,
         children: [
-          StreamDeckKeypad(context: 'ctx_key_unreg', column: 0, row: 0, child: const SizedBox()),
+          StreamDeckKeypad(action: _keyAction('ctx_key_unreg'), child: const SizedBox()),
         ],
       ));
       await tester.pump();
@@ -237,9 +258,7 @@ void main() {
         capture: capture,
         children: [
           StreamDeckKeypad(
-            context: 'ctx_key_evt',
-            column: 0,
-            row: 0,
+            action: _keyAction('ctx_key_evt'),
             onCreated: (c) => controller = c,
             child: const SizedBox(),
           ),
@@ -272,9 +291,7 @@ void main() {
         capture: capture,
         children: [
           StreamDeckKeypad(
-            context: 'ctx_key_up',
-            column: 0,
-            row: 0,
+            action: _keyAction('ctx_key_up'),
             onCreated: (c) => controller = c,
             child: const SizedBox(),
           ),
@@ -307,9 +324,7 @@ void main() {
         capture: capture,
         children: [
           StreamDeckKeypad(
-            context: 'ctx_key_created',
-            column: 0,
-            row: 0,
+            action: _keyAction('ctx_key_created'),
             onCreated: (c) => controller = c,
             child: const SizedBox(),
           ),
@@ -329,11 +344,11 @@ void main() {
 
   group('StreamDeckDial', () {
     late MockStreamDeckClient client;
-    late MockFrameCaptureService capture;
+    late MockRasterService capture;
 
     setUp(() {
       client = MockStreamDeckClient();
-      capture = MockFrameCaptureService();
+      capture = MockRasterService();
       stubDefaults(client, capture);
     });
 
@@ -342,7 +357,7 @@ void main() {
         client: client,
         capture: capture,
         children: [
-          StreamDeckEncoder(context: 'ctx_dial', col: 2, child: const ColoredBox(color: Colors.blue)),
+          StreamDeckEncoder(action: _encoderAction('ctx_dial', col: 2), child: const ColoredBox(color: Colors.blue)),
         ],
       ));
       await tester.pump();
@@ -354,7 +369,7 @@ void main() {
       expect(positioned.height, _layout.touchHeight);
     });
 
-    testWidgets('registers action with FrameCaptureService on willAppear', (tester) async {
+    testWidgets('registers action with RasterService on willAppear', (tester) async {
       final contextStream = PublishSubject<Map<String, dynamic>>();
       when(() => client.contextEvents('ctx_dial_reg')).thenAnswer((_) => contextStream.stream);
       final ac = const ActionContext.willAppear(
@@ -367,7 +382,7 @@ void main() {
         client: client,
         capture: capture,
         children: [
-          StreamDeckEncoder(context: 'ctx_dial_reg', col: 0, child: const SizedBox()),
+          StreamDeckEncoder(action: _encoderAction('ctx_dial_reg'), child: const SizedBox()),
         ],
       ));
       await tester.pump();
@@ -392,7 +407,7 @@ void main() {
         client: client,
         capture: capture,
         children: [
-          StreamDeckEncoder(context: 'ctx_dial_unreg', col: 0, child: const SizedBox()),
+          StreamDeckEncoder(action: _encoderAction('ctx_dial_unreg'), child: const SizedBox()),
         ],
       ));
       await tester.pump();
@@ -421,8 +436,7 @@ void main() {
         capture: capture,
         children: [
           StreamDeckEncoder(
-            context: 'ctx_dial_rot',
-            col: 0,
+            action: _encoderAction('ctx_dial_rot'),
             onCreated: (c) => controller = c,
             child: const SizedBox(),
           ),
@@ -456,8 +470,7 @@ void main() {
         capture: capture,
         children: [
           StreamDeckEncoder(
-            context: 'ctx_dial_tap',
-            col: 0,
+            action: _encoderAction('ctx_dial_tap'),
             onCreated: (c) => controller = c,
             child: const SizedBox(),
           ),
@@ -493,8 +506,7 @@ void main() {
         capture: capture,
         children: [
           StreamDeckEncoder(
-            context: 'ctx_dial_created',
-            col: 0,
+            action: _encoderAction('ctx_dial_created'),
             onCreated: (c) => controller = c,
             child: const SizedBox(),
           ),

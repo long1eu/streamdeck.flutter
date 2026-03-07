@@ -1,19 +1,20 @@
 import 'package:flutter/widgets.dart';
-import 'package:streamdeck_flutter/src/frame_capture_service.dart';
+import 'package:streamdeck_flutter/src/raster_service.dart';
 import 'package:streamdeck_flutter/src/stream_deck_client.dart';
 import 'package:streamdeck_flutter/src/stream_deck_layout.dart';
+import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 class StreamDeckScope extends InheritedWidget {
   const StreamDeckScope({
     super.key,
     required this.client,
-    required this.captureService,
+    required this.raster,
     required this.layout,
     required super.child,
   });
 
   final StreamDeckClient client;
-  final FrameCaptureService captureService;
+  final RasterService raster;
   final StreamDeckLayout layout;
 
   static StreamDeckScope of(BuildContext context) {
@@ -24,6 +25,5 @@ class StreamDeckScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(StreamDeckScope oldWidget) =>
-      client != oldWidget.client ||
-      captureService != oldWidget.captureService;
+      client != oldWidget.client || raster != oldWidget.raster || layout != oldWidget.layout;
 }

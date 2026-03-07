@@ -262,9 +262,7 @@ class _TapperActionState extends State<TapperAction> {
     if (action.payload.type == ActionType.keypad) {
       return StreamDeckKeypad(
         key: ValueKey(action.context),
-        context: action.context,
-        column: action.payload.coordinates.column,
-        row: action.payload.coordinates.row,
+        action: action,
         animating: true,
         onCreated: (controller) {
           _onControllerCreated(controller);
@@ -288,8 +286,7 @@ class _TapperActionState extends State<TapperAction> {
 
     return StreamDeckEncoder(
       key: ValueKey(action.context),
-      context: action.context,
-      col: action.payload.coordinates.column,
+      action: action,
       animating: true,
       onCreated: (controller) {
         _onControllerCreated(controller);

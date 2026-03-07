@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:streamdeck_flutter/src/raster_service.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 final _log = Logger('StreamDeckPlugin');
@@ -31,7 +33,7 @@ class StreamDeckPlugin extends StatefulWidget {
 }
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
-  late final _capture = FrameCaptureService(maxFps: widget.maxFps);
+  late final _raster = RasterService(maxFps: widget.maxFps);
 
   late final _client = StreamDeckClient(
     widget.setup,
@@ -39,7 +41,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     onDisconnect: _handleDisconnect,
     onReconnect: _handleReconnect,
   );
-  StreamSubscription<ActionFrame>? _frameSub;
+  StreamSubscription<RasterTask>? _frames;
 
   bool _disposed = false;
 
@@ -59,35 +61,36 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       return;
     }
     _log.info('Connected');
-    _frameSub = _capture.frames.listen(_onFrame);
+    _frames = _raster.frames.listen(_onFrame);
 
     _log.info('Starting frame capture');
-    _capture.start();
+    _raster.start();
   }
 
-  void _onFrame(ActionFrame event) {
+  void _onFrame(RasterTask event) {
     final ac = _client.activeContexts[event.context];
     if (ac == null) {
       _log.fine('_onFrame: no context for ${event.context}');
       return;
     }
-    _log.fine('Sending frame(${ac.payload.type.name}) for context ${event.context}');
+    _log.fine('Sending [${ac.payload.type.name}] for context ${event.context}');
+
 
     if (ac.payload.type == ActionType.keypad) {
-      _client.setImage(context: event.context, data: event.bytes);
+      _client.setImage(context: event.context, data: Uint8List.fromList(event.bytes));
     } else if (ac.payload.type == ActionType.encoder) {
-      _client.setFeedback(context: event.context, data: event.bytes);
+      _client.setFeedback(context: event.context, data: Uint8List.fromList(event.bytes));
     }
   }
 
   void _handleDisconnect() {
     _log.warning('Stream Deck disconnected, stopping capture');
-    _capture.stop();
+    _raster.stop();
   }
 
   void _handleReconnect() {
     _log.info('Stream Deck reconnected, restarting capture');
-    _capture.start();
+    _raster.start();
   }
 
   @override
@@ -96,8 +99,8 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       return;
     }
     _disposed = true;
-    _frameSub?.cancel();
-    _capture.dispose();
+    _frames?.cancel();
+    _raster.dispose();
     _client.dispose();
     super.dispose();
   }
@@ -107,7 +110,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     final layout = widget.layout;
     return StreamDeckScope(
       client: _client,
-      captureService: _capture,
+      raster: _raster,
       layout: layout,
       child: SizedBox(
         width: layout.canvasWidth,

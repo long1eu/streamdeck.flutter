@@ -54,12 +54,9 @@ class _ExampleApp extends StatelessWidget {
   }
 
   Widget _buildDemo(BuildContext context, ActionContext ac) {
-    final coords = ac.payload.coordinates;
     return StreamDeckKeypad(
       key: ValueKey('key_${ac.context}'),
-      context: ac.context,
-      column: coords.column,
-      row: coords.row,
+      action: ac,
       animating: true,
       child: Container(
         decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(10)),
