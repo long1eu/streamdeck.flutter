@@ -33,7 +33,6 @@ class _TapperActionState extends State<TapperAction> {
 
   late TapperSettings _settings = TapperSettings.fromJson(widget.action.payload.settings);
   late StreamSubscription<TapperSettings>? _sub;
-  StreamSubscription<Map<String, dynamic>>? _settingsSub;
   int _keyState = 0;
   bool _isLoading = false;
   bool _isAdjusting = false;
@@ -61,27 +60,31 @@ class _TapperActionState extends State<TapperAction> {
         .listen(_saveSettings, onError: _onFetchError);
   }
 
+  StreamDeckActionController? _controller;
+
   void _onControllerCreated(StreamDeckActionController controller) {
-    _settingsSub = controller.settings.skip(1).listen((json) {
-      if (!mounted) return;
-      final updated = TapperSettings.fromJson(json);
-      _saveSettings(
-        _settings.copyWith(
-          statusUrl: updated.statusUrl,
-          logUrl: updated.logUrl,
-          maxBackoffSeconds: updated.maxBackoffSeconds,
-          maxDose: updated.maxDose,
-          defaultDose: updated.defaultDose,
-          confirmThreshold: updated.confirmThreshold,
-          units: updated.units,
-          bgColor: updated.bgColor,
-          barStartColor: updated.barStartColor,
-          barEndColor: updated.barEndColor,
-          doseStartColor: updated.doseStartColor,
-          doseEndColor: updated.doseEndColor,
-        ),
-      );
-    });
+    _controller = controller;
+  }
+
+  void _onSettingsChanged(Map<String, dynamic> json) {
+    if (!mounted) return;
+    final updated = TapperSettings.fromJson(json);
+    _saveSettings(
+      _settings.copyWith(
+        statusUrl: updated.statusUrl,
+        logUrl: updated.logUrl,
+        maxBackoffSeconds: updated.maxBackoffSeconds,
+        maxDose: updated.maxDose,
+        defaultDose: updated.defaultDose,
+        confirmThreshold: updated.confirmThreshold,
+        units: updated.units,
+        bgColor: updated.bgColor,
+        barStartColor: updated.barStartColor,
+        barEndColor: updated.barEndColor,
+        doseStartColor: updated.doseStartColor,
+        doseEndColor: updated.doseEndColor,
+      ),
+    );
   }
 
   void _onFetchError(Object error, StackTrace stackTrace) {
@@ -99,10 +102,8 @@ class _TapperActionState extends State<TapperAction> {
     }
 
     setState(() => _settings = event);
-    _client.setSettings(context: widget.action.context, settings: event.toJson());
+    _controller?.setSettings(event.toJson());
   }
-
-  StreamDeckClient get _client => StreamDeckScope.of(context).client;
 
   Future<TapperSettings> _doFetch() async {
     if (_consecutiveErrors > 0) {
@@ -153,7 +154,7 @@ class _TapperActionState extends State<TapperAction> {
     final unclamped = _settings.lastDose + ticks;
     final newDose = unclamped.clamp(0, _settings.maxDose);
     if (unclamped != newDose) {
-      _client.showAlert(context: widget.action.context);
+      _controller?.showAlert();
     }
     setState(() {
       _isAdjusting = true;
@@ -161,7 +162,7 @@ class _TapperActionState extends State<TapperAction> {
     });
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 150), () {
-      _client.setSettings(context: widget.action.context, settings: _settings.toJson());
+      _controller?.setSettings(_settings.toJson());
     });
     _scheduleDialReset(const Duration(seconds: 3));
   }
@@ -207,12 +208,12 @@ class _TapperActionState extends State<TapperAction> {
         _saveSettings(_settings.copyWith(lastDose: _settings.defaultDose));
         _fetchTrigger.add(null);
       } else {
-        _client.showAlert(context: widget.action.context);
+        _controller?.showAlert();
       }
     } on Exception catch (error, stackTrace) {
       _log.warning('POST failed: ', error, stackTrace);
       if (mounted) {
-        _client.showAlert(context: widget.action.context);
+        _controller?.showAlert();
       }
     } finally {
       if (mounted) {
@@ -250,65 +251,31 @@ class _TapperActionState extends State<TapperAction> {
     _longPressTimer?.cancel();
     _queueTimer?.cancel();
     _sub?.cancel();
-    _settingsSub?.cancel();
     _fetchTrigger.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final action = widget.action;
-
-    if (action.payload.type == ActionType.keypad) {
-      return StreamDeckKeypad(
-        key: ValueKey(action.context),
-        action: action,
-        animating: true,
-        onCreated: (controller) {
-          _onControllerCreated(controller);
-          controller.events.listen((event) {
-            if (event is KeyDownEvent) {
-              _onKeyDown();
-            } else if (event is KeyUpEvent) {
-              _onKeyUp();
-            }
-          });
-        },
-        child: _TapperKeyFill(
-          settings: _settings,
-          keyState: _keyState,
-          hasError: _hasError,
-          isStale: _isStale,
-          isLoading: _isLoading,
-        ),
-      );
-    }
-
-    return StreamDeckEncoder(
-      key: ValueKey(action.context),
-      action: action,
-      animating: true,
-      onCreated: (controller) {
-        _onControllerCreated(controller);
-        controller.events.listen((event) {
-          switch (event) {
-            case DialRotateEvent(:final ticks):
-              _onDialRotate(ticks);
-            case TouchTapEvent():
-              _saveSettings(_settings.copyWith(display: _settings.display.next));
-            case DialDownEvent():
-              _onDialDownEvent();
-            case DialUpEvent():
-            case KeyDownEvent():
-            case KeyUpEvent():
-            case SendToPluginEvent():
-            case WillAppearEvent():
-            case WillDisappearEvent():
-              break;
-          }
-        });
+    return StreamDeckAction(
+      action: widget.action,
+      onCreated: _onControllerCreated,
+      onSettings: _onSettingsChanged,
+      onKeyDown: _onKeyDown,
+      onKeyUp: _onKeyUp,
+      onDialRotate: _onDialRotate,
+      onDialDown: _onDialDownEvent,
+      onTouchTap: (_) {
+        _saveSettings(_settings.copyWith(display: _settings.display.next));
       },
-      child: _TapperDialFill(
+      keypadChild: _TapperKeyFill(
+        settings: _settings,
+        keyState: _keyState,
+        hasError: _hasError,
+        isStale: _isStale,
+        isLoading: _isLoading,
+      ),
+      encoderChild: _TapperDialFill(
         settings: _settings,
         isLoading: _isLoading,
         isAdjusting: _isAdjusting,

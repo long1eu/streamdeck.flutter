@@ -54,11 +54,9 @@ class _ExampleApp extends StatelessWidget {
   }
 
   Widget _buildDemo(BuildContext context, ActionContext ac) {
-    return StreamDeckKeypad(
-      key: ValueKey('key_${ac.context}'),
+    return StreamDeckAction(
       action: ac,
-      animating: true,
-      child: Container(
+      keypadChild: Container(
         decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(10)),
         child: DemoAnimationKey(color: _colorFor(ac)),
       ),

@@ -108,6 +108,9 @@ mixin _StreamDeckActionRegistrationMixin<T extends ActionWidget> on State<T> {
       controller = StreamDeckActionController();
       actionController = controller;
     }
+    controller.client = scope?.client;
+    controller.instanceId = widget.action.context;
+    controller.actionId = widget.action.action;
     if (!_controllerDelivered) {
       _controllerDelivered = true;
       onActionCreated?.call(controller);

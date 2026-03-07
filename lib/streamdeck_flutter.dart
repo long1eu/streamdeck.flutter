@@ -16,6 +16,7 @@ export 'package:streamdeck_flutter/src/stream_deck_layout.dart';
 export 'package:streamdeck_flutter/src/stream_deck_plugin.dart';
 export 'package:streamdeck_flutter/src/stream_deck_scope.dart';
 
+part 'src/stream_deck_action.dart';
 part 'src/stream_deck_action_registration_mixin.dart';
 part 'src/stream_deck_encoder.dart';
 part 'src/stream_deck_keypad.dart';
