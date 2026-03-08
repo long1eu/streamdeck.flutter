@@ -1,45 +1,19 @@
 part of '../streamdeck_flutter.dart';
 
-class StreamDeckKeypad extends StatefulWidget implements ActionWidget {
-  const StreamDeckKeypad({
-    super.key,
-    required this.action,
-    this.animating = false,
-    this.onCreated,
-    required this.child,
-  });
+class StreamDeckKeypad extends StatefulWidget {
+  const StreamDeckKeypad({super.key, this.animating = false, required this.child, this.onCreate});
 
   final bool animating;
-  @override
-  final ActionContext action;
-  final ValueChanged<StreamDeckActionController>? onCreated;
   final Widget child;
+  final ValueChanged<StreamDeckActionController>? onCreate;
 
   @override
   State<StreamDeckKeypad> createState() => _StreamDeckKeypadState();
 }
 
 class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckActionRegistrationMixin {
-  static int _nextPointer = 1;
-  int? _activePointer;
-
   @override
-  bool get actionAnimating => widget.animating;
-
-  @override
-  ValueChanged<StreamDeckActionController>? get onActionCreated => widget.onCreated;
-
-  @override
-  void initState() {
-    super.initState();
-    ensureController().events.listen((event) {
-      if (event is sd.KeyDownEvent) {
-        _injectPointerDown();
-      } else if (event is sd.KeyUpEvent) {
-        _injectPointerUp();
-      }
-    });
-  }
+  _OnCreate? get _onCreate => widget.onCreate;
 
   @override
   void didUpdateWidget(StreamDeckKeypad oldWidget) {
@@ -47,42 +21,34 @@ class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckAct
     didUpdateActionAnimating(oldWidget.animating);
   }
 
-  void _injectPointerDown() {
-    if (_activePointer != null) {
-      _injectPointerUp();
-    }
-    final pointer = _nextPointer++;
-    _activePointer = pointer;
-    final center = layout.keyCenter(widget.action.payload.coordinates.column, widget.action.payload.coordinates.row);
-    final event = PointerDownEvent(pointer: pointer, position: center, kind: PointerDeviceKind.touch);
-    GestureBinding.instance.handlePointerEvent(event);
-    markDirty();
-  }
-
-  void _injectPointerUp() {
-    final pointer = _activePointer;
-    if (pointer == null) {
-      return;
-    }
-    _activePointer = null;
-    final center = layout.keyCenter(widget.action.payload.coordinates.column, widget.action.payload.coordinates.row);
-    final event = PointerUpEvent(pointer: pointer, position: center, kind: PointerDeviceKind.touch);
-    GestureBinding.instance.handlePointerEvent(event);
-    markDirty();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final l = layout;
-    final origin = l.keyOrigin(widget.action.payload.coordinates.column, widget.action.payload.coordinates.row);
+    final layout = StreamDesk.layoutOf(context)!;
+    final action = StreamDesk.actionOf(context)!;
+    final origin = layout.keyOrigin(action.payload.coordinates.column, action.payload.coordinates.row);
     return Positioned(
       left: origin.dx,
       top: origin.dy,
-      width: l.keySize,
-      height: l.keySize,
+      width: layout.keySize,
+      height: layout.keySize,
       child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(size: Size(l.keySize, l.keySize)),
-        child: RepaintBoundary(key: boundaryKey, child: widget.child),
+        data: MediaQuery.of(context).copyWith(size: Size(layout.keySize, layout.keySize)),
+        child: RepaintBoundary(
+          key: boundaryKey,
+          child: Container(
+            decoration: BoxDecoration(border: Border.all(color: Colors.green)),
+            child: Stack(
+              children: [
+                Positioned.fill(child: widget.child),
+                Positioned(
+                  right: 2,
+                  top: 2,
+                  child: _FpsOverlay(contextId: action.context, raster: StreamDesk.rasterOf(context)!),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

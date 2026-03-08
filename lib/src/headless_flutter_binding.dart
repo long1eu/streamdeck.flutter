@@ -1,6 +1,5 @@
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+part of '../streamdeck_flutter.dart';
+
 
 /// A custom [WidgetsFlutterBinding] that keeps the frame pipeline
 /// alive on hidden macOS windows.

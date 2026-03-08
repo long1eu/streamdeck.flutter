@@ -26,6 +26,7 @@ dev_dependencies:
   json_serializable: ^6.13.0
   build_runner: ^2.12.2
   mocktail: ^1.0.4
+  streamdeck: ^0.4.0
 
 flutter:
   uses-material-design: true

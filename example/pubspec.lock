@@ -480,6 +480,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.1"
+  streamdeck:
+    dependency: "direct dev"
+    description:
+      name: streamdeck
+      sha256: "847042e0ea90a45cef115207d9ea1b011edfb61fbf02e08d1a0b8fe89d158921"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.0"
   streamdeck_flutter:
     dependency: "direct main"
     description:
@@ -567,6 +575,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
+  web_socket_client:
+    dependency: transitive
+    description:
+      name: web_socket_client
+      sha256: "394789177aa3bc1b7b071622a1dbf52a4631d7ce23c555c39bb2523e92316b07"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.1"
   yaml:
     dependency: transitive
     description:

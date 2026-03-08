@@ -1,14 +1,9 @@
-import 'dart:async';
-import 'dart:typed_data';
+part of '../streamdeck_flutter.dart';
 
-import 'package:flutter/material.dart';
-import 'package:logging/logging.dart';
-import 'package:streamdeck_flutter/src/raster_service.dart';
-import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
-final _log = Logger('StreamDeckPlugin');
+final _logPlugin = Logger('StreamDeckPlugin');
 
-typedef ActionWidgetBuilder = Widget Function(BuildContext context, ActionContext action);
+typedef ActionWidgetBuilder = Widget Function(BuildContext context, ActionInfo action);
 
 class StreamDeckPlugin extends StatefulWidget {
   const StreamDeckPlugin({
@@ -41,7 +36,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     onDisconnect: _handleDisconnect,
     onReconnect: _handleReconnect,
   );
-  StreamSubscription<RasterTask>? _frames;
+  StreamSubscription<ActionFrame>? _frames;
 
   bool _disposed = false;
 
@@ -52,44 +47,37 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   }
 
   Future<void> _setup() async {
-    _log.info('Setting up StreamDeckPlugin...');
+    _logPlugin.info('Setting up StreamDeckPlugin...');
 
     try {
       await _client.connect();
     } on Exception catch (error, stackTrace) {
-      _log.severe('Connection failed: ', error, stackTrace);
+      _logPlugin.severe('Connection failed: ', error, stackTrace);
       return;
     }
-    _log.info('Connected');
+    _logPlugin.info('Connected');
     _frames = _raster.frames.listen(_onFrame);
 
-    _log.info('Starting frame capture');
+    _logPlugin.info('Starting frame capture');
     _raster.start();
   }
 
-  void _onFrame(RasterTask event) {
-    final ac = _client.activeContexts[event.context];
-    if (ac == null) {
-      _log.fine('_onFrame: no context for ${event.context}');
-      return;
-    }
-    _log.fine('Sending [${ac.payload.type.name}] for context ${event.context}');
-
-
-    if (ac.payload.type == ActionType.keypad) {
-      _client.setImage(context: event.context, data: Uint8List.fromList(event.bytes));
-    } else if (ac.payload.type == ActionType.encoder) {
-      _client.setFeedback(context: event.context, data: Uint8List.fromList(event.bytes));
+  void _onFrame(ActionFrame event) {
+    _logPlugin.fine('Sending [${event.context.type.name}] for context ${event.context.context}');
+    if (event.context.type == ActionType.keypad) {
+      _client.setImage(context: event.context.context, data: Uint8List.fromList(event.bytes));
+    } else {
+      _client.setFeedback(context: event.context.context, data: Uint8List.fromList(event.bytes));
     }
   }
 
   void _handleDisconnect() {
-    _log.warning('Stream Deck disconnected, stopping capture');
+    _logPlugin.warning('Stream Deck disconnected, stopping capture');
     _raster.stop();
   }
 
   void _handleReconnect() {
-    _log.info('Stream Deck reconnected, restarting capture');
+    _logPlugin.info('Stream Deck reconnected, restarting capture');
     _raster.start();
   }
 
@@ -112,32 +100,42 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       client: _client,
       raster: _raster,
       layout: layout,
-      child: SizedBox(
-        width: layout.canvasWidth,
-        height: layout.canvasHeight,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: ThemeData.dark(),
-          home: Scaffold(
-            backgroundColor: Colors.black,
-            body: StreamBuilder<Map<String, ActionContext>>(
-              stream: _client.activeContexts$,
-              initialData: _client.activeContexts,
-              builder: (context, snapshot) {
-                var contexts = snapshot.data!;
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: DefaultTextStyle(
+          style: const TextStyle(color: Colors.white, fontSize: 14, decoration: TextDecoration.none),
+          child: SizedBox(
+            width: layout.canvasWidth,
+            height: layout.canvasHeight,
+            child: ColoredBox(
+              color: Colors.black,
+              child: StreamBuilder(
+                stream: _client.actions,
+                initialData: const <String, ActionInfo>{},
+                builder: (context, snapshot) {
+                  var contexts = snapshot.data!;
 
-                if (widget.deviceId != null) {
-                  contexts = Map.fromEntries(contexts.entries.where((e) => e.value.device == widget.deviceId));
-                }
+                  if (widget.deviceId != null) {
+                    contexts = Map.fromEntries(
+                      contexts.entries.where((value) => value.value.device == widget.deviceId),
+                    );
+                  }
 
-                return Stack(
-                  children: [
-                    for (final action in contexts.values)
-                      widget.builder[action.action]?.call(context, action) ??
-                          SizedBox(child: Text('No builder for action: ${action.action}')),
-                  ],
-                );
-              },
+                  return Stack(
+                    children: [
+                      for (final action in contexts.values)
+                        StreamDesk(
+                          info: action,
+                          raster: _raster,
+                          layout: layout,
+                          client: _client,
+                          child: widget.builder[action.action]?.call(context, action) ??
+                              SizedBox(child: Text('No builder for action: ${action.action}')),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

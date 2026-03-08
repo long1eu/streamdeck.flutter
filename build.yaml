@@ -5,7 +5,7 @@ targets:
         options:
           # Disable the generation of copyWith/== for the entire project
           copy_with: true
-          equal: false
+          equal: true
       json_serializable:
         options:
           include_if_null: false

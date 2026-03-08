@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+part of '../streamdeck_flutter.dart';
+
 
 /// Physical layout description for a Stream Deck device.
 ///

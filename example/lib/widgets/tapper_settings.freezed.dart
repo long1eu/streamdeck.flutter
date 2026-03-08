@@ -26,7 +26,14 @@ $TapperSettingsCopyWith<TapperSettings> get copyWith => _$TapperSettingsCopyWith
   Map<String, dynamic> toJson();
 
 
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TapperSettings&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.usedToday, usedToday) || other.usedToday == usedToday)&&(identical(other.lastDose, lastDose) || other.lastDose == lastDose)&&(identical(other.display, display) || other.display == display)&&(identical(other.statusUrl, statusUrl) || other.statusUrl == statusUrl)&&(identical(other.logUrl, logUrl) || other.logUrl == logUrl)&&(identical(other.maxBackoffSeconds, maxBackoffSeconds) || other.maxBackoffSeconds == maxBackoffSeconds)&&(identical(other.maxDose, maxDose) || other.maxDose == maxDose)&&(identical(other.defaultDose, defaultDose) || other.defaultDose == defaultDose)&&(identical(other.confirmThreshold, confirmThreshold) || other.confirmThreshold == confirmThreshold)&&(identical(other.units, units) || other.units == units)&&(identical(other.bgColor, bgColor) || other.bgColor == bgColor)&&(identical(other.barStartColor, barStartColor) || other.barStartColor == barStartColor)&&(identical(other.barEndColor, barEndColor) || other.barEndColor == barEndColor)&&(identical(other.doseStartColor, doseStartColor) || other.doseStartColor == doseStartColor)&&(identical(other.doseEndColor, doseEndColor) || other.doseEndColor == doseEndColor));
+}
 
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,remaining,usedToday,lastDose,display,statusUrl,logUrl,maxBackoffSeconds,maxDose,defaultDose,confirmThreshold,units,bgColor,barStartColor,barEndColor,doseStartColor,doseEndColor);
 
 @override
 String toString() {
@@ -242,7 +249,14 @@ Map<String, dynamic> toJson() {
   return _$TapperSettingsToJson(this, );
 }
 
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TapperSettings&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.usedToday, usedToday) || other.usedToday == usedToday)&&(identical(other.lastDose, lastDose) || other.lastDose == lastDose)&&(identical(other.display, display) || other.display == display)&&(identical(other.statusUrl, statusUrl) || other.statusUrl == statusUrl)&&(identical(other.logUrl, logUrl) || other.logUrl == logUrl)&&(identical(other.maxBackoffSeconds, maxBackoffSeconds) || other.maxBackoffSeconds == maxBackoffSeconds)&&(identical(other.maxDose, maxDose) || other.maxDose == maxDose)&&(identical(other.defaultDose, defaultDose) || other.defaultDose == defaultDose)&&(identical(other.confirmThreshold, confirmThreshold) || other.confirmThreshold == confirmThreshold)&&(identical(other.units, units) || other.units == units)&&(identical(other.bgColor, bgColor) || other.bgColor == bgColor)&&(identical(other.barStartColor, barStartColor) || other.barStartColor == barStartColor)&&(identical(other.barEndColor, barEndColor) || other.barEndColor == barEndColor)&&(identical(other.doseStartColor, doseStartColor) || other.doseStartColor == doseStartColor)&&(identical(other.doseEndColor, doseEndColor) || other.doseEndColor == doseEndColor));
+}
 
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,remaining,usedToday,lastDose,display,statusUrl,logUrl,maxBackoffSeconds,maxDose,defaultDose,confirmThreshold,units,bgColor,barStartColor,barEndColor,doseStartColor,doseEndColor);
 
 @override
 String toString() {

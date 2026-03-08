@@ -24,7 +24,7 @@ Color parseHex(String hex, Color fallback) {
 class AnimationKey extends StatefulWidget {
   const AnimationKey({super.key, required this.action, required this.defaultColor});
 
-  final ActionContext action;
+  final ActionInfo action;
   final Color defaultColor;
 
   @override
@@ -45,10 +45,7 @@ class _AnimationKeyState extends State<AnimationKey> {
 
   void _applySettings(Map<String, dynamic> settings) {
     final typeName = settings['animation'] as String? ?? 'orb';
-    _type = AnimationType.values.firstWhere(
-      (t) => t.name == typeName,
-      orElse: () => AnimationType.orb,
-    );
+    _type = AnimationType.values.firstWhere((t) => t.name == typeName, orElse: () => AnimationType.orb);
     final hex = settings['color'] as String?;
     _color = hex != null ? parseHex(hex, widget.defaultColor) : widget.defaultColor;
     _speed = (settings['speed'] as num?)?.toDouble() ?? 1.0;
@@ -104,8 +101,6 @@ class _AnimationKeyState extends State<AnimationKey> {
   Widget build(BuildContext context) {
     final anim = Container(color: Colors.black, child: _buildAnimation());
     return StreamDeckAction(
-      action: widget.action,
-      onCreated: (c) => _controller = c,
       onSettings: _onSettings,
       onKeyDown: _cycleAnimation,
       onDialDown: _cycleAnimation,

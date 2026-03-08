@@ -11,31 +11,36 @@ Stream Deck App (WS Server)
     ↕ WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
     ├── StreamDeckClient      → connects, registers, sends setImage/setFeedback
-    ├── FrameCaptureService   → captures UI, slices into tiles, diff detection
-    └── InputInjectionService → maps SD events to Flutter pointer/scroll events
+    ├── RasterService         → captures UI, slices into tiles, change detection
+    └── ActionRegistration    → maps SD events to Flutter pointer/scroll events
 ```
 
 ## Project Structure
 
 ```
 lib/
-  streamdeck_flutter.dart              # Barrel file — public API exports
+  streamdeck_flutter.dart              # Library file — all src files are parts
   src/
     stream_deck_client.dart            # WebSocket client, SD protocol, context tracking
-    stream_deck_plugin.dart            # StreamDeckPlugin widget, StreamDeckScope, Key/Dial widgets
-    stream_deck_event.dart             # Sealed event hierarchy (KeyDown, DialRotate, etc.)
+    stream_deck_plugin.dart            # StreamDeckPlugin widget — top-level app widget
+    stream_deck_scope.dart             # StreamDeckScope, StreamDesk inherited widgets
+    stream_deck_action.dart            # StreamDeckAction — dispatches SD events to callbacks
+    stream_deck_action_registration_mixin.dart  # Action lifecycle + gesture injection
+    stream_deck_keypad.dart            # StreamDeckKeypad — positions key in grid
+    stream_deck_encoder.dart           # StreamDeckEncoder — positions encoder touchscreen strip
     stream_deck_layout.dart            # Physical layout constants for SD+
-    frame_capture_service.dart         # RepaintBoundary capture, tile slicing, change detection
-    models.dart                        # ActionContext, ActionPayload (freezed)
-    tool/
-      manifest.dart                    # SD manifest JSON schema (build/tooling only, not runtime)
+    raster_service.dart                # RepaintBoundary capture, change detection, frame emission
+    fps_overlay.dart                   # FPS counter overlay widget
+    headless_flutter_binding.dart      # Custom binding for hidden macOS windows
+    models.dart                        # ActionInfo, PluginSetup, ActionFrame (freezed)
 test/
-  stream_deck_plugin_test.dart         # Widget tests for StreamDeckScope, StreamDeckKey, StreamDeckDial
-  stream_deck_event_test.dart          # StreamDeckActionController tests
+  stream_deck_plugin_test.dart         # Widget tests for StreamDeckScope, StreamDeckKeypad, StreamDeckEncoder
+  stream_deck_action_controller_test.dart  # StreamDeckActionController unit tests
   stream_deck_client_test.dart         # CLI arg parsing, JSON model tests
   stream_deck_layout_test.dart         # Layout constant and device ID tests
-  frame_capture_service_test.dart      # FNV hash tests
-  frame_capture_dirty_test.dart        # Tile registration and dirty tracking tests
+  raster_service_test.dart             # FNV hash tests
+  raster_service_dirty_test.dart       # Registration and dirty tracking tests
+  gesture_injection_test.dart          # Tap and scroll injection from SD events
 example/
   lib/
     main.dart                          # Entry point, CLI arg parsing, wiring
@@ -44,6 +49,7 @@ example/
       tapper.dart                      # Tapper action (key + dial)
       tapper_settings.dart             # TapperSettings (freezed)
       demo_animation_key.dart          # Demo animation key
+      animation_key.dart               # Animation key with 8 styles
   streamdeck/
     manifest.json                      # SD plugin manifest (Keypad + Encoder actions)
   assets/

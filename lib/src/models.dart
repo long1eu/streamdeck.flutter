@@ -1,59 +1,10 @@
-import 'dart:convert';
-
-import 'package:flutter/material.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
-
-part 'models.freezed.dart';
-part 'models.g.dart';
+part of '../streamdeck_flutter.dart';
 
 enum ActionType {
   @JsonValue('Keypad')
   keypad,
   @JsonValue('Encoder')
   encoder,
-}
-
-@Freezed(unionKey: 'event')
-sealed class ActionContext with _$ActionContext {
-  const factory ActionContext.willAppear({
-    required String action,
-    required String context,
-    required String device,
-    required String event,
-    required ActionPayload payload,
-  }) = ActionContextWillAppear;
-
-  const factory ActionContext.didReceiveSettings({
-    String? id,
-    required String action,
-    required String context,
-    required String device,
-    required String event,
-    required ActionPayload payload,
-  }) = ActionContextDidReceiveSettings;
-
-  factory ActionContext.fromJson(Map<String, dynamic> json) => _$ActionContextFromJson(json);
-}
-
-@freezed
-sealed class ActionPayload with _$ActionPayload {
-  const factory ActionPayload({
-    @Default(ActionType.keypad) @JsonKey(name: 'controller') ActionType type,
-    @Default(ActionCoordinates()) ActionCoordinates coordinates,
-    @Default(false) bool isInMultiAction,
-    @Default(<String, String>{}) Map<String, String> resources,
-    @Default(<String, dynamic>{}) Map<String, dynamic> settings,
-    int? state,
-  }) = _ActionPayload;
-
-  factory ActionPayload.fromJson(Map<String, dynamic> json) => _$ActionPayloadFromJson(json);
-}
-
-@freezed
-sealed class ActionCoordinates with _$ActionCoordinates {
-  const factory ActionCoordinates({@Default(0) int column, @Default(0) int row}) = _ActionCoordinates;
-
-  factory ActionCoordinates.fromJson(Map<String, dynamic> json) => _$ActionCoordinatesFromJson(json);
 }
 
 @freezed
@@ -99,15 +50,15 @@ sealed class PluginSetup with _$PluginSetup {
 }
 
 @freezed
-sealed class RasterTask with _$RasterTask {
-  const factory RasterTask({
-    required String context,
+sealed class ActionFrame with _$ActionFrame {
+  const factory ActionFrame({
+    required ActionInfo context,
     required GlobalKey boundary,
     @Default(-1) int hash,
     @Default(true) bool dirty,
     @Default(false) bool animating,
     @Default([]) List<int> bytes,
-  }) = _RasterTask;
+  }) = _ActionFrame;
 }
 
 @freezed
@@ -118,5 +69,35 @@ sealed class FrameTiming with _$FrameTiming {
 
   FrameTiming operator +(FrameTiming other) {
     return FrameTiming(capture: capture + other.capture, hash: hash + other.hash, png: png + other.png);
+  }
+}
+
+@freezed
+sealed class ActionInfo with _$ActionInfo {
+  const factory ActionInfo({
+    required String action,
+    required String context,
+    required String device, //
+    @_contextPayloadConverter required ContextPayload payload, //
+    required ActionType type, //
+    @Default({}) Map<String, Object?> settings, //
+  }) = _ActionInfo;
+
+  factory ActionInfo.fromJson(Map<String, dynamic> json) => _$ActionInfoFromJson(json);
+}
+
+const ContextPayloadConverter _contextPayloadConverter = ContextPayloadConverter();
+
+class ContextPayloadConverter implements JsonConverter<ContextPayload, Map<String, dynamic>> {
+  const ContextPayloadConverter();
+
+  @override
+  sd.ContextPayload fromJson(Map<String, dynamic> json) {
+    return sd.ContextPayload.fromJson(json);
+  }
+
+  @override
+  Map<String, dynamic> toJson(sd.ContextPayload object) {
+    return object.toJson();
   }
 }

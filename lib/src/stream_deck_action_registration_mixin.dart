@@ -1,161 +1,221 @@
 part of '../streamdeck_flutter.dart';
 
-abstract class ActionWidget extends StatefulWidget {
-  ActionContext get action;
+class StreamDeckActionController extends ChangeNotifier {
+  StreamDeckActionController({bool animating = true, required ActionInfo info, required StreamDeckClient client})
+    : _animating = animating,
+      _client = client,
+      _info = info;
+
+  bool _animating;
+
+  bool get animating => _animating;
+
+  set animating(bool value) {
+    _animating = value;
+    notifyListeners();
+  }
+
+  ActionInfo? _info;
+
+  ActionInfo? get info => _info;
+
+  set info(ActionInfo? value) {
+    _info = value;
+    notifyListeners();
+  }
+
+  late StreamDeckClient _client;
+
+  Stream<sd.CommonReceivedEvent>? _events;
+
+  Stream<sd.CommonReceivedEvent> get events => _events ??= _client.events
+      .whereType<sd.CommonReceivedEvent>()
+      .where((event) => event.context == _info?.context)
+      .publish()
+      .refCount();
+
+  void setSettings(Map<String, dynamic> settings) {
+    final ctx = _info?.context;
+    if (ctx == null) return;
+    _client.setSettings(context: ctx, settings: settings);
+  }
+
+  void showAlert() {
+    final ctx = _info?.context;
+    if (ctx == null) return;
+    _client.showAlert(context: ctx);
+  }
+
+  @override
+  void dispose() {
+    _events = null;
+    _info = null;
+    super.dispose();
+  }
 }
 
-mixin _StreamDeckActionRegistrationMixin<T extends ActionWidget> on State<T> {
+typedef _OnCreate = void Function(StreamDeckActionController controller);
+
+mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
   final GlobalKey boundaryKey = GlobalKey();
-  StreamSubscription<Map<String, dynamic>>? _sub;
+  StreamSubscription<sd.CommonReceivedEvent>? _sub;
+  StreamDeckActionController? _controller;
+  RasterService? _cachedRaster;
 
-  String? instanceId;
-  StreamDeckScope? scope;
-  StreamDeckActionController? actionController;
-  bool _controllerDelivered = false;
+  _OnCreate? get _onCreate => null;
 
-  bool get actionAnimating;
+  int _pointerIdCounter = 0;
 
-  ValueChanged<StreamDeckActionController>? get onActionCreated;
-
-  StreamDeckLayout get layout => scope!.layout;
-
-  StreamDeckClient get client => scope!.client;
-
-  void onActionEvent(Map<String, dynamic> msg) {
-    final event = msg['event'] as String?;
-    final payload = msg['payload'] as Map<String, dynamic>? ?? {};
-    final controller = ensureController();
-
+  void onActionEvent(sd.CommonReceivedEvent event) {
     switch (event) {
-      case 'willAppear':
+      case sd.WillAppearEvent():
         updateRegistration();
-        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        controller.updateSettings(settings);
-        controller.addEvent(sd.WillAppearEvent(settings));
-      case 'didReceiveSettings':
-        final settings = payload['settings'] as Map<String, dynamic>? ?? {};
-        controller.updateSettings(settings);
-      case 'sendToPlugin':
-        controller.addEvent(sd.SendToPluginEvent(payload));
-      case 'willDisappear':
-        controller.addEvent(const sd.WillDisappearEvent());
+      case sd.DidReceiveSettingsEvent():
+        break;
+      case sd.WillDisappearEvent():
         unregister();
-      case 'keyDown':
-        controller.addEvent(const sd.KeyDownEvent());
+      case sd.KeyDownEvent():
+        _injectTap();
         markDirty();
-      case 'keyUp':
-        controller.addEvent(const sd.KeyUpEvent());
+      case sd.TouchTapEvent():
+        _injectTap(
+          localX: event.payload.tapPos[0].toDouble(),
+          localY: event.payload.tapPos[1].toDouble(),
+        );
         markDirty();
-      case 'dialRotate':
-        final ticks = (payload['ticks'] as num?)?.toInt() ?? 0;
-        controller.addEvent(sd.DialRotateEvent(ticks));
+      case sd.DialRotateEvent():
+        _injectScroll(event.payload.ticks);
         markDirty();
-      case 'dialDown':
-        controller.addEvent(const sd.DialDownEvent());
-        markDirty();
-      case 'dialUp':
-        controller.addEvent(const sd.DialUpEvent());
-        markDirty();
-      case 'touchTap':
-        final tapPos = payload['tapPos'] as List<dynamic>?;
-        final l = layout;
-        final pos = tapPos != null && tapPos.length >= 2
-            ? Offset((tapPos[0] as num).toDouble(), (tapPos[1] as num).toDouble())
-            : l.touchCenter();
-        controller.addEvent(sd.TouchTapEvent(pos));
+      case sd.DialPressEvent():
+        _injectTap();
         markDirty();
     }
+  }
+
+  void _injectTap({double? localX, double? localY}) {
+    final renderObject = boundaryKey.currentContext?.findRenderObject();
+    if (renderObject is! RenderBox) return;
+
+    final size = renderObject.size;
+    final localPosition = Offset(
+      localX ?? size.width / 2,
+      localY ?? size.height / 2,
+    );
+    final globalPosition = renderObject.localToGlobal(localPosition);
+    final pointerId = ++_pointerIdCounter;
+
+    GestureBinding.instance.handlePointerEvent(
+      PointerDownEvent(pointer: pointerId, position: globalPosition),
+    );
+    GestureBinding.instance.handlePointerEvent(
+      PointerUpEvent(pointer: pointerId, position: globalPosition),
+    );
+  }
+
+  void _injectScroll(int ticks) {
+    final renderObject = boundaryKey.currentContext?.findRenderObject();
+    if (renderObject is! RenderBox) return;
+
+    final center = renderObject.size.center(Offset.zero);
+    final globalPosition = renderObject.localToGlobal(center);
+
+    GestureBinding.instance.handlePointerEvent(
+      PointerAddedEvent(position: globalPosition),
+    );
+    GestureBinding.instance.handlePointerEvent(
+      PointerScrollEvent(
+        position: globalPosition,
+        scrollDelta: Offset(0, ticks * 20.0),
+      ),
+    );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    scope = StreamDeckScope.of(context);
     updateRegistration();
   }
 
   @override
   void dispose() {
-    unregister();
     _sub?.cancel();
-    actionController?.dispose();
-    actionController = null;
+    _sub = null;
+    final info = _controller?.info;
+    if (info != null) {
+      _cachedRaster?.unregisterAction(info.context);
+    }
+    _controller?.dispose();
+    _controller = null;
+    _cachedRaster = null;
     super.dispose();
   }
 
-  void didUpdateActionAnimating(bool oldAnimating) {
-    if (oldAnimating == actionAnimating) {
-      return;
-    }
-    final id = instanceId;
-    if (id == null) {
-      return;
+  StreamDeckActionController get controller {
+    if (_controller != null) {
+      return _controller!;
     }
 
-    if (scope?.raster == null) {
-      return;
-    }
-    if (actionAnimating) {
-      scope!.raster.startAnimating(id);
-    } else {
-      scope!.raster.stopAnimating(id);
-    }
+    final info = StreamDesk.actionOf(context)!;
+    final client = StreamDesk.clientOf(context)!;
+
+    _controller = StreamDeckActionController(info: info, client: client);
+    _onCreate?.call(_controller!);
+    return _controller!;
   }
 
-  StreamDeckActionController ensureController() {
-    var controller = actionController;
-    if (controller == null) {
-      controller = StreamDeckActionController();
-      actionController = controller;
+  void didUpdateActionAnimating(bool oldAnimating) {
+    if (oldAnimating == controller.animating) {
+      return;
     }
-    controller.client = scope?.client;
-    controller.instanceId = widget.action.context;
-    controller.actionId = widget.action.action;
-    if (!_controllerDelivered) {
-      _controllerDelivered = true;
-      onActionCreated?.call(controller);
+
+    final info = controller.info;
+    if (info == null) {
+      return;
     }
-    return controller;
+
+    if (_cachedRaster == null) {
+      return;
+    }
+    if (controller.animating) {
+      _cachedRaster!.startAnimating(info.context);
+    } else {
+      _cachedRaster!.stopAnimating(info.context);
+    }
   }
 
   void updateRegistration() {
-    final s = scope;
-    if (s == null) {
-      return;
-    }
-    final newContext = widget.action.context;
-    if (newContext == instanceId) {
+    final action = StreamDesk.actionOf(context)!;
+    if (_sub != null && action == controller.info) {
       return;
     }
     unregister();
-    instanceId = newContext;
-    _sub = s.client.contextEvents(newContext).listen(onActionEvent);
-    final actionContext = s.client.activeContexts[newContext];
-    if (actionContext != null) {
-      scope!.raster.registerAction(actionContext, boundaryKey);
-    }
-    if (actionAnimating) {
-      scope!.raster.startAnimating(newContext);
+    controller.info = action;
+
+    _sub = controller.events.listen(onActionEvent);
+
+    _cachedRaster = StreamDesk.rasterOf(context)!;
+    _cachedRaster!.registerAction(action, boundaryKey);
+    if (controller.animating) {
+      _cachedRaster!.startAnimating(action.context);
     }
   }
 
   void unregister() {
     _sub?.cancel();
     _sub = null;
-    if (instanceId != null) {
-      scope?.raster.unregisterAction(instanceId!);
-      instanceId = null;
+    final info = _controller?.info;
+    if (info != null) {
+      _cachedRaster?.unregisterAction(info.context);
+      _controller?.info = null;
     }
   }
 
   void markDirty() {
-    final id = widget.action.context;
-    final capture = scope?.raster;
-    if (capture == null) {
+    if (_cachedRaster == null) {
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      capture.markDirty(id);
+      _cachedRaster?.markDirty(controller.info!.context);
     });
   }
 }

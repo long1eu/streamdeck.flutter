@@ -1,14 +1,19 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:streamdeck/streamdeck.dart' as sd;
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
-ActionContext _fakeContext(String id) {
-  return ActionContext.willAppear(
+ActionInfo _fakeContext(String id) {
+  return ActionInfo(
     action: 'com.test.action',
     context: id,
     device: 'device1',
-    event: 'willAppear',
-    payload: const ActionPayload(),
+    payload: sd.ContextPayload(
+      settings: {},
+      coordinates: sd.Coordinates(column: 0, row: 0),
+      isInMultiAction: false,
+    ),
+    type: ActionType.keypad,
   );
 }
 
@@ -71,7 +76,7 @@ void main() {
     });
 
     test('dispose prevents further frame emission', () async {
-      final frames = <RasterTask>[];
+      final frames = <ActionFrame>[];
       service.frames.listen(frames.add);
       service.dispose();
 

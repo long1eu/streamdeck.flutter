@@ -1,22 +1,16 @@
-import 'dart:async';
-import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
-import 'package:logging/logging.dart';
-import 'package:rxdart/rxdart.dart';
-import 'package:streamdeck_flutter/src/models.dart';
+part of '../streamdeck_flutter.dart';
 
-final _log = Logger('RasterService');
+
+final _logRaster = Logger('RasterService');
 
 class RasterService {
   RasterService({this.maxFps = 10});
 
   final int maxFps;
 
-  final _tasks = <String, RasterTask>{};
-  final _frames = PublishSubject<RasterTask>();
+  final _tasks = <String, ActionFrame>{};
+  final _frames = PublishSubject<ActionFrame>();
 
   bool _capturing = false;
   bool _disposed = false;
@@ -29,20 +23,20 @@ class RasterService {
   int _totalFrameUs = 0;
   DateTime _lastSummary = DateTime.now();
 
-  Stream<RasterTask> get frames => _frames.stream;
+  Stream<ActionFrame> get frames => _frames.stream;
 
-  void registerAction(ActionContext action, GlobalKey boundary) {
-    _tasks[action.context] = RasterTask(context: action.context, boundary: boundary);
-    _log.fine('registerAction: ${action.context} (type=${action.payload.type})');
+  void registerAction(ActionInfo action, GlobalKey boundary) {
+    _tasks[action.context] = ActionFrame(context: action, boundary: boundary);
+    _logRaster.fine('registerAction: ${action.context} (type=${action.runtimeType})');
   }
 
   void unregisterAction(String context) {
     _tasks.remove(context);
-    _log.fine('unregisterAction: $context');
+    _logRaster.fine('unregisterAction: $context');
   }
 
   void markDirty(String context) {
-    final RasterTask? task = _tasks[context];
+    final ActionFrame? task = _tasks[context];
     if (task == null) {
       return;
     }
@@ -99,7 +93,7 @@ class RasterService {
       await _doCaptureFrame().timeout(
         timeout,
         onTimeout: () {
-          _log.warning('capture timed out after ${timeout.inMilliseconds}ms');
+          _logRaster.warning('capture timed out after ${timeout.inMilliseconds}ms');
         },
       );
     } finally {
@@ -126,23 +120,17 @@ class RasterService {
 
     // Clear dirty flag before capture.
     for (final task in targets) {
-      _tasks.update(task.context, (v) => v.copyWith(dirty: false));
+      _tasks.update(task.context.context, (v) => v.copyWith(dirty: false));
     }
 
-    final contextIds = targets.map((task) => task.context).toList();
-    for (final id in contextIds) {
-      await _captureAction(id);
-    }
+    await Future.wait(targets.map(_captureAction));
 
     final totalMs = sw.elapsedMilliseconds;
     _totalFrameUs += totalMs * 1000;
 
     if (now.difference(_lastSummary).inSeconds >= 10) {
       final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
-      _log.info(
-        'capture summary: $_frameCount frames, '
-        '$_totalSent actions sent, avg=${avgMs}ms/frame',
-      );
+      _logRaster.info('capture summary: $_frameCount frames$_totalSent actions sent, avg=${avgMs}ms/frame');
       _frameCount = 0;
       _totalSent = 0;
       _totalFrameUs = 0;
@@ -150,8 +138,8 @@ class RasterService {
     }
   }
 
-  Future<FrameTiming?> _captureAction(String context) async {
-    final task = _tasks[context];
+  Future<FrameTiming?> _captureAction(ActionFrame action) async {
+    final task = _tasks[action.context.context];
     if (task == null) {
       return null;
     }
@@ -177,12 +165,12 @@ class RasterService {
     final hash = hashBytes(rawBytes);
     final hash$ = sw.elapsedMicroseconds;
 
-    if (_tasks[context]?.hash == hash) {
+    if (_tasks[action.context.context]?.hash == hash) {
       image.dispose();
       return null;
     }
 
-    _tasks.update(context, (value) => value.copyWith(hash: hash));
+    _tasks.update(action.context.context, (value) => value.copyWith(hash: hash));
 
     // Only PNG-encode actions that actually changed.
     sw.reset();
@@ -196,9 +184,9 @@ class RasterService {
 
     if (!_disposed) {
       final asUint8List = data.buffer.asUint8List();
-      _tasks.update(context, (value) => value.copyWith(bytes: asUint8List));
+      _tasks.update(action.context.context, (value) => value.copyWith(bytes: asUint8List));
       _totalSent++;
-      _frames.add(_tasks[context]!);
+      _frames.add(_tasks[action.context.context]!);
     }
     return FrameTiming(capture: capture$, hash: hash$, png: png$);
   }

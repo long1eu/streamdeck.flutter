@@ -1,8 +1,6 @@
-import 'package:flutter/widgets.dart';
-import 'package:streamdeck_flutter/src/raster_service.dart';
-import 'package:streamdeck_flutter/src/stream_deck_client.dart';
-import 'package:streamdeck_flutter/src/stream_deck_layout.dart';
-import 'package:streamdeck_flutter/streamdeck_flutter.dart';
+
+part of '../streamdeck_flutter.dart';
+
 
 class StreamDeckScope extends InheritedWidget {
   const StreamDeckScope({
@@ -26,4 +24,45 @@ class StreamDeckScope extends InheritedWidget {
   @override
   bool updateShouldNotify(StreamDeckScope oldWidget) =>
       client != oldWidget.client || raster != oldWidget.raster || layout != oldWidget.layout;
+}
+
+class StreamDesk extends InheritedWidget {
+  const StreamDesk({
+    super.key,
+    required this.info,
+    required super.child,
+    required this.raster,
+    this.layout,
+    this.client,
+  });
+
+  final ActionInfo? info;
+  final RasterService? raster;
+  final StreamDeckLayout? layout;
+  final StreamDeckClient? client;
+
+  static ActionInfo? actionOf(BuildContext context) {
+    final StreamDesk? result = context.dependOnInheritedWidgetOfExactType<StreamDesk>();
+    return result?.info;
+  }
+
+  static RasterService? rasterOf(BuildContext context) {
+    final StreamDesk? result = context.dependOnInheritedWidgetOfExactType<StreamDesk>();
+    return result?.raster;
+  }
+
+  static StreamDeckLayout? layoutOf(BuildContext context) {
+    final StreamDesk? result = context.dependOnInheritedWidgetOfExactType<StreamDesk>();
+    return result?.layout;
+  }
+
+  static StreamDeckClient? clientOf(BuildContext context) {
+    final StreamDesk? result = context.dependOnInheritedWidgetOfExactType<StreamDesk>();
+    return result?.client;
+  }
+
+  @override
+  bool updateShouldNotify(StreamDesk old) {
+    return info != old.info || raster != old.raster || layout != old.layout || client != old.client;
+  }
 }

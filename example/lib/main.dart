@@ -45,7 +45,7 @@ class _ExampleApp extends StatelessWidget {
     Color(0xFFD81B60),
   ];
 
-  static Color _colorFor(ActionContext ac) {
+  static Color _colorFor(ActionInfo ac) {
     final hex = ac.payload.settings['color'] as String?;
     if (hex != null && hex.length == 6) {
       final value = int.tryParse(hex, radix: 16);
@@ -54,9 +54,8 @@ class _ExampleApp extends StatelessWidget {
     return _defaultColors[ac.context.hashCode.abs() % _defaultColors.length];
   }
 
-  Widget _buildDemo(BuildContext context, ActionContext ac) {
+  Widget _buildDemo(BuildContext context, ActionInfo ac) {
     return StreamDeckAction(
-      action: ac,
       keypadChild: Container(
         decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(10)),
         child: DemoAnimationKey(color: _colorFor(ac)),
@@ -68,7 +67,7 @@ class _ExampleApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamDeckPlugin(
       setup: setup,
-      deviceId: deviceId,
+      maxFps: 16,
       builder: {
         actionTapper: (context, action) => TapperAction(action: action),
         actionDemo: (context, action) => _buildDemo(context, action),

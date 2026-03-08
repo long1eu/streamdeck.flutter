@@ -25,7 +25,7 @@ class MainFlutterWindow: NSWindow {
     // transparent, and the offscreen position is a fallback.
     // LSUIElement=true in Info.plist hides from Dock and Cmd+Tab.
     self.isOpaque = false
-    self.alphaValue = 0
+    self.alphaValue = 1
     self.setFrameOrigin(NSPoint(x: 0, y: 0))
   }
 

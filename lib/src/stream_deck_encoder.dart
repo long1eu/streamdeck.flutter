@@ -1,41 +1,27 @@
 part of '../streamdeck_flutter.dart';
 
-class StreamDeckEncoder extends StatefulWidget implements ActionWidget {
-  const StreamDeckEncoder({
-    super.key,
-    this.animating = false,
-    required this.action,
-    this.onCreated,
-    required this.child,
-  });
+class StreamDeckEncoder extends StatefulWidget {
+  const StreamDeckEncoder({super.key, required this.animating, required this.child, this.onCreate});
 
   final bool animating;
-  @override
-  final ActionContext action;
-  final ValueChanged<StreamDeckActionController>? onCreated;
   final Widget child;
+  final ValueChanged<StreamDeckActionController>? onCreate;
 
   @override
   State<StreamDeckEncoder> createState() => _StreamDeckEncoderState();
 }
 
 class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckActionRegistrationMixin {
-  @override
-  bool get actionAnimating => widget.animating;
+  StreamSubscription<sd.WillAppearEvent>? _layoutSub;
 
   @override
-  ValueChanged<StreamDeckActionController>? get onActionCreated => widget.onCreated;
+  _OnCreate? get _onCreate => widget.onCreate;
 
   @override
-  void initState() {
-    super.initState();
-    ensureController().events.listen((event) {
-      if (event is WillAppearEvent) {
-        scope?.client.setFeedbackLayout(
-          context: widget.action.context,
-          layout: 'assets/layouts/canvas.json',
-        );
-      }
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _layoutSub ??= controller.events.whereType<sd.WillAppearEvent>().take(1).listen((event) {
+      StreamDesk.clientOf(context)!.setFeedbackLayout(context: event.context, layout: 'assets/layouts/canvas.json');
     });
   }
 
@@ -46,17 +32,40 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckA
   }
 
   @override
+  void dispose() {
+    _layoutSub?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final l = layout;
-    final col = widget.action.payload.coordinates.column;
+    final layout = StreamDesk.layoutOf(context)!;
+    final action = StreamDesk.actionOf(context)!;
+
+    final column = action.payload.coordinates.column;
     return Positioned(
-      left: col * l.touchSlotWidth,
-      top: l.touchTop,
-      width: l.touchSlotWidth,
-      height: l.touchHeight,
+      left: column * layout.touchSlotWidth,
+      top: layout.touchTop,
+      width: layout.touchSlotWidth,
+      height: layout.touchHeight,
       child: MediaQuery(
-        data: MediaQuery.of(context).copyWith(size: Size(l.touchSlotWidth, l.touchHeight)),
-        child: RepaintBoundary(key: boundaryKey, child: widget.child),
+        data: MediaQuery.of(context).copyWith(size: Size(layout.touchSlotWidth, layout.touchHeight)),
+        child: RepaintBoundary(
+          key: boundaryKey,
+          child: Container(
+            decoration: BoxDecoration(border: Border.all(color: Colors.green)),
+            child: Stack(
+              children: [
+                Positioned.fill(child: widget.child),
+                Positioned(
+                  right: 2,
+                  top: 2,
+                  child: _FpsOverlay(contextId: action.context, raster: StreamDesk.rasterOf(context)!),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

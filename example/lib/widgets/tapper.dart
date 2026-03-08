@@ -21,7 +21,7 @@ Color _parseHex(String hex, Color fallback) {
 class TapperAction extends StatefulWidget {
   TapperAction({super.key, required this.action, http.Client? httpClient}) : httpClient = httpClient ?? http.Client();
 
-  final ActionContext action;
+  final ActionInfo action;
   final http.Client httpClient;
 
   @override
@@ -258,7 +258,6 @@ class _TapperActionState extends State<TapperAction> {
   @override
   Widget build(BuildContext context) {
     return StreamDeckAction(
-      action: widget.action,
       onCreated: _onControllerCreated,
       onSettings: _onSettingsChanged,
       onKeyDown: _onKeyDown,

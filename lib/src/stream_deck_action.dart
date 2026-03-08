@@ -1,15 +1,8 @@
 part of '../streamdeck_flutter.dart';
 
-/// Unified widget that auto-selects [StreamDeckKeypad] or [StreamDeckEncoder]
-/// based on [ActionContext.payload.type].
-///
-/// Handles `ValueKey` internally and defaults [animating] to `true`.
-/// Provides direct event callbacks instead of requiring imperative
-/// `onCreated` + `controller.events.listen` wiring.
 class StreamDeckAction extends StatefulWidget {
   const StreamDeckAction({
     super.key,
-    required this.action,
     this.animating = true,
     this.onCreated,
     this.onKeyDown,
@@ -27,7 +20,6 @@ class StreamDeckAction extends StatefulWidget {
          'At least one of keypadChild or encoderChild must be provided',
        );
 
-  final ActionContext action;
   final bool animating;
   final ValueChanged<StreamDeckActionController>? onCreated;
   final VoidCallback? onKeyDown;
@@ -39,12 +31,7 @@ class StreamDeckAction extends StatefulWidget {
   final ValueChanged<Map<String, dynamic>>? onSettings;
   final ValueChanged<Map<String, dynamic>>? onSendToPlugin;
 
-  /// Child widget rendered for keypad actions. Falls back to
-  /// [encoderChild] if not provided.
   final Widget? keypadChild;
-
-  /// Child widget rendered for encoder actions. Falls back to
-  /// [keypadChild] if not provided.
   final Widget? encoderChild;
 
   @override
@@ -52,70 +39,65 @@ class StreamDeckAction extends StatefulWidget {
 }
 
 class _StreamDeckActionState extends State<StreamDeckAction> {
-  StreamSubscription<StreamDeckEvent>? _eventSub;
-  StreamSubscription<Map<String, dynamic>>? _settingsSub;
+  StreamSubscription<sd.CommonReceivedEvent>? _eventSub;
 
-  void _onCreated(StreamDeckActionController controller) {
-    _eventSub?.cancel();
-    _settingsSub?.cancel();
-
-    _eventSub = controller.events.listen((event) {
-      switch (event) {
-        case sd.KeyDownEvent():
-          widget.onKeyDown?.call();
-        case sd.KeyUpEvent():
-          widget.onKeyUp?.call();
-        case sd.DialRotateEvent(:final ticks):
-          widget.onDialRotate?.call(ticks);
-        case sd.DialDownEvent():
-          widget.onDialDown?.call();
-        case sd.DialUpEvent():
-          widget.onDialUp?.call();
-        case sd.TouchTapEvent(:final position):
-          widget.onTouchTap?.call(position);
-        case sd.SendToPluginEvent(:final payload):
-          widget.onSendToPlugin?.call(payload);
-        case sd.WillAppearEvent():
-        case sd.WillDisappearEvent():
-          break;
-      }
-    });
-
-    if (widget.onSettings != null) {
-      _settingsSub = controller.settings.skip(1).listen(widget.onSettings);
-    }
-
+  void _onControllerCreated(StreamDeckActionController controller) {
     widget.onCreated?.call(controller);
+    _eventSub?.cancel();
+    _eventSub = controller.events.listen(_handleEvent);
+  }
+
+  void _handleEvent(sd.CommonReceivedEvent event) {
+    switch (event) {
+      case sd.KeyDownEvent():
+        widget.onKeyDown?.call();
+      case sd.KeyUpEvent():
+        widget.onKeyUp?.call();
+      case sd.DialRotateEvent():
+        widget.onDialRotate?.call(event.payload.ticks);
+      case sd.DialPressEvent():
+        if (event.payload.pressed) {
+          widget.onDialDown?.call();
+        } else {
+          widget.onDialUp?.call();
+        }
+      case sd.TouchTapEvent():
+        widget.onTouchTap?.call(
+          Offset(event.payload.tapPos[0].toDouble(), event.payload.tapPos[1].toDouble()),
+        );
+      case sd.WillAppearEvent():
+        widget.onSettings?.call(event.payload.settings);
+      case sd.DidReceiveSettingsEvent():
+        widget.onSettings?.call(event.payload.settings);
+      default:
+        break;
+    }
   }
 
   @override
   void dispose() {
     _eventSub?.cancel();
-    _settingsSub?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final action = widget.action;
-    final isEncoder = action.payload.type == ActionType.encoder;
+    final action = StreamDesk.actionOf(context)!;
 
-    if (isEncoder) {
+    if (action.type == ActionType.encoder) {
       return StreamDeckEncoder(
         key: ValueKey(action.context),
-        action: action,
         animating: widget.animating,
-        onCreated: _onCreated,
         child: widget.encoderChild ?? widget.keypadChild!,
+        onCreate: _onControllerCreated,
       );
     }
 
     return StreamDeckKeypad(
       key: ValueKey(action.context),
-      action: action,
       animating: widget.animating,
-      onCreated: _onCreated,
       child: widget.keypadChild ?? widget.encoderChild!,
+      onCreate: _onControllerCreated,
     );
   }
 }

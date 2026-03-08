@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:streamdeck/streamdeck.dart' as sd;
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 void main() {
@@ -44,84 +45,66 @@ void main() {
     });
   });
 
-  // Helper to simulate real JSON (nested maps get proper types).
   Map<String, dynamic> roundTripJson(Map<String, dynamic> map) => jsonDecode(jsonEncode(map)) as Map<String, dynamic>;
 
-  group('ActionContext.fromJson', () {
-    test('parses willAppear event', () {
+  group('ActionInfo.fromJson', () {
+    test('parses keypad action', () {
       final json = roundTripJson({
-        'event': 'willAppear',
         'action': 'com.example.action',
         'context': 'ctx1',
         'device': 'dev1',
+        'type': 'Keypad',
         'payload': {
-          'controller': 'Keypad',
           'coordinates': {'column': 2, 'row': 1},
           'settings': {'color': 'FF0000'},
+          'isInMultiAction': false,
         },
       });
 
-      final ac = ActionContext.fromJson(json);
+      final ac = ActionInfo.fromJson(json);
       expect(ac.action, 'com.example.action');
       expect(ac.context, 'ctx1');
       expect(ac.device, 'dev1');
-      expect(ac.payload.type, ActionType.keypad);
+      expect(ac.type, ActionType.keypad);
       expect(ac.payload.coordinates.column, 2);
       expect(ac.payload.coordinates.row, 1);
       expect(ac.payload.settings['color'], 'FF0000');
     });
 
-    test('parses encoder controller type', () {
+    test('parses encoder type', () {
       final json = roundTripJson({
-        'event': 'willAppear',
         'action': 'com.example.encoder',
         'context': 'ctx2',
         'device': 'dev1',
-        'payload': {
-          'controller': 'Encoder',
-          'coordinates': {'column': 0, 'row': 0},
-          'settings': {},
-        },
-      });
-
-      final ac = ActionContext.fromJson(json);
-      expect(ac.payload.type, ActionType.encoder);
-    });
-
-    test('defaults to keypad when controller is missing', () {
-      final json = roundTripJson({
-        'event': 'willAppear',
-        'action': 'com.example.action',
-        'context': 'ctx3',
-        'device': 'dev1',
+        'type': 'Encoder',
         'payload': {
           'coordinates': {'column': 0, 'row': 0},
           'settings': {},
+          'isInMultiAction': false,
         },
       });
 
-      final ac = ActionContext.fromJson(json);
-      expect(ac.payload.type, ActionType.keypad);
+      final ac = ActionInfo.fromJson(json);
+      expect(ac.type, ActionType.encoder);
     });
 
-    test('copyWith updates payload settings', () {
-      final json = roundTripJson({
-        'event': 'willAppear',
-        'action': 'com.example.action',
-        'context': 'ctx1',
-        'device': 'dev1',
-        'payload': {
-          'controller': 'Keypad',
-          'coordinates': {'column': 0, 'row': 0},
-          'settings': {'key': 'old'},
-        },
-      });
+    test('copyWith updates settings', () {
+      final ac = ActionInfo(
+        action: 'com.example.action',
+        context: 'ctx1',
+        device: 'dev1',
+        payload: sd.ContextPayload(
+          settings: {'key': 'old'},
+          coordinates: sd.Coordinates(column: 0, row: 0),
+          isInMultiAction: false,
+        ),
+        type: ActionType.keypad,
+      );
 
-      final ac = ActionContext.fromJson(json);
-      final updated = ac.copyWith.payload(settings: {'key': 'new'});
-      expect(updated.payload.settings, {'key': 'new'});
+      final updated = ac.copyWith(settings: {'key': 'new'});
+      expect(updated.settings, {'key': 'new'});
       expect(updated.context, 'ctx1');
-      expect(updated.payload.type, ActionType.keypad);
+      expect(updated.type, ActionType.keypad);
     });
   });
 }
