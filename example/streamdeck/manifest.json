@@ -71,6 +71,29 @@
           "Image": "assets/imgs/action-icon"
         }
       ]
+    },
+    {
+      "UUID": "eu.long1.flutter.dial-driven",
+      "Name": "Dial Driven",
+      "Tooltip": "Animation driven by dial rotation. Rotate to scrub, press to toggle auto-play.",
+      "Icon": "assets/imgs/action-icon",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "assets/layouts/canvas.json",
+        "TriggerDescription": {
+          "Rotate": "Scrub animation",
+          "Push": "Play / Pause",
+          "Touch": "Play / Pause"
+        }
+      },
+      "States": [
+        {
+          "Image": "assets/imgs/action-icon"
+        }
+      ]
     }
   ],
   "OS": [

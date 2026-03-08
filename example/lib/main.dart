@@ -7,6 +7,7 @@ import 'package:streamdeck_flutter_example/actions.dart';
 import 'package:streamdeck_flutter_example/logger.dart';
 import 'package:streamdeck_flutter_example/widgets/animation_key.dart';
 import 'package:streamdeck_flutter_example/widgets/demo_animation_key.dart';
+import 'package:streamdeck_flutter_example/widgets/dial_driven_animation.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 
 final _log = Logger('main');
@@ -72,6 +73,7 @@ class _ExampleApp extends StatelessWidget {
         actionTapper: (context, action) => TapperAction(action: action),
         actionDemo: (context, action) => _buildDemo(context, action),
         actionAnimation: (context, action) => AnimationKey(action: action, defaultColor: _colorFor(action)),
+        actionDialDriven: (context, action) => DialDrivenAnimation(color: _colorFor(action)),
       },
     );
   }
