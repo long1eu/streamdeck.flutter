@@ -78,10 +78,7 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
         _injectTap();
         markDirty();
       case sd.TouchTapEvent():
-        _injectTap(
-          localX: event.payload.tapPos[0].toDouble(),
-          localY: event.payload.tapPos[1].toDouble(),
-        );
+        _injectTap(localX: event.payload.tapPos[0].toDouble(), localY: event.payload.tapPos[1].toDouble());
         markDirty();
       case sd.DialRotateEvent():
         _injectScroll(event.payload.ticks);
@@ -97,19 +94,12 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
     if (renderObject is! RenderBox) return;
 
     final size = renderObject.size;
-    final localPosition = Offset(
-      localX ?? size.width / 2,
-      localY ?? size.height / 2,
-    );
+    final localPosition = Offset(localX ?? size.width / 2, localY ?? size.height / 2);
     final globalPosition = renderObject.localToGlobal(localPosition);
     final pointerId = ++_pointerIdCounter;
 
-    GestureBinding.instance.handlePointerEvent(
-      PointerDownEvent(pointer: pointerId, position: globalPosition),
-    );
-    GestureBinding.instance.handlePointerEvent(
-      PointerUpEvent(pointer: pointerId, position: globalPosition),
-    );
+    GestureBinding.instance.handlePointerEvent(PointerDownEvent(pointer: pointerId, position: globalPosition));
+    GestureBinding.instance.handlePointerEvent(PointerUpEvent(pointer: pointerId, position: globalPosition));
   }
 
   void _injectScroll(int ticks) {
@@ -119,14 +109,9 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
     final center = renderObject.size.center(Offset.zero);
     final globalPosition = renderObject.localToGlobal(center);
 
+    GestureBinding.instance.handlePointerEvent(PointerAddedEvent(position: globalPosition));
     GestureBinding.instance.handlePointerEvent(
-      PointerAddedEvent(position: globalPosition),
-    );
-    GestureBinding.instance.handlePointerEvent(
-      PointerScrollEvent(
-        position: globalPosition,
-        scrollDelta: Offset(0, ticks * 20.0),
-      ),
+      PointerScrollEvent(position: globalPosition, scrollDelta: Offset(0, ticks * 20.0)),
     );
   }
 

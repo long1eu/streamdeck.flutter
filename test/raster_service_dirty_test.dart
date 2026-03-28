@@ -8,11 +8,7 @@ ActionInfo _fakeContext(String id) {
     action: 'com.test.action',
     context: id,
     device: 'device1',
-    payload: sd.ContextPayload(
-      settings: {},
-      coordinates: sd.Coordinates(column: 0, row: 0),
-      isInMultiAction: false,
-    ),
+    payload: sd.ContextPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), isInMultiAction: false),
     type: ActionType.keypad,
   );
 }

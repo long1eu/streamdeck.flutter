@@ -21,7 +21,10 @@ void initLogging() {
         ..write(record.stackTrace);
     }
 
-    _logSink.writeln(buffer);
+    final line = buffer.toString();
+    _logSink.writeln(line);
+    // ignore: avoid_print
+    print(line);
 
     log(
       record.message,

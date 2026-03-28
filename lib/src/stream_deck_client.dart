@@ -1,7 +1,4 @@
-
-
 part of '../streamdeck_flutter.dart';
-
 
 final _logClient = Logger('StreamDeckClient');
 
@@ -71,7 +68,6 @@ class StreamDeckClient {
     if (!_disposed) {
       _actions.add({});
     }
-
   }
 
   void dispose() {

@@ -20,9 +20,19 @@ class MockHttpClient extends Mock implements http.Client {}
 class FakeUri extends Fake implements Uri {}
 
 void stubDefaults(MockStreamDeckClient client, MockRasterService capture) {
-  when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings'))).thenReturn(null);
+  when(
+    () => client.setSettings(
+      context: any(named: 'context'),
+      settings: any(named: 'settings'),
+    ),
+  ).thenReturn(null);
   when(() => client.showAlert(context: any(named: 'context'))).thenReturn(null);
-  when(() => client.setFeedbackLayout(context: any(named: 'context'), layout: any(named: 'layout'))).thenReturn(null);
+  when(
+    () => client.setFeedbackLayout(
+      context: any(named: 'context'),
+      layout: any(named: 'layout'),
+    ),
+  ).thenReturn(null);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
 
   when(() => capture.registerAction(any(), any())).thenReturn(null);
@@ -80,11 +90,7 @@ ActionInfo keypadAction({
   );
 }
 
-ActionInfo encoderAction({
-  String instanceId = 'enc_0',
-  int col = 0,
-  Map<String, dynamic> settings = const {},
-}) {
+ActionInfo encoderAction({String instanceId = 'enc_0', int col = 0, Map<String, dynamic> settings = const {}}) {
   return ActionInfo(
     action: 'eu.long1.flutter.tapper',
     context: instanceId,
@@ -102,17 +108,19 @@ void main() {
   setUpAll(() {
     registerFallbackValue(FakeUri());
     registerFallbackValue(GlobalKey());
-    registerFallbackValue(ActionInfo(
-      action: '',
-      context: '',
-      device: '',
-      payload: sd.ContextPayload(
-        settings: {},
-        coordinates: sd.Coordinates(column: 0, row: 0),
-        isInMultiAction: false,
+    registerFallbackValue(
+      ActionInfo(
+        action: '',
+        context: '',
+        device: '',
+        payload: sd.ContextPayload(
+          settings: {},
+          coordinates: sd.Coordinates(column: 0, row: 0),
+          isInMultiAction: false,
+        ),
+        type: ActionType.keypad,
       ),
-      type: ActionType.keypad,
-    ));
+    );
   });
 
   group('TapperAction keypad', () {
@@ -140,7 +148,10 @@ void main() {
 
       expect(find.text('100'), findsOneWidget);
       verify(
-        () => client.setSettings(context: 'key_0_0', settings: any(named: 'settings')),
+        () => client.setSettings(
+          context: 'key_0_0',
+          settings: any(named: 'settings'),
+        ),
       ).called(1);
     });
 
@@ -156,7 +167,10 @@ void main() {
       await tester.pump();
 
       final captured = verify(
-        () => client.setSettings(context: 'key_0_0', settings: captureAny(named: 'settings')),
+        () => client.setSettings(
+          context: 'key_0_0',
+          settings: captureAny(named: 'settings'),
+        ),
       ).captured;
       final saved = TapperSettings.fromJson(captured.last as Map<String, dynamic>);
       expect(saved.remaining, 77);
@@ -176,7 +190,10 @@ void main() {
 
       expect(find.text('0'), findsWidgets);
       verifyNever(
-        () => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings')),
+        () => client.setSettings(
+          context: any(named: 'context'),
+          settings: any(named: 'settings'),
+        ),
       );
     });
   });
@@ -233,16 +250,14 @@ void main() {
       await pumpEncoder(tester, settings: {'lastDose': 5});
 
       // Trigger dialDown via SD event
-      eventSubject.add(sd.DialPressEvent(
-        action: 'eu.long1.flutter.tapper',
-        context: 'enc_0',
-        device: 'FAKE',
-        payload: sd.DialPressPayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          pressed: true,
+      eventSubject.add(
+        sd.DialPressEvent(
+          action: 'eu.long1.flutter.tapper',
+          context: 'enc_0',
+          device: 'FAKE',
+          payload: sd.DialPressPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), pressed: true),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
       await tester.pump();
@@ -269,20 +284,22 @@ void main() {
 
       await pumpEncoder(tester, settings: {'lastDose': 5});
       clearInteractions(client);
-      when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings')))
-          .thenReturn(null);
+      when(
+        () => client.setSettings(
+          context: any(named: 'context'),
+          settings: any(named: 'settings'),
+        ),
+      ).thenReturn(null);
       when(() => client.showAlert(context: any(named: 'context'))).thenReturn(null);
 
-      eventSubject.add(sd.DialPressEvent(
-        action: 'eu.long1.flutter.tapper',
-        context: 'enc_0',
-        device: 'FAKE',
-        payload: sd.DialPressPayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          pressed: true,
+      eventSubject.add(
+        sd.DialPressEvent(
+          action: 'eu.long1.flutter.tapper',
+          context: 'enc_0',
+          device: 'FAKE',
+          payload: sd.DialPressPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), pressed: true),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
       await tester.pump();
@@ -290,7 +307,10 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
 
       verify(
-        () => client.setSettings(context: 'enc_0', settings: any(named: 'settings')),
+        () => client.setSettings(
+          context: 'enc_0',
+          settings: any(named: 'settings'),
+        ),
       ).called(greaterThanOrEqualTo(1));
       verifyNever(() => client.showAlert(context: any(named: 'context')));
     });
@@ -307,16 +327,14 @@ void main() {
 
       await pumpEncoder(tester, settings: {'lastDose': 5});
 
-      eventSubject.add(sd.DialPressEvent(
-        action: 'eu.long1.flutter.tapper',
-        context: 'enc_0',
-        device: 'FAKE',
-        payload: sd.DialPressPayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          pressed: true,
+      eventSubject.add(
+        sd.DialPressEvent(
+          action: 'eu.long1.flutter.tapper',
+          context: 'enc_0',
+          device: 'FAKE',
+          payload: sd.DialPressPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), pressed: true),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump(const Duration(seconds: 3));
       await tester.pump();
@@ -329,27 +347,36 @@ void main() {
     testWidgets('dial rotate adjusts lastDose', (tester) async {
       await pumpEncoder(tester, settings: {'lastDose': 25});
       clearInteractions(client);
-      when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings')))
-          .thenReturn(null);
+      when(
+        () => client.setSettings(
+          context: any(named: 'context'),
+          settings: any(named: 'settings'),
+        ),
+      ).thenReturn(null);
       when(() => client.showAlert(context: any(named: 'context'))).thenReturn(null);
 
-      eventSubject.add(sd.DialRotateEvent(
-        action: 'eu.long1.flutter.tapper',
-        context: 'enc_0',
-        device: 'FAKE',
-        payload: sd.DialRotatePayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          ticks: 5,
-          pressed: false,
+      eventSubject.add(
+        sd.DialRotateEvent(
+          action: 'eu.long1.flutter.tapper',
+          context: 'enc_0',
+          device: 'FAKE',
+          payload: sd.DialRotatePayload(
+            settings: {},
+            coordinates: sd.Coordinates(column: 0, row: 0),
+            ticks: 5,
+            pressed: false,
+          ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(seconds: 4));
 
       final captured = verify(
-        () => client.setSettings(context: 'enc_0', settings: captureAny(named: 'settings')),
+        () => client.setSettings(
+          context: 'enc_0',
+          settings: captureAny(named: 'settings'),
+        ),
       ).captured;
       final rotateSettings = TapperSettings.fromJson(captured.first as Map<String, dynamic>);
       expect(rotateSettings.lastDose, 30);
@@ -358,27 +385,36 @@ void main() {
     testWidgets('dial rotate clamps lastDose to 0', (tester) async {
       await pumpEncoder(tester, settings: {'lastDose': 2});
       clearInteractions(client);
-      when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings')))
-          .thenReturn(null);
+      when(
+        () => client.setSettings(
+          context: any(named: 'context'),
+          settings: any(named: 'settings'),
+        ),
+      ).thenReturn(null);
       when(() => client.showAlert(context: any(named: 'context'))).thenReturn(null);
 
-      eventSubject.add(sd.DialRotateEvent(
-        action: 'eu.long1.flutter.tapper',
-        context: 'enc_0',
-        device: 'FAKE',
-        payload: sd.DialRotatePayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          ticks: -10,
-          pressed: false,
+      eventSubject.add(
+        sd.DialRotateEvent(
+          action: 'eu.long1.flutter.tapper',
+          context: 'enc_0',
+          device: 'FAKE',
+          payload: sd.DialRotatePayload(
+            settings: {},
+            coordinates: sd.Coordinates(column: 0, row: 0),
+            ticks: -10,
+            pressed: false,
+          ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(seconds: 4));
 
       final captured = verify(
-        () => client.setSettings(context: 'enc_0', settings: captureAny(named: 'settings')),
+        () => client.setSettings(
+          context: 'enc_0',
+          settings: captureAny(named: 'settings'),
+        ),
       ).captured;
       final rotateSettings = TapperSettings.fromJson(captured.first as Map<String, dynamic>);
       expect(rotateSettings.lastDose, 0);

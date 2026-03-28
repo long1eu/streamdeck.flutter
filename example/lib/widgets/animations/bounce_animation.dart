@@ -71,8 +71,7 @@ class _BouncePainter extends CustomPainter {
     // Shadow
     final shadowY = size.height * 0.82;
     final shadowScale = 1.0 - ((shadowY - by) / size.height).clamp(0.0, 0.5);
-    final shadowPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.1 * shadowScale);
+    final shadowPaint = Paint()..color = Colors.white.withValues(alpha: 0.1 * shadowScale);
     canvas.drawOval(
       Rect.fromCenter(center: Offset(bx, shadowY), width: r * 2.5 * shadowScale, height: r * 0.5),
       shadowPaint,

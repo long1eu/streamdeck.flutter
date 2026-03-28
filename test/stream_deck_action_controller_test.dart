@@ -13,11 +13,7 @@ ActionInfo _fakeInfo({String contextId = 'ctx1'}) {
     action: 'com.test.action',
     context: contextId,
     device: 'dev1',
-    payload: sd.ContextPayload(
-      settings: {},
-      coordinates: sd.Coordinates(column: 0, row: 0),
-      isInMultiAction: false,
-    ),
+    payload: sd.ContextPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), isInMultiAction: false),
     type: ActionType.keypad,
   );
 }
@@ -82,28 +78,24 @@ void main() {
       final sub = controller.events.listen(received.add);
 
       // Event matching context
-      eventSubject.add(sd.KeyDownEvent(
-        action: 'com.test',
-        context: 'ctx1',
-        device: 'dev1',
-        payload: sd.KeyPayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          isInMultiAction: false,
+      eventSubject.add(
+        sd.KeyDownEvent(
+          action: 'com.test',
+          context: 'ctx1',
+          device: 'dev1',
+          payload: sd.KeyPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), isInMultiAction: false),
         ),
-      ));
+      );
 
       // Event for different context (should be filtered out)
-      eventSubject.add(sd.KeyDownEvent(
-        action: 'com.test',
-        context: 'other',
-        device: 'dev1',
-        payload: sd.KeyPayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          isInMultiAction: false,
+      eventSubject.add(
+        sd.KeyDownEvent(
+          action: 'com.test',
+          context: 'other',
+          device: 'dev1',
+          payload: sd.KeyPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), isInMultiAction: false),
         ),
-      ));
+      );
 
       await Future<void>.delayed(Duration.zero);
 
@@ -116,8 +108,12 @@ void main() {
     });
 
     test('setSettings delegates to client', () {
-      when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings')))
-          .thenReturn(null);
+      when(
+        () => client.setSettings(
+          context: any(named: 'context'),
+          settings: any(named: 'settings'),
+        ),
+      ).thenReturn(null);
 
       final controller = StreamDeckActionController(
         info: _fakeInfo(contextId: 'ctx1'),

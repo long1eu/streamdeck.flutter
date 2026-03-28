@@ -1,6 +1,5 @@
 part of '../streamdeck_flutter.dart';
 
-
 /// Physical layout description for a Stream Deck device.
 ///
 /// Use named constructors for known devices, or create a custom layout
@@ -24,19 +23,19 @@ class StreamDeckLayout {
 
   /// Stream Deck + layout: 4x2 keys at 122px, 4 encoder touchscreen slots.
   const StreamDeckLayout.sdPlus()
-      : keyCols = 4,
-        keyRows = 2,
-        keySize = 122,
-        keyMarginLeft = 12,
-        keyMarginTop = 11,
-        keyGapH = 97,
-        keyGapV = 38,
-        encoderCols = 4,
-        touchSlotWidth = 200,
-        touchHeight = 100,
-        touchTop = 380,
-        canvasWidth = 800,
-        canvasHeight = 480;
+    : keyCols = 4,
+      keyRows = 2,
+      keySize = 122,
+      keyMarginLeft = 12,
+      keyMarginTop = 11,
+      keyGapH = 97,
+      keyGapV = 38,
+      encoderCols = 4,
+      touchSlotWidth = 200,
+      touchHeight = 100,
+      touchTop = 380,
+      canvasWidth = 800,
+      canvasHeight = 480;
 
   // Key grid
   final int keyCols;

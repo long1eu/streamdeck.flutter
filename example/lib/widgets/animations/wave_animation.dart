@@ -72,8 +72,9 @@ class _WavePainter extends CustomPainter {
       final path = Path()..moveTo(0, h);
       for (var x = 0.0; x <= w; x += 2) {
         final norm = x / w;
-        final y = h * 0.5 +
-            sin(norm * 2 * pi + t + layer * 1.2) * h * 0.15 +
+        final y =
+            h * 0.5 + //
+            sin(norm * 2 * pi + t + layer * 1.2) * h * 0.15 + //
             cos(norm * 3 * pi + t * 1.5 + layer) * h * 0.08;
         path.lineTo(x, y);
       }

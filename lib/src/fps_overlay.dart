@@ -19,9 +19,7 @@ class _FpsOverlayState extends State<_FpsOverlay> {
   @override
   void initState() {
     super.initState();
-    _sub = widget.raster.frames
-        .where((task) => task.context.context == widget.contextId)
-        .listen((_) => _count++);
+    _sub = widget.raster.frames.where((task) => task.context.context == widget.contextId).listen((_) => _count++);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() {
@@ -42,14 +40,12 @@ class _FpsOverlayState extends State<_FpsOverlay> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.black54,
-        borderRadius: BorderRadius.circular(4),
-      ),
+      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
       child: Text(
+
         '$_fps',
         style: const TextStyle(
-          color: Colors.redAccent ,
+          color: Colors.redAccent,
           fontSize: 12,
           fontWeight: FontWeight.bold,
           decoration: TextDecoration.none,

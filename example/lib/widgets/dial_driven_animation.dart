@@ -13,8 +13,7 @@ class DialDrivenAnimation extends StatefulWidget {
   State<DialDrivenAnimation> createState() => _DialDrivenAnimationState();
 }
 
-class _DialDrivenAnimationState extends State<DialDrivenAnimation>
-    with SingleTickerProviderStateMixin {
+class _DialDrivenAnimationState extends State<DialDrivenAnimation> with SingleTickerProviderStateMixin {
   double _progress = 0.0;
   bool _autoPlay = false;
   late final AnimationController _ctrl;
@@ -22,10 +21,8 @@ class _DialDrivenAnimationState extends State<DialDrivenAnimation>
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 4),
-    )..addListener(() {
+    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 4))
+      ..addListener(() {
         if (_autoPlay) {
           setState(() => _progress = _ctrl.value);
         }
@@ -55,11 +52,7 @@ class _DialDrivenAnimationState extends State<DialDrivenAnimation>
       animating: true,
       keypadChild: GestureDetector(
         onTap: _toggleAutoPlay,
-        child: _AnimationCanvas(
-          progress: _progress,
-          color: widget.color,
-          autoPlay: _autoPlay,
-        ),
+        child: _AnimationCanvas(progress: _progress, color: widget.color, autoPlay: _autoPlay),
       ),
       encoderChild: Listener(
         onPointerSignal: (event) {
@@ -72,11 +65,7 @@ class _DialDrivenAnimationState extends State<DialDrivenAnimation>
         },
         child: GestureDetector(
           onTap: _toggleAutoPlay,
-          child: _AnimationCanvas(
-            progress: _progress,
-            color: widget.color,
-            autoPlay: _autoPlay,
-          ),
+          child: _AnimationCanvas(progress: _progress, color: widget.color, autoPlay: _autoPlay),
         ),
       ),
     );
@@ -84,11 +73,7 @@ class _DialDrivenAnimationState extends State<DialDrivenAnimation>
 }
 
 class _AnimationCanvas extends StatelessWidget {
-  const _AnimationCanvas({
-    required this.progress,
-    required this.color,
-    required this.autoPlay,
-  });
+  const _AnimationCanvas({required this.progress, required this.color, required this.autoPlay});
 
   final double progress;
   final Color color;
@@ -99,22 +84,14 @@ class _AnimationCanvas extends StatelessWidget {
     return Container(
       color: Colors.black,
       child: CustomPaint(
-        painter: _DialAnimPainter(
-          progress: progress,
-          color: color,
-          autoPlay: autoPlay,
-        ),
+        painter: _DialAnimPainter(progress: progress, color: color, autoPlay: autoPlay),
       ),
     );
   }
 }
 
 class _DialAnimPainter extends CustomPainter {
-  _DialAnimPainter({
-    required this.progress,
-    required this.color,
-    required this.autoPlay,
-  });
+  _DialAnimPainter({required this.progress, required this.color, required this.autoPlay});
 
   final double progress;
   final Color color;
@@ -162,9 +139,7 @@ class _DialAnimPainter extends CustomPainter {
             Colors.white.withValues(alpha: alpha),
             color.withValues(alpha: alpha * 0.8),
           ],
-        ).createShader(
-          Rect.fromCircle(center: Offset(dx, dy), radius: dotR),
-        );
+        ).createShader(Rect.fromCircle(center: Offset(dx, dy), radius: dotR));
       canvas.drawCircle(Offset(dx, dy), dotR, dotPaint);
     }
 
@@ -172,13 +147,8 @@ class _DialAnimPainter extends CustomPainter {
     final centerR = maxR * 0.18;
     final centerPaint = Paint()
       ..shader = RadialGradient(
-        colors: [
-          Colors.white,
-          autoPlay ? color : color.withValues(alpha: 0.5),
-        ],
-      ).createShader(
-        Rect.fromCircle(center: Offset(cx, cy), radius: centerR),
-      );
+        colors: [Colors.white, autoPlay ? color : color.withValues(alpha: 0.5)],
+      ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: centerR));
     canvas.drawCircle(Offset(cx, cy), centerR, centerPaint);
 
     // Play/pause icon in center.
@@ -189,22 +159,14 @@ class _DialAnimPainter extends CustomPainter {
       final barH = centerR * 0.7;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(cx - barW * 1.2, cy),
-            width: barW,
-            height: barH,
-          ),
+          Rect.fromCenter(center: Offset(cx - barW * 1.2, cy), width: barW, height: barH),
           Radius.circular(barW * 0.3),
         ),
         iconPaint,
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(cx + barW * 1.2, cy),
-            width: barW,
-            height: barH,
-          ),
+          Rect.fromCenter(center: Offset(cx + barW * 1.2, cy), width: barW, height: barH),
           Radius.circular(barW * 0.3),
         ),
         iconPaint,
@@ -223,7 +185,5 @@ class _DialAnimPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DialAnimPainter old) =>
-      old.progress != progress ||
-      old.color != color ||
-      old.autoPlay != autoPlay;
+      old.progress != progress || old.color != color || old.autoPlay != autoPlay;
 }

@@ -1,6 +1,4 @@
-
 part of '../streamdeck_flutter.dart';
-
 
 class StreamDeckScope extends InheritedWidget {
   const StreamDeckScope({

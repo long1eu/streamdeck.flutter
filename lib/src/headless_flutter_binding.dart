@@ -1,6 +1,5 @@
 part of '../streamdeck_flutter.dart';
 
-
 /// A custom [WidgetsFlutterBinding] that keeps the frame pipeline
 /// alive on hidden macOS windows.
 ///
@@ -39,9 +38,7 @@ class HeadlessFlutterBinding extends WidgetsFlutterBinding {
     final phase = SchedulerBinding.instance.schedulerPhase;
     if (phase != SchedulerPhase.idle) return;
 
-    final now = Duration(
-      microseconds: DateTime.now().microsecondsSinceEpoch,
-    );
+    final now = Duration(microseconds: DateTime.now().microsecondsSinceEpoch);
     handleBeginFrame(now);
     handleDrawFrame();
   }

@@ -15,9 +15,19 @@ const _layout = StreamDeckLayout.sdPlus();
 
 void stubDefaults(MockStreamDeckClient client, MockRasterService capture) {
   when(() => client.events).thenAnswer((_) => const Stream.empty());
-  when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings'))).thenReturn(null);
+  when(
+    () => client.setSettings(
+      context: any(named: 'context'),
+      settings: any(named: 'settings'),
+    ),
+  ).thenReturn(null);
   when(() => client.showAlert(context: any(named: 'context'))).thenReturn(null);
-  when(() => client.setFeedbackLayout(context: any(named: 'context'), layout: any(named: 'layout'))).thenReturn(null);
+  when(
+    () => client.setFeedbackLayout(
+      context: any(named: 'context'),
+      layout: any(named: 'layout'),
+    ),
+  ).thenReturn(null);
   when(() => capture.registerAction(any(), any())).thenReturn(null);
   when(() => capture.unregisterAction(any())).thenReturn(null);
   when(() => capture.startAnimating(any())).thenReturn(null);
@@ -84,17 +94,19 @@ ActionInfo _encoderAction(String contextId, {int col = 0}) {
 void main() {
   setUpAll(() {
     registerFallbackValue(GlobalKey());
-    registerFallbackValue(ActionInfo(
-      action: '',
-      context: '',
-      device: '',
-      payload: sd.ContextPayload(
-        settings: {},
-        coordinates: sd.Coordinates(column: 0, row: 0),
-        isInMultiAction: false,
+    registerFallbackValue(
+      ActionInfo(
+        action: '',
+        context: '',
+        device: '',
+        payload: sd.ContextPayload(
+          settings: {},
+          coordinates: sd.Coordinates(column: 0, row: 0),
+          isInMultiAction: false,
+        ),
+        type: ActionType.keypad,
       ),
-      type: ActionType.keypad,
-    ));
+    );
   });
 
   group('StreamDeckScope', () {
@@ -145,29 +157,23 @@ void main() {
 
     test('updateShouldNotify returns true when client changes', () {
       final client2 = MockStreamDeckClient();
-      final oldWidget =
-          StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
-      final newWidget =
-          StreamDeckScope(client: client2, raster: capture, layout: _layout, child: const SizedBox());
+      final oldWidget = StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
+      final newWidget = StreamDeckScope(client: client2, raster: capture, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isTrue);
     });
 
     test('updateShouldNotify returns true when raster changes', () {
       final capture2 = MockRasterService();
-      final oldWidget =
-          StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
-      final newWidget =
-          StreamDeckScope(client: client, raster: capture2, layout: _layout, child: const SizedBox());
+      final oldWidget = StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
+      final newWidget = StreamDeckScope(client: client, raster: capture2, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isTrue);
     });
 
     test('updateShouldNotify returns false when nothing changes', () {
-      final oldWidget =
-          StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
-      final newWidget =
-          StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
+      final oldWidget = StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
+      final newWidget = StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isFalse);
     });
@@ -185,14 +191,14 @@ void main() {
 
     testWidgets('positions itself correctly based on column/row', (tester) async {
       final action = _keyAction('ctx_key', col: 2, row: 1);
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckKeypad(child: const ColoredBox(color: Colors.red)),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckKeypad(child: const ColoredBox(color: Colors.red))],
+        ),
+      );
       await tester.pump();
 
       final origin = _layout.keyOrigin(2, 1);
@@ -205,14 +211,14 @@ void main() {
 
     testWidgets('registers action with RasterService on mount', (tester) async {
       final action = _keyAction('ctx_key_reg');
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckKeypad(child: const SizedBox()),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckKeypad(child: const SizedBox())],
+        ),
+      );
       await tester.pump();
 
       verify(() => capture.registerAction(any(), any())).called(1);
@@ -220,22 +226,17 @@ void main() {
 
     testWidgets('unregisters action on unmount', (tester) async {
       final action = _keyAction('ctx_key_unreg');
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckKeypad(child: const SizedBox()),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckKeypad(child: const SizedBox())],
+        ),
+      );
       await tester.pump();
 
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: const [SizedBox()],
-      ));
+      await tester.pumpWidget(harness(client: client, capture: capture, action: action, children: const [SizedBox()]));
       await tester.pump();
 
       verify(() => capture.unregisterAction('ctx_key_unreg')).called(1);
@@ -247,17 +248,14 @@ void main() {
 
       StreamDeckActionController? controller;
       final action = _keyAction('ctx_key_evt');
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckKeypad(
-            onCreate: (c) => controller = c,
-            child: const SizedBox(),
-          ),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckKeypad(onCreate: (c) => controller = c, child: const SizedBox())],
+        ),
+      );
       await tester.pump();
 
       expect(controller, isNotNull);
@@ -265,16 +263,14 @@ void main() {
       final events = <sd.CommonReceivedEvent>[];
       controller!.events.listen(events.add);
 
-      eventSubject.add(sd.KeyDownEvent(
-        action: 'com.test',
-        context: 'ctx_key_evt',
-        device: 'd1',
-        payload: sd.KeyPayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          isInMultiAction: false,
+      eventSubject.add(
+        sd.KeyDownEvent(
+          action: 'com.test',
+          context: 'ctx_key_evt',
+          device: 'd1',
+          payload: sd.KeyPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), isInMultiAction: false),
         ),
-      ));
+      );
       await tester.pump();
 
       expect(events, hasLength(1));
@@ -286,17 +282,14 @@ void main() {
     testWidgets('calls onCreate with controller', (tester) async {
       StreamDeckActionController? controller;
       final action = _keyAction('ctx_key_created');
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckKeypad(
-            onCreate: (c) => controller = c,
-            child: const SizedBox(),
-          ),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckKeypad(onCreate: (c) => controller = c, child: const SizedBox())],
+        ),
+      );
       await tester.pump();
 
       expect(controller, isNotNull);
@@ -316,14 +309,14 @@ void main() {
 
     testWidgets('positions itself correctly based on col', (tester) async {
       final action = _encoderAction('ctx_dial', col: 2);
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckEncoder(animating: true, child: const ColoredBox(color: Colors.blue)),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckEncoder(animating: true, child: const ColoredBox(color: Colors.blue))],
+        ),
+      );
       await tester.pump();
 
       final positioned = tester.widget<Positioned>(find.byType(Positioned).first);
@@ -335,14 +328,14 @@ void main() {
 
     testWidgets('registers action with RasterService on mount', (tester) async {
       final action = _encoderAction('ctx_dial_reg');
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckEncoder(animating: true, child: const SizedBox()),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckEncoder(animating: true, child: const SizedBox())],
+        ),
+      );
       await tester.pump();
 
       verify(() => capture.registerAction(any(), any())).called(1);
@@ -350,22 +343,17 @@ void main() {
 
     testWidgets('unregisters action on unmount', (tester) async {
       final action = _encoderAction('ctx_dial_unreg');
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckEncoder(animating: true, child: const SizedBox()),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckEncoder(animating: true, child: const SizedBox())],
+        ),
+      );
       await tester.pump();
 
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: const [SizedBox()],
-      ));
+      await tester.pumpWidget(harness(client: client, capture: capture, action: action, children: const [SizedBox()]));
       await tester.pump();
 
       verify(() => capture.unregisterAction('ctx_dial_unreg')).called(1);
@@ -377,18 +365,14 @@ void main() {
 
       StreamDeckActionController? controller;
       final action = _encoderAction('ctx_dial_rot');
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckEncoder(
-            animating: true,
-            onCreate: (c) => controller = c,
-            child: const SizedBox(),
-          ),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckEncoder(animating: true, onCreate: (c) => controller = c, child: const SizedBox())],
+        ),
+      );
       await tester.pump();
 
       expect(controller, isNotNull);
@@ -396,17 +380,19 @@ void main() {
       final events = <sd.CommonReceivedEvent>[];
       controller!.events.listen(events.add);
 
-      eventSubject.add(sd.DialRotateEvent(
-        action: 'com.test',
-        context: 'ctx_dial_rot',
-        device: 'd1',
-        payload: sd.DialRotatePayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          ticks: 7,
-          pressed: false,
+      eventSubject.add(
+        sd.DialRotateEvent(
+          action: 'com.test',
+          context: 'ctx_dial_rot',
+          device: 'd1',
+          payload: sd.DialRotatePayload(
+            settings: {},
+            coordinates: sd.Coordinates(column: 0, row: 0),
+            ticks: 7,
+            pressed: false,
+          ),
         ),
-      ));
+      );
       await tester.pump();
 
       expect(events, hasLength(1));
@@ -419,18 +405,14 @@ void main() {
     testWidgets('calls onCreate with controller', (tester) async {
       StreamDeckActionController? controller;
       final action = _encoderAction('ctx_dial_created');
-      await tester.pumpWidget(harness(
-        client: client,
-        capture: capture,
-        action: action,
-        children: [
-          StreamDeckEncoder(
-            animating: true,
-            onCreate: (c) => controller = c,
-            child: const SizedBox(),
-          ),
-        ],
-      ));
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: action,
+          children: [StreamDeckEncoder(animating: true, onCreate: (c) => controller = c, child: const SizedBox())],
+        ),
+      );
       await tester.pump();
 
       expect(controller, isNotNull);

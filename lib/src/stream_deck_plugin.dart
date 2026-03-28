@@ -1,6 +1,5 @@
 part of '../streamdeck_flutter.dart';
 
-
 final _logPlugin = Logger('StreamDeckPlugin');
 
 typedef ActionWidgetBuilder = Widget Function(BuildContext context, ActionInfo action);
@@ -129,7 +128,8 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                           raster: _raster,
                           layout: layout,
                           client: _client,
-                          child: widget.builder[action.action]?.call(context, action) ??
+                          child:
+                              widget.builder[action.action]?.call(context, action) ??
                               SizedBox(child: Text('No builder for action: ${action.action}')),
                         ),
                     ],

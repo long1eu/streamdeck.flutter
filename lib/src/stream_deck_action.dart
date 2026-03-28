@@ -62,9 +62,7 @@ class _StreamDeckActionState extends State<StreamDeckAction> {
           widget.onDialUp?.call();
         }
       case sd.TouchTapEvent():
-        widget.onTouchTap?.call(
-          Offset(event.payload.tapPos[0].toDouble(), event.payload.tapPos[1].toDouble()),
-        );
+        widget.onTouchTap?.call(Offset(event.payload.tapPos[0].toDouble(), event.payload.tapPos[1].toDouble()));
       case sd.WillAppearEvent():
         widget.onSettings?.call(event.payload.settings);
       case sd.DidReceiveSettingsEvent():
