@@ -18,8 +18,10 @@ void main() {
           'confirmThreshold': 40,
           'units': 'ml',
           'bgColor': '#1A1A2E',
-          'barStartColor': '#00FF00',
-          'barEndColor': '#FF0000',
+          'barStartColorRemaining': '#00FF00',
+          'barEndColorRemaining': '#FF0000',
+          'barStartColorUsed': '#FFCC00',
+          'barEndColorUsed': '#00CCFF',
           'doseStartColor': '#0000FF',
           'doseEndColor': '#000080',
         };
@@ -36,8 +38,10 @@ void main() {
         expect(settings.confirmThreshold, 40);
         expect(settings.units, 'ml');
         expect(settings.bgColor, '#1A1A2E');
-        expect(settings.barStartColor, '#00FF00');
-        expect(settings.barEndColor, '#FF0000');
+        expect(settings.barStartColorRemaining, '#00FF00');
+        expect(settings.barEndColorRemaining, '#FF0000');
+        expect(settings.barStartColorUsed, '#FFCC00');
+        expect(settings.barEndColorUsed, '#00CCFF');
         expect(settings.doseStartColor, '#0000FF');
         expect(settings.doseEndColor, '#000080');
         expect(settings.toJson(), json);
@@ -57,8 +61,10 @@ void main() {
         expect(settings.confirmThreshold, 80);
         expect(settings.units, 'mg');
         expect(settings.bgColor, '#263238');
-        expect(settings.barStartColor, '#FF00BF');
-        expect(settings.barEndColor, '#FF5722');
+        expect(settings.barStartColorRemaining, '#FF00BF');
+        expect(settings.barEndColorRemaining, '#FF5722');
+        expect(settings.barStartColorUsed, '#FFCC00');
+        expect(settings.barEndColorUsed, '#00CCFF');
         expect(settings.doseStartColor, '#42A5F5');
         expect(settings.doseEndColor, '#1565C0');
       });

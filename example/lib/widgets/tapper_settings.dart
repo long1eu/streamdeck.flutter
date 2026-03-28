@@ -18,8 +18,10 @@ sealed class TapperSettings with _$TapperSettings {
     @Default(80) int confirmThreshold,
     @Default('mg') String units,
     @Default('#263238') String bgColor,
-    @Default('#FF00BF') String barStartColor,
-    @Default('#FF5722') String barEndColor,
+    @Default('#FF00BF') String barStartColorRemaining,
+    @Default('#FF5722') String barEndColorRemaining,
+    @Default('#FFCC00') String barStartColorUsed,
+    @Default('#00CCFF') String barEndColorUsed,
     @Default('#42A5F5') String doseStartColor,
     @Default('#1565C0') String doseEndColor,
   }) = _TapperSettings;
@@ -32,6 +34,21 @@ sealed class TapperSettings with _$TapperSettings {
     DisplayMode.remaining => '$remaining',
     DisplayMode.daily => '$usedToday',
     DisplayMode.compact => '$usedToday/$remaining',
+  };
+}
+
+enum KeyDisplayMode {
+  remaining,
+  used;
+
+  KeyDisplayMode get toggled => switch (this) {
+    KeyDisplayMode.remaining => KeyDisplayMode.used,
+    KeyDisplayMode.used => KeyDisplayMode.remaining,
+  };
+
+  factory KeyDisplayMode.fromState(int? state) => switch (state) {
+    1 => KeyDisplayMode.used,
+    _ => KeyDisplayMode.remaining,
   };
 }
 

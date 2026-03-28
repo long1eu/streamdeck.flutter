@@ -33,7 +33,7 @@ class _TapperActionState extends State<TapperAction> {
 
   late TapperSettings _settings = TapperSettings.fromJson(widget.action.payload.settings);
   late StreamSubscription<TapperSettings>? _sub;
-  int _keyState = 0;
+  KeyDisplayMode _keyDisplay = KeyDisplayMode.remaining;
   bool _isLoading = false;
   bool _isAdjusting = false;
   bool _hasError = false;
@@ -51,7 +51,7 @@ class _TapperActionState extends State<TapperAction> {
   @override
   void initState() {
     super.initState();
-    _keyState = widget.action.payload.state ?? 0;
+    _keyDisplay = KeyDisplayMode.fromState(widget.action.payload.state);
     _sub = Stream.periodic(const Duration(seconds: 2))
         .startWith(null)
         .mergeWith([_fetchTrigger])
@@ -79,8 +79,10 @@ class _TapperActionState extends State<TapperAction> {
         confirmThreshold: updated.confirmThreshold,
         units: updated.units,
         bgColor: updated.bgColor,
-        barStartColor: updated.barStartColor,
-        barEndColor: updated.barEndColor,
+        barStartColorRemaining: updated.barStartColorRemaining,
+        barEndColorRemaining: updated.barEndColorRemaining,
+        barStartColorUsed: updated.barStartColorUsed,
+        barEndColorUsed: updated.barEndColorUsed,
         doseStartColor: updated.doseStartColor,
         doseEndColor: updated.doseEndColor,
       ),
@@ -178,7 +180,7 @@ class _TapperActionState extends State<TapperAction> {
   void _onKeyUp() {
     if (_longPressTimer?.isActive ?? false) {
       _longPressTimer?.cancel();
-      setState(() => _keyState = _keyState == 0 ? 1 : 0);
+      setState(() => _keyDisplay = _keyDisplay.toggled);
     }
   }
 
@@ -269,7 +271,7 @@ class _TapperActionState extends State<TapperAction> {
       },
       keypadChild: _TapperKeyFill(
         settings: _settings,
-        keyState: _keyState,
+        keyDisplay: _keyDisplay,
         hasError: _hasError,
         isStale: _isStale,
         isLoading: _isLoading,
@@ -290,14 +292,14 @@ class _TapperActionState extends State<TapperAction> {
 class _TapperKeyFill extends StatelessWidget {
   const _TapperKeyFill({
     required this.settings,
-    required this.keyState,
+    required this.keyDisplay,
     required this.hasError,
     required this.isStale,
     required this.isLoading,
   });
 
   final TapperSettings settings;
-  final int keyState;
+  final KeyDisplayMode keyDisplay;
   final bool hasError;
   final bool isStale;
   final bool isLoading;
@@ -308,17 +310,20 @@ class _TapperKeyFill extends StatelessWidget {
     final fraction = total > 0 ? (settings.usedToday / total).clamp(0.0, 1.0) : 0.0;
 
     final bg = _parseHex(settings.bgColor, const Color(0xFF263238));
-    final barStart = _parseHex(settings.barStartColor, const Color(0xFFFF00BF));
-    final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
+    final barStartColorRemaining = _parseHex(settings.barStartColorRemaining, const Color(0xFFFF00BF));
+    final barEndColorRemaining = _parseHex(settings.barEndColorRemaining, const Color(0xFFFF5722));
+    final barStartColorUsed = _parseHex(settings.barStartColorUsed, const Color(0xFFFF00BF));
+    final barEndColorUsed = _parseHex(settings.barEndColorUsed, const Color(0xFFFF5722));
 
     final String displayValue;
     final String modeLabel;
-    if (keyState == 0) {
-      displayValue = '${settings.remaining}';
-      modeLabel = 'remaining';
-    } else {
-      displayValue = '${settings.usedToday}';
-      modeLabel = 'used';
+    switch (keyDisplay) {
+      case KeyDisplayMode.remaining:
+        displayValue = '${settings.remaining}';
+        modeLabel = 'remaining';
+      case KeyDisplayMode.used:
+        displayValue = '${settings.usedToday}';
+        modeLabel = 'used';
     }
 
     final Color valueColor;
@@ -360,7 +365,13 @@ class _TapperKeyFill extends StatelessWidget {
           const SizedBox(height: 4),
           CustomPaint(
             size: const Size(double.infinity, 14),
-            painter: _BarPainter(fraction: fraction, borderColors: [barStart, barEnd], fillColors: [barStart, barEnd]),
+            painter: _BarPainter(
+              fraction: fraction,
+              borderColors: keyDisplay == KeyDisplayMode.remaining
+                  ? [barStartColorRemaining, barEndColorRemaining]
+                  : [barStartColorUsed, barEndColorUsed],
+              fillColors: [barStartColorRemaining, barEndColorRemaining],
+            ),
           ),
         ],
       ),
@@ -395,8 +406,8 @@ class _TapperDialFill extends StatelessWidget {
     final doseFraction = (settings.lastDose / maxDose).clamp(0.0, 1.0);
 
     final bg = _parseHex(settings.bgColor, const Color(0xFF263238));
-    final barStart = _parseHex(settings.barStartColor, const Color(0xFFFF00BF));
-    final barEnd = _parseHex(settings.barEndColor, const Color(0xFFFF5722));
+    final barStart = _parseHex(settings.barStartColorRemaining, const Color(0xFFFF00BF));
+    final barStartColorRemaining = _parseHex(settings.barEndColorRemaining, const Color(0xFFFF5722));
     final doseStart = _parseHex(settings.doseStartColor, const Color(0xFF42A5F5));
     final doseEnd = _parseHex(settings.doseEndColor, const Color(0xFF1565C0));
     final units = settings.units.isNotEmpty ? ' ${settings.units}' : '';
@@ -468,8 +479,8 @@ class _TapperDialFill extends StatelessWidget {
                     )
                   : _BarPainter(
                       fraction: usedFraction,
-                      borderColors: [barStart, barEnd],
-                      fillColors: [barStart, barEnd],
+                      borderColors: [barStart, barStartColorRemaining],
+                      fillColors: [barStart, barStartColorRemaining],
                     ),
             ),
           ),

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TapperSettings {
 
- int get remaining; int get usedToday; int get lastDose; DisplayMode get display; String get statusUrl; String get logUrl; int get maxBackoffSeconds; int get maxDose; int get defaultDose; int get confirmThreshold; String get units; String get bgColor; String get barStartColor; String get barEndColor; String get doseStartColor; String get doseEndColor;
+ int get remaining; int get usedToday; int get lastDose; DisplayMode get display; String get statusUrl; String get logUrl; int get maxBackoffSeconds; int get maxDose; int get defaultDose; int get confirmThreshold; String get units; String get bgColor; String get barStartColorRemaining; String get barEndColorRemaining; String get barStartColorUsed; String get barEndColorUsed; String get doseStartColor; String get doseEndColor;
 /// Create a copy of TapperSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $TapperSettingsCopyWith<TapperSettings> get copyWith => _$TapperSettingsCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TapperSettings&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.usedToday, usedToday) || other.usedToday == usedToday)&&(identical(other.lastDose, lastDose) || other.lastDose == lastDose)&&(identical(other.display, display) || other.display == display)&&(identical(other.statusUrl, statusUrl) || other.statusUrl == statusUrl)&&(identical(other.logUrl, logUrl) || other.logUrl == logUrl)&&(identical(other.maxBackoffSeconds, maxBackoffSeconds) || other.maxBackoffSeconds == maxBackoffSeconds)&&(identical(other.maxDose, maxDose) || other.maxDose == maxDose)&&(identical(other.defaultDose, defaultDose) || other.defaultDose == defaultDose)&&(identical(other.confirmThreshold, confirmThreshold) || other.confirmThreshold == confirmThreshold)&&(identical(other.units, units) || other.units == units)&&(identical(other.bgColor, bgColor) || other.bgColor == bgColor)&&(identical(other.barStartColor, barStartColor) || other.barStartColor == barStartColor)&&(identical(other.barEndColor, barEndColor) || other.barEndColor == barEndColor)&&(identical(other.doseStartColor, doseStartColor) || other.doseStartColor == doseStartColor)&&(identical(other.doseEndColor, doseEndColor) || other.doseEndColor == doseEndColor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TapperSettings&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.usedToday, usedToday) || other.usedToday == usedToday)&&(identical(other.lastDose, lastDose) || other.lastDose == lastDose)&&(identical(other.display, display) || other.display == display)&&(identical(other.statusUrl, statusUrl) || other.statusUrl == statusUrl)&&(identical(other.logUrl, logUrl) || other.logUrl == logUrl)&&(identical(other.maxBackoffSeconds, maxBackoffSeconds) || other.maxBackoffSeconds == maxBackoffSeconds)&&(identical(other.maxDose, maxDose) || other.maxDose == maxDose)&&(identical(other.defaultDose, defaultDose) || other.defaultDose == defaultDose)&&(identical(other.confirmThreshold, confirmThreshold) || other.confirmThreshold == confirmThreshold)&&(identical(other.units, units) || other.units == units)&&(identical(other.bgColor, bgColor) || other.bgColor == bgColor)&&(identical(other.barStartColorRemaining, barStartColorRemaining) || other.barStartColorRemaining == barStartColorRemaining)&&(identical(other.barEndColorRemaining, barEndColorRemaining) || other.barEndColorRemaining == barEndColorRemaining)&&(identical(other.barStartColorUsed, barStartColorUsed) || other.barStartColorUsed == barStartColorUsed)&&(identical(other.barEndColorUsed, barEndColorUsed) || other.barEndColorUsed == barEndColorUsed)&&(identical(other.doseStartColor, doseStartColor) || other.doseStartColor == doseStartColor)&&(identical(other.doseEndColor, doseEndColor) || other.doseEndColor == doseEndColor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,remaining,usedToday,lastDose,display,statusUrl,logUrl,maxBackoffSeconds,maxDose,defaultDose,confirmThreshold,units,bgColor,barStartColor,barEndColor,doseStartColor,doseEndColor);
+int get hashCode => Object.hash(runtimeType,remaining,usedToday,lastDose,display,statusUrl,logUrl,maxBackoffSeconds,maxDose,defaultDose,confirmThreshold,units,bgColor,barStartColorRemaining,barEndColorRemaining,barStartColorUsed,barEndColorUsed,doseStartColor,doseEndColor);
 
 @override
 String toString() {
-  return 'TapperSettings(remaining: $remaining, usedToday: $usedToday, lastDose: $lastDose, display: $display, statusUrl: $statusUrl, logUrl: $logUrl, maxBackoffSeconds: $maxBackoffSeconds, maxDose: $maxDose, defaultDose: $defaultDose, confirmThreshold: $confirmThreshold, units: $units, bgColor: $bgColor, barStartColor: $barStartColor, barEndColor: $barEndColor, doseStartColor: $doseStartColor, doseEndColor: $doseEndColor)';
+  return 'TapperSettings(remaining: $remaining, usedToday: $usedToday, lastDose: $lastDose, display: $display, statusUrl: $statusUrl, logUrl: $logUrl, maxBackoffSeconds: $maxBackoffSeconds, maxDose: $maxDose, defaultDose: $defaultDose, confirmThreshold: $confirmThreshold, units: $units, bgColor: $bgColor, barStartColorRemaining: $barStartColorRemaining, barEndColorRemaining: $barEndColorRemaining, barStartColorUsed: $barStartColorUsed, barEndColorUsed: $barEndColorUsed, doseStartColor: $doseStartColor, doseEndColor: $doseEndColor)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $TapperSettingsCopyWith<$Res>  {
   factory $TapperSettingsCopyWith(TapperSettings value, $Res Function(TapperSettings) _then) = _$TapperSettingsCopyWithImpl;
 @useResult
 $Res call({
- int remaining, int usedToday, int lastDose, DisplayMode display, String statusUrl, String logUrl, int maxBackoffSeconds, int maxDose, int defaultDose, int confirmThreshold, String units, String bgColor, String barStartColor, String barEndColor, String doseStartColor, String doseEndColor
+ int remaining, int usedToday, int lastDose, DisplayMode display, String statusUrl, String logUrl, int maxBackoffSeconds, int maxDose, int defaultDose, int confirmThreshold, String units, String bgColor, String barStartColorRemaining, String barEndColorRemaining, String barStartColorUsed, String barEndColorUsed, String doseStartColor, String doseEndColor
 });
 
 
@@ -65,7 +65,7 @@ class _$TapperSettingsCopyWithImpl<$Res>
 
 /// Create a copy of TapperSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? remaining = null,Object? usedToday = null,Object? lastDose = null,Object? display = null,Object? statusUrl = null,Object? logUrl = null,Object? maxBackoffSeconds = null,Object? maxDose = null,Object? defaultDose = null,Object? confirmThreshold = null,Object? units = null,Object? bgColor = null,Object? barStartColor = null,Object? barEndColor = null,Object? doseStartColor = null,Object? doseEndColor = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? remaining = null,Object? usedToday = null,Object? lastDose = null,Object? display = null,Object? statusUrl = null,Object? logUrl = null,Object? maxBackoffSeconds = null,Object? maxDose = null,Object? defaultDose = null,Object? confirmThreshold = null,Object? units = null,Object? bgColor = null,Object? barStartColorRemaining = null,Object? barEndColorRemaining = null,Object? barStartColorUsed = null,Object? barEndColorUsed = null,Object? doseStartColor = null,Object? doseEndColor = null,}) {
   return _then(_self.copyWith(
 remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
 as int,usedToday: null == usedToday ? _self.usedToday : usedToday // ignore: cast_nullable_to_non_nullable
@@ -79,8 +79,10 @@ as int,defaultDose: null == defaultDose ? _self.defaultDose : defaultDose // ign
 as int,confirmThreshold: null == confirmThreshold ? _self.confirmThreshold : confirmThreshold // ignore: cast_nullable_to_non_nullable
 as int,units: null == units ? _self.units : units // ignore: cast_nullable_to_non_nullable
 as String,bgColor: null == bgColor ? _self.bgColor : bgColor // ignore: cast_nullable_to_non_nullable
-as String,barStartColor: null == barStartColor ? _self.barStartColor : barStartColor // ignore: cast_nullable_to_non_nullable
-as String,barEndColor: null == barEndColor ? _self.barEndColor : barEndColor // ignore: cast_nullable_to_non_nullable
+as String,barStartColorRemaining: null == barStartColorRemaining ? _self.barStartColorRemaining : barStartColorRemaining // ignore: cast_nullable_to_non_nullable
+as String,barEndColorRemaining: null == barEndColorRemaining ? _self.barEndColorRemaining : barEndColorRemaining // ignore: cast_nullable_to_non_nullable
+as String,barStartColorUsed: null == barStartColorUsed ? _self.barStartColorUsed : barStartColorUsed // ignore: cast_nullable_to_non_nullable
+as String,barEndColorUsed: null == barEndColorUsed ? _self.barEndColorUsed : barEndColorUsed // ignore: cast_nullable_to_non_nullable
 as String,doseStartColor: null == doseStartColor ? _self.doseStartColor : doseStartColor // ignore: cast_nullable_to_non_nullable
 as String,doseEndColor: null == doseEndColor ? _self.doseEndColor : doseEndColor // ignore: cast_nullable_to_non_nullable
 as String,
@@ -165,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display,  String statusUrl,  String logUrl,  int maxBackoffSeconds,  int maxDose,  int defaultDose,  int confirmThreshold,  String units,  String bgColor,  String barStartColor,  String barEndColor,  String doseStartColor,  String doseEndColor)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display,  String statusUrl,  String logUrl,  int maxBackoffSeconds,  int maxDose,  int defaultDose,  int confirmThreshold,  String units,  String bgColor,  String barStartColorRemaining,  String barEndColorRemaining,  String barStartColorUsed,  String barEndColorUsed,  String doseStartColor,  String doseEndColor)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TapperSettings() when $default != null:
-return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_that.statusUrl,_that.logUrl,_that.maxBackoffSeconds,_that.maxDose,_that.defaultDose,_that.confirmThreshold,_that.units,_that.bgColor,_that.barStartColor,_that.barEndColor,_that.doseStartColor,_that.doseEndColor);case _:
+return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_that.statusUrl,_that.logUrl,_that.maxBackoffSeconds,_that.maxDose,_that.defaultDose,_that.confirmThreshold,_that.units,_that.bgColor,_that.barStartColorRemaining,_that.barEndColorRemaining,_that.barStartColorUsed,_that.barEndColorUsed,_that.doseStartColor,_that.doseEndColor);case _:
   return orElse();
 
 }
@@ -186,10 +188,10 @@ return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display,  String statusUrl,  String logUrl,  int maxBackoffSeconds,  int maxDose,  int defaultDose,  int confirmThreshold,  String units,  String bgColor,  String barStartColor,  String barEndColor,  String doseStartColor,  String doseEndColor)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display,  String statusUrl,  String logUrl,  int maxBackoffSeconds,  int maxDose,  int defaultDose,  int confirmThreshold,  String units,  String bgColor,  String barStartColorRemaining,  String barEndColorRemaining,  String barStartColorUsed,  String barEndColorUsed,  String doseStartColor,  String doseEndColor)  $default,) {final _that = this;
 switch (_that) {
 case _TapperSettings():
-return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_that.statusUrl,_that.logUrl,_that.maxBackoffSeconds,_that.maxDose,_that.defaultDose,_that.confirmThreshold,_that.units,_that.bgColor,_that.barStartColor,_that.barEndColor,_that.doseStartColor,_that.doseEndColor);}
+return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_that.statusUrl,_that.logUrl,_that.maxBackoffSeconds,_that.maxDose,_that.defaultDose,_that.confirmThreshold,_that.units,_that.bgColor,_that.barStartColorRemaining,_that.barEndColorRemaining,_that.barStartColorUsed,_that.barEndColorUsed,_that.doseStartColor,_that.doseEndColor);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -203,10 +205,10 @@ return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display,  String statusUrl,  String logUrl,  int maxBackoffSeconds,  int maxDose,  int defaultDose,  int confirmThreshold,  String units,  String bgColor,  String barStartColor,  String barEndColor,  String doseStartColor,  String doseEndColor)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int remaining,  int usedToday,  int lastDose,  DisplayMode display,  String statusUrl,  String logUrl,  int maxBackoffSeconds,  int maxDose,  int defaultDose,  int confirmThreshold,  String units,  String bgColor,  String barStartColorRemaining,  String barEndColorRemaining,  String barStartColorUsed,  String barEndColorUsed,  String doseStartColor,  String doseEndColor)?  $default,) {final _that = this;
 switch (_that) {
 case _TapperSettings() when $default != null:
-return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_that.statusUrl,_that.logUrl,_that.maxBackoffSeconds,_that.maxDose,_that.defaultDose,_that.confirmThreshold,_that.units,_that.bgColor,_that.barStartColor,_that.barEndColor,_that.doseStartColor,_that.doseEndColor);case _:
+return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_that.statusUrl,_that.logUrl,_that.maxBackoffSeconds,_that.maxDose,_that.defaultDose,_that.confirmThreshold,_that.units,_that.bgColor,_that.barStartColorRemaining,_that.barEndColorRemaining,_that.barStartColorUsed,_that.barEndColorUsed,_that.doseStartColor,_that.doseEndColor);case _:
   return null;
 
 }
@@ -218,7 +220,7 @@ return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_th
 @JsonSerializable()
 
 class _TapperSettings extends TapperSettings {
-  const _TapperSettings({this.remaining = 0, this.usedToday = 0, this.lastDose = 25, this.display = DisplayMode.remaining, this.statusUrl = 'https://taper.long1.eu/status', this.logUrl = 'https://taper.long1.eu/log', this.maxBackoffSeconds = 60, this.maxDose = 100, this.defaultDose = 25, this.confirmThreshold = 80, this.units = 'mg', this.bgColor = '#263238', this.barStartColor = '#FF00BF', this.barEndColor = '#FF5722', this.doseStartColor = '#42A5F5', this.doseEndColor = '#1565C0'}): super._();
+  const _TapperSettings({this.remaining = 0, this.usedToday = 0, this.lastDose = 25, this.display = DisplayMode.remaining, this.statusUrl = 'https://taper.long1.eu/status', this.logUrl = 'https://taper.long1.eu/log', this.maxBackoffSeconds = 60, this.maxDose = 100, this.defaultDose = 25, this.confirmThreshold = 80, this.units = 'mg', this.bgColor = '#263238', this.barStartColorRemaining = '#FF00BF', this.barEndColorRemaining = '#FF5722', this.barStartColorUsed = '#FFCC00', this.barEndColorUsed = '#00CCFF', this.doseStartColor = '#42A5F5', this.doseEndColor = '#1565C0'}): super._();
   factory _TapperSettings.fromJson(Map<String, dynamic> json) => _$TapperSettingsFromJson(json);
 
 @override@JsonKey() final  int remaining;
@@ -233,8 +235,10 @@ class _TapperSettings extends TapperSettings {
 @override@JsonKey() final  int confirmThreshold;
 @override@JsonKey() final  String units;
 @override@JsonKey() final  String bgColor;
-@override@JsonKey() final  String barStartColor;
-@override@JsonKey() final  String barEndColor;
+@override@JsonKey() final  String barStartColorRemaining;
+@override@JsonKey() final  String barEndColorRemaining;
+@override@JsonKey() final  String barStartColorUsed;
+@override@JsonKey() final  String barEndColorUsed;
 @override@JsonKey() final  String doseStartColor;
 @override@JsonKey() final  String doseEndColor;
 
@@ -251,16 +255,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TapperSettings&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.usedToday, usedToday) || other.usedToday == usedToday)&&(identical(other.lastDose, lastDose) || other.lastDose == lastDose)&&(identical(other.display, display) || other.display == display)&&(identical(other.statusUrl, statusUrl) || other.statusUrl == statusUrl)&&(identical(other.logUrl, logUrl) || other.logUrl == logUrl)&&(identical(other.maxBackoffSeconds, maxBackoffSeconds) || other.maxBackoffSeconds == maxBackoffSeconds)&&(identical(other.maxDose, maxDose) || other.maxDose == maxDose)&&(identical(other.defaultDose, defaultDose) || other.defaultDose == defaultDose)&&(identical(other.confirmThreshold, confirmThreshold) || other.confirmThreshold == confirmThreshold)&&(identical(other.units, units) || other.units == units)&&(identical(other.bgColor, bgColor) || other.bgColor == bgColor)&&(identical(other.barStartColor, barStartColor) || other.barStartColor == barStartColor)&&(identical(other.barEndColor, barEndColor) || other.barEndColor == barEndColor)&&(identical(other.doseStartColor, doseStartColor) || other.doseStartColor == doseStartColor)&&(identical(other.doseEndColor, doseEndColor) || other.doseEndColor == doseEndColor));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TapperSettings&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.usedToday, usedToday) || other.usedToday == usedToday)&&(identical(other.lastDose, lastDose) || other.lastDose == lastDose)&&(identical(other.display, display) || other.display == display)&&(identical(other.statusUrl, statusUrl) || other.statusUrl == statusUrl)&&(identical(other.logUrl, logUrl) || other.logUrl == logUrl)&&(identical(other.maxBackoffSeconds, maxBackoffSeconds) || other.maxBackoffSeconds == maxBackoffSeconds)&&(identical(other.maxDose, maxDose) || other.maxDose == maxDose)&&(identical(other.defaultDose, defaultDose) || other.defaultDose == defaultDose)&&(identical(other.confirmThreshold, confirmThreshold) || other.confirmThreshold == confirmThreshold)&&(identical(other.units, units) || other.units == units)&&(identical(other.bgColor, bgColor) || other.bgColor == bgColor)&&(identical(other.barStartColorRemaining, barStartColorRemaining) || other.barStartColorRemaining == barStartColorRemaining)&&(identical(other.barEndColorRemaining, barEndColorRemaining) || other.barEndColorRemaining == barEndColorRemaining)&&(identical(other.barStartColorUsed, barStartColorUsed) || other.barStartColorUsed == barStartColorUsed)&&(identical(other.barEndColorUsed, barEndColorUsed) || other.barEndColorUsed == barEndColorUsed)&&(identical(other.doseStartColor, doseStartColor) || other.doseStartColor == doseStartColor)&&(identical(other.doseEndColor, doseEndColor) || other.doseEndColor == doseEndColor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,remaining,usedToday,lastDose,display,statusUrl,logUrl,maxBackoffSeconds,maxDose,defaultDose,confirmThreshold,units,bgColor,barStartColor,barEndColor,doseStartColor,doseEndColor);
+int get hashCode => Object.hash(runtimeType,remaining,usedToday,lastDose,display,statusUrl,logUrl,maxBackoffSeconds,maxDose,defaultDose,confirmThreshold,units,bgColor,barStartColorRemaining,barEndColorRemaining,barStartColorUsed,barEndColorUsed,doseStartColor,doseEndColor);
 
 @override
 String toString() {
-  return 'TapperSettings(remaining: $remaining, usedToday: $usedToday, lastDose: $lastDose, display: $display, statusUrl: $statusUrl, logUrl: $logUrl, maxBackoffSeconds: $maxBackoffSeconds, maxDose: $maxDose, defaultDose: $defaultDose, confirmThreshold: $confirmThreshold, units: $units, bgColor: $bgColor, barStartColor: $barStartColor, barEndColor: $barEndColor, doseStartColor: $doseStartColor, doseEndColor: $doseEndColor)';
+  return 'TapperSettings(remaining: $remaining, usedToday: $usedToday, lastDose: $lastDose, display: $display, statusUrl: $statusUrl, logUrl: $logUrl, maxBackoffSeconds: $maxBackoffSeconds, maxDose: $maxDose, defaultDose: $defaultDose, confirmThreshold: $confirmThreshold, units: $units, bgColor: $bgColor, barStartColorRemaining: $barStartColorRemaining, barEndColorRemaining: $barEndColorRemaining, barStartColorUsed: $barStartColorUsed, barEndColorUsed: $barEndColorUsed, doseStartColor: $doseStartColor, doseEndColor: $doseEndColor)';
 }
 
 
@@ -271,7 +275,7 @@ abstract mixin class _$TapperSettingsCopyWith<$Res> implements $TapperSettingsCo
   factory _$TapperSettingsCopyWith(_TapperSettings value, $Res Function(_TapperSettings) _then) = __$TapperSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- int remaining, int usedToday, int lastDose, DisplayMode display, String statusUrl, String logUrl, int maxBackoffSeconds, int maxDose, int defaultDose, int confirmThreshold, String units, String bgColor, String barStartColor, String barEndColor, String doseStartColor, String doseEndColor
+ int remaining, int usedToday, int lastDose, DisplayMode display, String statusUrl, String logUrl, int maxBackoffSeconds, int maxDose, int defaultDose, int confirmThreshold, String units, String bgColor, String barStartColorRemaining, String barEndColorRemaining, String barStartColorUsed, String barEndColorUsed, String doseStartColor, String doseEndColor
 });
 
 
@@ -288,7 +292,7 @@ class __$TapperSettingsCopyWithImpl<$Res>
 
 /// Create a copy of TapperSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? remaining = null,Object? usedToday = null,Object? lastDose = null,Object? display = null,Object? statusUrl = null,Object? logUrl = null,Object? maxBackoffSeconds = null,Object? maxDose = null,Object? defaultDose = null,Object? confirmThreshold = null,Object? units = null,Object? bgColor = null,Object? barStartColor = null,Object? barEndColor = null,Object? doseStartColor = null,Object? doseEndColor = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? remaining = null,Object? usedToday = null,Object? lastDose = null,Object? display = null,Object? statusUrl = null,Object? logUrl = null,Object? maxBackoffSeconds = null,Object? maxDose = null,Object? defaultDose = null,Object? confirmThreshold = null,Object? units = null,Object? bgColor = null,Object? barStartColorRemaining = null,Object? barEndColorRemaining = null,Object? barStartColorUsed = null,Object? barEndColorUsed = null,Object? doseStartColor = null,Object? doseEndColor = null,}) {
   return _then(_TapperSettings(
 remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
 as int,usedToday: null == usedToday ? _self.usedToday : usedToday // ignore: cast_nullable_to_non_nullable
@@ -302,8 +306,10 @@ as int,defaultDose: null == defaultDose ? _self.defaultDose : defaultDose // ign
 as int,confirmThreshold: null == confirmThreshold ? _self.confirmThreshold : confirmThreshold // ignore: cast_nullable_to_non_nullable
 as int,units: null == units ? _self.units : units // ignore: cast_nullable_to_non_nullable
 as String,bgColor: null == bgColor ? _self.bgColor : bgColor // ignore: cast_nullable_to_non_nullable
-as String,barStartColor: null == barStartColor ? _self.barStartColor : barStartColor // ignore: cast_nullable_to_non_nullable
-as String,barEndColor: null == barEndColor ? _self.barEndColor : barEndColor // ignore: cast_nullable_to_non_nullable
+as String,barStartColorRemaining: null == barStartColorRemaining ? _self.barStartColorRemaining : barStartColorRemaining // ignore: cast_nullable_to_non_nullable
+as String,barEndColorRemaining: null == barEndColorRemaining ? _self.barEndColorRemaining : barEndColorRemaining // ignore: cast_nullable_to_non_nullable
+as String,barStartColorUsed: null == barStartColorUsed ? _self.barStartColorUsed : barStartColorUsed // ignore: cast_nullable_to_non_nullable
+as String,barEndColorUsed: null == barEndColorUsed ? _self.barEndColorUsed : barEndColorUsed // ignore: cast_nullable_to_non_nullable
 as String,doseStartColor: null == doseStartColor ? _self.doseStartColor : doseStartColor // ignore: cast_nullable_to_non_nullable
 as String,doseEndColor: null == doseEndColor ? _self.doseEndColor : doseEndColor // ignore: cast_nullable_to_non_nullable
 as String,
