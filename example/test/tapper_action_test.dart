@@ -133,6 +133,11 @@ void main() {
       stubStreamDeckDefaults(client, capture);
 
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
+      when(() => client.eventsFor(any())).thenAnswer(
+        (inv) => eventSubject.stream.whereType<sd.CommonReceivedEvent>().where(
+          (e) => e.context == inv.positionalArguments[0],
+        ),
+      );
 
       when(
         () => httpClient.get(any(), headers: any(named: 'headers')),

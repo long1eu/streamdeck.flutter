@@ -11,7 +11,6 @@ class StreamDeckAction extends StatefulWidget {
     this.onDialUp,
     this.onTouchTap,
     this.onSettings,
-    this.onSendToPlugin,
     this.keypadChild,
     this.encoderChild,
   }) : assert(
@@ -27,7 +26,6 @@ class StreamDeckAction extends StatefulWidget {
   final VoidCallback? onDialUp;
   final void Function(Offset position)? onTouchTap;
   final ValueChanged<Map<String, dynamic>>? onSettings;
-  final ValueChanged<Map<String, dynamic>>? onSendToPlugin;
   final Widget? keypadChild;
   final Widget? encoderChild;
 

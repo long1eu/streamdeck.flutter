@@ -19,44 +19,49 @@ Flutter macOS App (WS Client / Plugin)
 
 ```
 lib/
-  streamdeck_flutter.dart              # Library file — all src files are parts
+  streamdeck_flutter.dart              # Library barrel — all src files are parts
   src/
-    stream_deck_client.dart            # WebSocket client, SD protocol, context tracking
-    stream_deck_plugin.dart            # StreamDeckPlugin widget — top-level app widget
-    stream_deck_scope.dart             # StreamDeckScope, StreamDesk inherited widgets
-    stream_deck_action.dart            # StreamDeckAction — dispatches SD events to callbacks
-    stream_deck_action_registration_mixin.dart  # Action lifecycle + gesture injection
-    stream_deck_keypad.dart            # StreamDeckKeypad — positions key in grid
-    stream_deck_encoder.dart           # StreamDeckEncoder — positions encoder touchscreen strip
-    stream_deck_layout.dart            # Physical layout constants for SD+
-    raster_service.dart                # RepaintBoundary capture, change detection, frame emission
-    fps_overlay.dart                   # FPS counter overlay widget
-    headless_flutter_binding.dart      # Custom binding for hidden macOS windows
-    models.dart                        # ActionInfo, PluginSetup, ActionFrame (freezed)
+    actions/
+      action.dart                      # StreamDeckAction — dispatches SD events to callbacks
+      dial.dart                        # Dial — positions encoder touchscreen strip
+      keypad.dart                      # Keypad — positions key in grid
+    binding.dart                       # HeadlessBinding for hidden macOS windows
+    client.dart                        # Client — WebSocket client, SD protocol
+    context.dart                       # StreamDeck inherited widget (context access)
+    fps.dart                           # FPS counter overlay (debug only)
+    layout.dart                        # StreamDeckLayout — physical layout constants
+    models.dart                        # ActionInfo, DeviceConnection, manifest models (freezed)
+    plugin.dart                        # StreamDeckPlugin — top-level app widget
+    raster.dart                        # Raster — RepaintBoundary capture, change detection
+    registration.dart                  # Action registration mixin + gesture injection
+bin/
+  build.dart                           # Build, bundle, and install SD plugin
+  create.dart                          # Scaffold new action (widget + settings + manifest)
+  docs.dart                            # Generate README from manifest
+  scaffolder.dart                      # Template generation helpers
 test/
-  stream_deck_plugin_test.dart         # Widget tests for StreamDeckScope, StreamDeckKeypad, StreamDeckEncoder
-  stream_deck_action_controller_test.dart  # StreamDeckActionController unit tests
+  stream_deck_plugin_test.dart         # StreamDeck, Keypad, Dial widget tests
   stream_deck_client_test.dart         # CLI arg parsing, JSON model tests
   stream_deck_layout_test.dart         # Layout constant and device ID tests
   raster_service_test.dart             # FNV hash tests
   raster_service_dirty_test.dart       # Registration and dirty tracking tests
   gesture_injection_test.dart          # Tap and scroll injection from SD events
+  scaffolder_test.dart                 # Scaffolder template tests
+  helpers.dart                         # Test harness utilities
 example/
   lib/
-    main.dart                          # Entry point, CLI arg parsing, wiring
-    actions.dart                       # Action UUID constants
+    main.dart                          # Plugin entry point with manifest + action builders
     widgets/
-      tapper.dart                      # Tapper action (key + dial)
+      tapper.dart                      # Tapper action (REST polling, dose logging)
       tapper_settings.dart             # TapperSettings (freezed)
-      demo_animation_key.dart          # Demo animation key
       animation_key.dart               # Animation key with 8 styles
-  streamdeck/
-    manifest.json                      # SD plugin manifest (Keypad + Encoder actions)
+      demo_animation_key.dart          # Orb animation widget
+      dial_driven_animation.dart       # Dial-scrubbed animation
+      hello_world.dart                 # Minimal tap counter
   assets/
-    imgs/                              # Plugin/action icons
-    layouts/canvas.json                # Full-canvas pixmap layout for encoder touchscreen
+    imgs/                              # Plugin/action icons (SVG)
+    layouts/                           # Encoder touchscreen layouts
     ui/tapper.html                     # Property inspector UI
-scripts/
   build_plugin.sh                      # Assembles .sdPlugin bundle in build/
   dev.sh                               # Hot-reload dev workflow with mock server
 ```

@@ -2,8 +2,6 @@ part of '../streamdeck_flutter.dart';
 
 final _logPlugin = Logger('StreamDeckPlugin');
 
-typedef ActionWidgetBuilder = Widget Function(BuildContext context);
-
 /// Default values from the SD plugin schema that are omitted
 /// from the manifest output to keep it clean.
 const _manifestDefaults = <String, dynamic>{
@@ -186,7 +184,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     _raster.start();
   }
 
-  ActionWidgetBuilder? _builderFor(ActionInfo info) {
+  WidgetBuilder? _builderFor(ActionInfo info) {
     for (final action in widget.manifest.actions) {
       if ('${widget.manifest.uuid}.${action.id}' == info.action) {
         // Check for a state-specific builder first.

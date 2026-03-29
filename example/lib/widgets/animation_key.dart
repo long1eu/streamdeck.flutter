@@ -46,11 +46,11 @@ class _AnimationKeyState extends State<AnimationKey> {
   }
 
   void _applySettings(ActionInfo action) {
-    final typeName = action.setting<String>('animation', 'orb')!;
+    final typeName = action.setting('animation', 'orb')!;
     _type = AnimationType.values.firstWhere((t) => t.name == typeName, orElse: () => AnimationType.orb);
     final hex = action.setting<String>('color');
     _color = hex != null ? parseHex(hex, widget.defaultColor) : widget.defaultColor;
-    _speed = action.setting<num>('speed', 1.0)!.toDouble();
+    _speed = action.setting('speed', 1.0)!.toDouble();
   }
 
   void _onSettings(Map<String, dynamic> settings) {
@@ -72,16 +72,11 @@ class _AnimationKeyState extends State<AnimationKey> {
   }
 
   void _persistSettings() {
-    final client = StreamDeck.clientOf(context);
-    final ctx = StreamDeck.actionOf(context)!.context;
-    client.setSettings(
-      context: ctx,
-      settings: {
-        'animation': _type.name,
-        'color': '#${_color.toARGB32().toRadixString(16).substring(2)}',
-        'speed': _speed,
-      },
-    );
+    StreamDeck.save(context, {
+      'animation': _type.name,
+      'color': '#${_color.toARGB32().toRadixString(16).substring(2)}',
+      'speed': _speed,
+    });
   }
 
   Widget _buildAnimation() {

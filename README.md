@@ -239,16 +239,16 @@ final color = action.setting<String>('color') ?? '#FFFFFF';
 final speed = action.setting<double>('speed', 1.0);
 ```
 
-Persist settings via the controller:
+Persist settings:
 
 ```dart
-StreamDeckAction
-(
-onCreated: (controller) {
-controller.setSettings({'color': '#FF0000', 'speed': 2.0});
-},
-// ...
-)
+StreamDeck.save(context, {'color': '#FF0000', 'speed': 2.0});
+```
+
+Show an alert on the key:
+
+```dart
+StreamDeck.alert(context);
 ```
 
 ## Connection State
@@ -256,12 +256,11 @@ controller.setSettings({'color': '#FF0000', 'speed': 2.0});
 Monitor the WebSocket connection in your action widgets:
 
 ```dart
-ValueListenableBuilder<SdConnectionState>
-(
-valueListenable: StreamDeckScope.connectionOf(context),
-builder: (context, state, child) {
-return switch (state) {
-SdConnectionState.connected => child!,
+ValueListenableBuilder<SdConnectionState>(
+  valueListenable: StreamDeck.clientOf(context).connectionState,
+  builder: (context, state, child) {
+    return switch (state) {
+      SdConnectionState.connected => child!,
 SdConnectionState.reconnecting => const Text('Reconnecting...'),
 SdConnectionState.failed => const Text('Disconnected'),
 _ => const CircularProgressIndicator(),
@@ -281,9 +280,9 @@ MyActionContent
 Programmatically change the action state:
 
 ```dart
-StreamDesk.clientOf
-(
-context)!.setState(action.context, 1);
+final client = StreamDeck.clientOf(context);
+final ctx = StreamDeck.actionOf(context)!.context;
+client.setState(ctx, 1);
 ```
 
 ## CLI Commands

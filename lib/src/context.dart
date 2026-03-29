@@ -37,6 +37,24 @@ class StreamDeck extends InheritedWidget {
     return of(context).action;
   }
 
+  /// Persists settings for the current action.
+  static void save(BuildContext context, Map<String, dynamic> settings) {
+    final sd = of(context);
+    final ctx = sd.action?.context;
+    if (ctx != null) {
+      sd.client.setSettings(context: ctx, settings: settings);
+    }
+  }
+
+  /// Shows an alert on the current action's key.
+  static void alert(BuildContext context) {
+    final sd = of(context);
+    final ctx = sd.action?.context;
+    if (ctx != null) {
+      sd.client.showAlert(context: ctx);
+    }
+  }
+
   @override
   bool updateShouldNotify(StreamDeck old) {
     return action != old.action || layout != old.layout;

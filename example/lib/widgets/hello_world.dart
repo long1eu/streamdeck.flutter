@@ -22,11 +22,7 @@ class _HelloWorldActionState extends State<HelloWorldAction> {
     }
   }
 
-  void _save() {
-    final client = StreamDeck.clientOf(context);
-    final ctx = StreamDeck.actionOf(context)!.context;
-    client.setSettings(context: ctx, settings: {'count': _count});
-  }
+  void _save() => StreamDeck.save(context, {'count': _count});
 
   @override
   Widget build(BuildContext context) {

@@ -6,22 +6,6 @@ part of 'streamdeck_flutter.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_DeviceConnection _$DeviceConnectionFromJson(Map<String, dynamic> json) =>
-    _DeviceConnection(
-      port: (json['port'] as num).toInt(),
-      uuid: json['uuid'] as String,
-      registerEvent: json['registerEvent'] as String,
-      info: json['info'] as Map<String, dynamic>,
-    );
-
-Map<String, dynamic> _$DeviceConnectionToJson(_DeviceConnection instance) =>
-    <String, dynamic>{
-      'port': instance.port,
-      'uuid': instance.uuid,
-      'registerEvent': instance.registerEvent,
-      'info': instance.info,
-    };
-
 _ActionInfo _$ActionInfoFromJson(Map<String, dynamic> json) => _ActionInfo(
   action: json['action'] as String,
   context: json['context'] as String,
@@ -49,6 +33,22 @@ const _$ActionTypeEnumMap = {
   ActionType.keypad: 'Keypad',
   ActionType.encoder: 'Encoder',
 };
+
+_DeviceConnection _$DeviceConnectionFromJson(Map<String, dynamic> json) =>
+    _DeviceConnection(
+      port: (json['port'] as num).toInt(),
+      uuid: json['uuid'] as String,
+      registerEvent: json['registerEvent'] as String,
+      info: json['info'] as Map<String, dynamic>,
+    );
+
+Map<String, dynamic> _$DeviceConnectionToJson(_DeviceConnection instance) =>
+    <String, dynamic>{
+      'port': instance.port,
+      'uuid': instance.uuid,
+      'registerEvent': instance.registerEvent,
+      'info': instance.info,
+    };
 
 _PluginManifest _$PluginManifestFromJson(Map<String, dynamic> json) =>
     _PluginManifest(
@@ -161,35 +161,18 @@ const _$ControllerTypeEnumMap = {
   ControllerType.encoder: 'Encoder',
 };
 
-_ManifestState _$ManifestStateFromJson(Map<String, dynamic> json) =>
-    _ManifestState(
-      image: json['Image'] as String,
-      multiActionImage: json['MultiActionImage'] as String?,
-      name: json['Name'] as String?,
-      title: json['Title'] as String?,
-      showTitle: json['ShowTitle'] as String?,
-      titleColor: json['TitleColor'] as String?,
-      titleAlignment: json['TitleAlignment'] as String?,
-      fontFamily: json['FontFamily'] as String?,
-      fontStyle: json['FontStyle'] as String?,
-      fontSize: json['FontSize'] as String?,
-      fontUnderline: json['FontUnderline'] as bool? ?? false,
-    );
+_ManifestApplicationsToMonitor _$ManifestApplicationsToMonitorFromJson(
+  Map<String, dynamic> json,
+) => _ManifestApplicationsToMonitor(
+  mac: (json['mac'] as List<dynamic>?)?.map((e) => e as String).toList(),
+  windows: (json['windows'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
+);
 
-Map<String, dynamic> _$ManifestStateToJson(_ManifestState instance) =>
-    <String, dynamic>{
-      'Image': instance.image,
-      'MultiActionImage': ?instance.multiActionImage,
-      'Name': ?instance.name,
-      'Title': ?instance.title,
-      'ShowTitle': ?instance.showTitle,
-      'TitleColor': ?instance.titleColor,
-      'TitleAlignment': ?instance.titleAlignment,
-      'FontFamily': ?instance.fontFamily,
-      'FontStyle': ?instance.fontStyle,
-      'FontSize': ?instance.fontSize,
-      'FontUnderline': instance.fontUnderline,
-    };
+Map<String, dynamic> _$ManifestApplicationsToMonitorToJson(
+  _ManifestApplicationsToMonitor instance,
+) => <String, dynamic>{'mac': ?instance.mac, 'windows': ?instance.windows};
 
 _ManifestEncoder _$ManifestEncoderFromJson(Map<String, dynamic> json) =>
     _ManifestEncoder(
@@ -242,25 +225,6 @@ Map<String, dynamic> _$ManifestOSToJson(_ManifestOS instance) =>
       'MinimumVersion': instance.minimumVersion,
     };
 
-_ManifestSoftware _$ManifestSoftwareFromJson(Map<String, dynamic> json) =>
-    _ManifestSoftware(minimumVersion: json['MinimumVersion'] as String?);
-
-Map<String, dynamic> _$ManifestSoftwareToJson(_ManifestSoftware instance) =>
-    <String, dynamic>{'MinimumVersion': ?instance.minimumVersion};
-
-_ManifestApplicationsToMonitor _$ManifestApplicationsToMonitorFromJson(
-  Map<String, dynamic> json,
-) => _ManifestApplicationsToMonitor(
-  mac: (json['mac'] as List<dynamic>?)?.map((e) => e as String).toList(),
-  windows: (json['windows'] as List<dynamic>?)
-      ?.map((e) => e as String)
-      .toList(),
-);
-
-Map<String, dynamic> _$ManifestApplicationsToMonitorToJson(
-  _ManifestApplicationsToMonitor instance,
-) => <String, dynamic>{'mac': ?instance.mac, 'windows': ?instance.windows};
-
 _ManifestProfile _$ManifestProfileFromJson(Map<String, dynamic> json) =>
     _ManifestProfile(
       name: json['Name'] as String,
@@ -276,4 +240,40 @@ Map<String, dynamic> _$ManifestProfileToJson(_ManifestProfile instance) =>
       'DeviceType': instance.deviceType,
       'Readonly': instance.readonly,
       'DontAutoSwitchWhenInstalled': instance.dontAutoSwitchWhenInstalled,
+    };
+
+_ManifestSoftware _$ManifestSoftwareFromJson(Map<String, dynamic> json) =>
+    _ManifestSoftware(minimumVersion: json['MinimumVersion'] as String?);
+
+Map<String, dynamic> _$ManifestSoftwareToJson(_ManifestSoftware instance) =>
+    <String, dynamic>{'MinimumVersion': ?instance.minimumVersion};
+
+_ManifestState _$ManifestStateFromJson(Map<String, dynamic> json) =>
+    _ManifestState(
+      image: json['Image'] as String,
+      multiActionImage: json['MultiActionImage'] as String?,
+      name: json['Name'] as String?,
+      title: json['Title'] as String?,
+      showTitle: json['ShowTitle'] as String?,
+      titleColor: json['TitleColor'] as String?,
+      titleAlignment: json['TitleAlignment'] as String?,
+      fontFamily: json['FontFamily'] as String?,
+      fontStyle: json['FontStyle'] as String?,
+      fontSize: json['FontSize'] as String?,
+      fontUnderline: json['FontUnderline'] as bool? ?? false,
+    );
+
+Map<String, dynamic> _$ManifestStateToJson(_ManifestState instance) =>
+    <String, dynamic>{
+      'Image': instance.image,
+      'MultiActionImage': ?instance.multiActionImage,
+      'Name': ?instance.name,
+      'Title': ?instance.title,
+      'ShowTitle': ?instance.showTitle,
+      'TitleColor': ?instance.titleColor,
+      'TitleAlignment': ?instance.titleAlignment,
+      'FontFamily': ?instance.fontFamily,
+      'FontStyle': ?instance.fontStyle,
+      'FontSize': ?instance.fontSize,
+      'FontUnderline': instance.fontUnderline,
     };

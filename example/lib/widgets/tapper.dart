@@ -70,9 +70,6 @@ class _TapperActionState extends State<TapperAction> {
     }
   }
 
-  Client get _client => StreamDeck.clientOf(context);
-  String get _ctx => StreamDeck.actionOf(context)!.context;
-
   void _onSettingsChanged(Map<String, dynamic> json) {
     if (!mounted) return;
     final updated = TapperSettings.fromJson(json);
@@ -111,7 +108,7 @@ class _TapperActionState extends State<TapperAction> {
     }
 
     setState(() => _settings = event);
-    _client.setSettings(context: _ctx, settings: event.toJson());
+    StreamDeck.save(context, event.toJson());
   }
 
   Future<TapperSettings> _doFetch() async {
@@ -163,7 +160,7 @@ class _TapperActionState extends State<TapperAction> {
     final unclamped = _settings.lastDose + ticks;
     final newDose = unclamped.clamp(0, _settings.maxDose);
     if (unclamped != newDose) {
-      _client.showAlert(context: _ctx);
+      StreamDeck.alert(context);
     }
     setState(() {
       _isAdjusting = true;
@@ -171,7 +168,7 @@ class _TapperActionState extends State<TapperAction> {
     });
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 150), () {
-      _client.setSettings(context: _ctx, settings: _settings.toJson());
+      StreamDeck.save(context, _settings.toJson());
     });
     _scheduleDialReset(const Duration(seconds: 3));
   }
@@ -217,12 +214,12 @@ class _TapperActionState extends State<TapperAction> {
         _saveSettings(_settings.copyWith(lastDose: _settings.defaultDose));
         _fetchTrigger.add(null);
       } else {
-        _client.showAlert(context: _ctx);
+        StreamDeck.alert(context);
       }
     } on Exception catch (error, stackTrace) {
       _log.warning('POST failed: ', error, stackTrace);
       if (mounted) {
-        _client.showAlert(context: _ctx);
+        StreamDeck.alert(context);
       }
     } finally {
       if (mounted) {

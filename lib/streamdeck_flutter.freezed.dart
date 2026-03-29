@@ -11,290 +11,6 @@ part of 'streamdeck_flutter.dart';
 
 // dart format off
 T _$identity<T>(T value) => value;
-
-/// @nodoc
-mixin _$DeviceConnection implements DiagnosticableTreeMixin {
-
- int get port; String get uuid; String get registerEvent; Map<String, dynamic> get info;
-/// Create a copy of DeviceConnection
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$DeviceConnectionCopyWith<DeviceConnection> get copyWith => _$DeviceConnectionCopyWithImpl<DeviceConnection>(this as DeviceConnection, _$identity);
-
-  /// Serializes this DeviceConnection to a JSON map.
-  Map<String, dynamic> toJson();
-
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
-    ..add(DiagnosticsProperty('type', 'DeviceConnection'))
-    ..add(DiagnosticsProperty('port', port))..add(DiagnosticsProperty('uuid', uuid))..add(DiagnosticsProperty('registerEvent', registerEvent))..add(DiagnosticsProperty('info', info));
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceConnection&&(identical(other.port, port) || other.port == port)&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.registerEvent, registerEvent) || other.registerEvent == registerEvent)&&const DeepCollectionEquality().equals(other.info, info));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,port,uuid,registerEvent,const DeepCollectionEquality().hash(info));
-
-@override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'DeviceConnection(port: $port, uuid: $uuid, registerEvent: $registerEvent, info: $info)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $DeviceConnectionCopyWith<$Res>  {
-  factory $DeviceConnectionCopyWith(DeviceConnection value, $Res Function(DeviceConnection) _then) = _$DeviceConnectionCopyWithImpl;
-@useResult
-$Res call({
- int port, String uuid, String registerEvent, Map<String, dynamic> info
-});
-
-
-
-
-}
-/// @nodoc
-class _$DeviceConnectionCopyWithImpl<$Res>
-    implements $DeviceConnectionCopyWith<$Res> {
-  _$DeviceConnectionCopyWithImpl(this._self, this._then);
-
-  final DeviceConnection _self;
-  final $Res Function(DeviceConnection) _then;
-
-/// Create a copy of DeviceConnection
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? port = null,Object? uuid = null,Object? registerEvent = null,Object? info = null,}) {
-  return _then(_self.copyWith(
-port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
-as int,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
-as String,registerEvent: null == registerEvent ? _self.registerEvent : registerEvent // ignore: cast_nullable_to_non_nullable
-as String,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [DeviceConnection].
-extension DeviceConnectionPatterns on DeviceConnection {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DeviceConnection value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _DeviceConnection() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DeviceConnection value)  $default,){
-final _that = this;
-switch (_that) {
-case _DeviceConnection():
-return $default(_that);}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DeviceConnection value)?  $default,){
-final _that = this;
-switch (_that) {
-case _DeviceConnection() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _DeviceConnection() when $default != null:
-return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)  $default,) {final _that = this;
-switch (_that) {
-case _DeviceConnection():
-return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)?  $default,) {final _that = this;
-switch (_that) {
-case _DeviceConnection() when $default != null:
-return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _DeviceConnection with DiagnosticableTreeMixin implements DeviceConnection {
-  const _DeviceConnection({required this.port, required this.uuid, required this.registerEvent, required final  Map<String, dynamic> info}): _info = info;
-  factory _DeviceConnection.fromJson(Map<String, dynamic> json) => _$DeviceConnectionFromJson(json);
-
-@override final  int port;
-@override final  String uuid;
-@override final  String registerEvent;
- final  Map<String, dynamic> _info;
-@override Map<String, dynamic> get info {
-  if (_info is EqualUnmodifiableMapView) return _info;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableMapView(_info);
-}
-
-
-/// Create a copy of DeviceConnection
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$DeviceConnectionCopyWith<_DeviceConnection> get copyWith => __$DeviceConnectionCopyWithImpl<_DeviceConnection>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$DeviceConnectionToJson(this, );
-}
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
-    ..add(DiagnosticsProperty('type', 'DeviceConnection'))
-    ..add(DiagnosticsProperty('port', port))..add(DiagnosticsProperty('uuid', uuid))..add(DiagnosticsProperty('registerEvent', registerEvent))..add(DiagnosticsProperty('info', info));
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceConnection&&(identical(other.port, port) || other.port == port)&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.registerEvent, registerEvent) || other.registerEvent == registerEvent)&&const DeepCollectionEquality().equals(other._info, _info));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,port,uuid,registerEvent,const DeepCollectionEquality().hash(_info));
-
-@override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'DeviceConnection(port: $port, uuid: $uuid, registerEvent: $registerEvent, info: $info)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$DeviceConnectionCopyWith<$Res> implements $DeviceConnectionCopyWith<$Res> {
-  factory _$DeviceConnectionCopyWith(_DeviceConnection value, $Res Function(_DeviceConnection) _then) = __$DeviceConnectionCopyWithImpl;
-@override @useResult
-$Res call({
- int port, String uuid, String registerEvent, Map<String, dynamic> info
-});
-
-
-
-
-}
-/// @nodoc
-class __$DeviceConnectionCopyWithImpl<$Res>
-    implements _$DeviceConnectionCopyWith<$Res> {
-  __$DeviceConnectionCopyWithImpl(this._self, this._then);
-
-  final _DeviceConnection _self;
-  final $Res Function(_DeviceConnection) _then;
-
-/// Create a copy of DeviceConnection
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? port = null,Object? uuid = null,Object? registerEvent = null,Object? info = null,}) {
-  return _then(_DeviceConnection(
-port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
-as int,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
-as String,registerEvent: null == registerEvent ? _self.registerEvent : registerEvent // ignore: cast_nullable_to_non_nullable
-as String,info: null == info ? _self._info : info // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
-  ));
-}
-
-
-}
-
 /// @nodoc
 mixin _$ActionFrame implements DiagnosticableTreeMixin {
 
@@ -1161,6 +877,290 @@ as int,
 
 
 /// @nodoc
+mixin _$DeviceConnection implements DiagnosticableTreeMixin {
+
+ int get port; String get uuid; String get registerEvent; Map<String, dynamic> get info;
+/// Create a copy of DeviceConnection
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DeviceConnectionCopyWith<DeviceConnection> get copyWith => _$DeviceConnectionCopyWithImpl<DeviceConnection>(this as DeviceConnection, _$identity);
+
+  /// Serializes this DeviceConnection to a JSON map.
+  Map<String, dynamic> toJson();
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'DeviceConnection'))
+    ..add(DiagnosticsProperty('port', port))..add(DiagnosticsProperty('uuid', uuid))..add(DiagnosticsProperty('registerEvent', registerEvent))..add(DiagnosticsProperty('info', info));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceConnection&&(identical(other.port, port) || other.port == port)&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.registerEvent, registerEvent) || other.registerEvent == registerEvent)&&const DeepCollectionEquality().equals(other.info, info));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,port,uuid,registerEvent,const DeepCollectionEquality().hash(info));
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'DeviceConnection(port: $port, uuid: $uuid, registerEvent: $registerEvent, info: $info)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DeviceConnectionCopyWith<$Res>  {
+  factory $DeviceConnectionCopyWith(DeviceConnection value, $Res Function(DeviceConnection) _then) = _$DeviceConnectionCopyWithImpl;
+@useResult
+$Res call({
+ int port, String uuid, String registerEvent, Map<String, dynamic> info
+});
+
+
+
+
+}
+/// @nodoc
+class _$DeviceConnectionCopyWithImpl<$Res>
+    implements $DeviceConnectionCopyWith<$Res> {
+  _$DeviceConnectionCopyWithImpl(this._self, this._then);
+
+  final DeviceConnection _self;
+  final $Res Function(DeviceConnection) _then;
+
+/// Create a copy of DeviceConnection
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? port = null,Object? uuid = null,Object? registerEvent = null,Object? info = null,}) {
+  return _then(_self.copyWith(
+port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
+as int,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
+as String,registerEvent: null == registerEvent ? _self.registerEvent : registerEvent // ignore: cast_nullable_to_non_nullable
+as String,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DeviceConnection].
+extension DeviceConnectionPatterns on DeviceConnection {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DeviceConnection value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DeviceConnection() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DeviceConnection value)  $default,){
+final _that = this;
+switch (_that) {
+case _DeviceConnection():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DeviceConnection value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DeviceConnection() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DeviceConnection() when $default != null:
+return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)  $default,) {final _that = this;
+switch (_that) {
+case _DeviceConnection():
+return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int port,  String uuid,  String registerEvent,  Map<String, dynamic> info)?  $default,) {final _that = this;
+switch (_that) {
+case _DeviceConnection() when $default != null:
+return $default(_that.port,_that.uuid,_that.registerEvent,_that.info);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _DeviceConnection with DiagnosticableTreeMixin implements DeviceConnection {
+  const _DeviceConnection({required this.port, required this.uuid, required this.registerEvent, required final  Map<String, dynamic> info}): _info = info;
+  factory _DeviceConnection.fromJson(Map<String, dynamic> json) => _$DeviceConnectionFromJson(json);
+
+@override final  int port;
+@override final  String uuid;
+@override final  String registerEvent;
+ final  Map<String, dynamic> _info;
+@override Map<String, dynamic> get info {
+  if (_info is EqualUnmodifiableMapView) return _info;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_info);
+}
+
+
+/// Create a copy of DeviceConnection
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DeviceConnectionCopyWith<_DeviceConnection> get copyWith => __$DeviceConnectionCopyWithImpl<_DeviceConnection>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DeviceConnectionToJson(this, );
+}
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'DeviceConnection'))
+    ..add(DiagnosticsProperty('port', port))..add(DiagnosticsProperty('uuid', uuid))..add(DiagnosticsProperty('registerEvent', registerEvent))..add(DiagnosticsProperty('info', info));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceConnection&&(identical(other.port, port) || other.port == port)&&(identical(other.uuid, uuid) || other.uuid == uuid)&&(identical(other.registerEvent, registerEvent) || other.registerEvent == registerEvent)&&const DeepCollectionEquality().equals(other._info, _info));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,port,uuid,registerEvent,const DeepCollectionEquality().hash(_info));
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'DeviceConnection(port: $port, uuid: $uuid, registerEvent: $registerEvent, info: $info)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DeviceConnectionCopyWith<$Res> implements $DeviceConnectionCopyWith<$Res> {
+  factory _$DeviceConnectionCopyWith(_DeviceConnection value, $Res Function(_DeviceConnection) _then) = __$DeviceConnectionCopyWithImpl;
+@override @useResult
+$Res call({
+ int port, String uuid, String registerEvent, Map<String, dynamic> info
+});
+
+
+
+
+}
+/// @nodoc
+class __$DeviceConnectionCopyWithImpl<$Res>
+    implements _$DeviceConnectionCopyWith<$Res> {
+  __$DeviceConnectionCopyWithImpl(this._self, this._then);
+
+  final _DeviceConnection _self;
+  final $Res Function(_DeviceConnection) _then;
+
+/// Create a copy of DeviceConnection
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? port = null,Object? uuid = null,Object? registerEvent = null,Object? info = null,}) {
+  return _then(_DeviceConnection(
+port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
+as int,uuid: null == uuid ? _self.uuid : uuid // ignore: cast_nullable_to_non_nullable
+as String,registerEvent: null == registerEvent ? _self.registerEvent : registerEvent // ignore: cast_nullable_to_non_nullable
+as String,info: null == info ? _self._info : info // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$PluginManifest implements DiagnosticableTreeMixin {
 
 @JsonKey(name: 'UUID') String get uuid;@JsonKey(name: 'Name') String get name;@JsonKey(name: 'Description') String get description;@JsonKey(name: 'Icon') String get icon;@JsonKey(name: 'Version') String get version;@JsonKey(name: 'SDKVersion') int get sdkVersion;@JsonKey(name: 'CodePath') String get codePath;@JsonKey(name: 'Actions') List<ManifestAction> get actions;@JsonKey(name: 'OS') List<ManifestOS> get os;@JsonKey(name: 'Software') ManifestSoftware get software;@JsonKey(name: 'Author') String? get author;@JsonKey(name: 'CodePathMac') String? get codePathMac;@JsonKey(name: 'CodePathWin') String? get codePathWin;@JsonKey(name: 'Category') String? get category;@JsonKey(name: 'CategoryIcon') String? get categoryIcon;@JsonKey(name: 'PropertyInspectorPath') String? get propertyInspectorPath;@JsonKey(name: 'DefaultWindowSize') List<int>? get defaultWindowSize;@JsonKey(name: 'URL') String? get url;@JsonKey(name: 'ApplicationsToMonitor') ManifestApplicationsToMonitor? get applicationsToMonitor;@JsonKey(name: 'Profiles') List<ManifestProfile>? get profiles;
@@ -1559,7 +1559,7 @@ $ManifestApplicationsToMonitorCopyWith<$Res>? get applicationsToMonitor {
 /// @nodoc
 mixin _$ManifestAction implements DiagnosticableTreeMixin {
 
-@JsonKey(name: 'UUID') String get id;@JsonKey(name: 'Name') String get name;@JsonKey(name: 'States') List<ManifestState> get states;@JsonKey(name: 'Icon') String? get icon;@JsonKey(name: 'Tooltip') String? get tooltip;@JsonKey(name: 'Controllers') List<ControllerType> get controllers;@JsonKey(name: 'PropertyInspectorPath') String? get propertyInspectorPath;@JsonKey(name: 'SupportedInMultiActions') bool get supportedInMultiActions;@JsonKey(name: 'DisableCaching') bool get disableCaching;@JsonKey(name: 'DisableAutomaticStates') bool get disableAutomaticStates;@JsonKey(name: 'VisibleInActionsList') bool get visibleInActionsList;@JsonKey(name: 'UserTitleEnabled') bool get userTitleEnabled;@JsonKey(name: 'Encoder') ManifestEncoder? get encoder;@JsonKey(includeFromJson: false, includeToJson: false) ActionWidgetBuilder? get builder;
+@JsonKey(name: 'UUID') String get id;@JsonKey(name: 'Name') String get name;@JsonKey(name: 'States') List<ManifestState> get states;@JsonKey(name: 'Icon') String? get icon;@JsonKey(name: 'Tooltip') String? get tooltip;@JsonKey(name: 'Controllers') List<ControllerType> get controllers;@JsonKey(name: 'PropertyInspectorPath') String? get propertyInspectorPath;@JsonKey(name: 'SupportedInMultiActions') bool get supportedInMultiActions;@JsonKey(name: 'DisableCaching') bool get disableCaching;@JsonKey(name: 'DisableAutomaticStates') bool get disableAutomaticStates;@JsonKey(name: 'VisibleInActionsList') bool get visibleInActionsList;@JsonKey(name: 'UserTitleEnabled') bool get userTitleEnabled;@JsonKey(name: 'Encoder') ManifestEncoder? get encoder;@JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? get builder;
 /// Create a copy of ManifestAction
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1598,7 +1598,7 @@ abstract mixin class $ManifestActionCopyWith<$Res>  {
   factory $ManifestActionCopyWith(ManifestAction value, $Res Function(ManifestAction) _then) = _$ManifestActionCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'UUID') String id,@JsonKey(name: 'Name') String name,@JsonKey(name: 'States') List<ManifestState> states,@JsonKey(name: 'Icon') String? icon,@JsonKey(name: 'Tooltip') String? tooltip,@JsonKey(name: 'Controllers') List<ControllerType> controllers,@JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,@JsonKey(name: 'SupportedInMultiActions') bool supportedInMultiActions,@JsonKey(name: 'DisableCaching') bool disableCaching,@JsonKey(name: 'DisableAutomaticStates') bool disableAutomaticStates,@JsonKey(name: 'VisibleInActionsList') bool visibleInActionsList,@JsonKey(name: 'UserTitleEnabled') bool userTitleEnabled,@JsonKey(name: 'Encoder') ManifestEncoder? encoder,@JsonKey(includeFromJson: false, includeToJson: false) ActionWidgetBuilder? builder
+@JsonKey(name: 'UUID') String id,@JsonKey(name: 'Name') String name,@JsonKey(name: 'States') List<ManifestState> states,@JsonKey(name: 'Icon') String? icon,@JsonKey(name: 'Tooltip') String? tooltip,@JsonKey(name: 'Controllers') List<ControllerType> controllers,@JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,@JsonKey(name: 'SupportedInMultiActions') bool supportedInMultiActions,@JsonKey(name: 'DisableCaching') bool disableCaching,@JsonKey(name: 'DisableAutomaticStates') bool disableAutomaticStates,@JsonKey(name: 'VisibleInActionsList') bool visibleInActionsList,@JsonKey(name: 'UserTitleEnabled') bool userTitleEnabled,@JsonKey(name: 'Encoder') ManifestEncoder? encoder,@JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? builder
 });
 
 
@@ -1631,7 +1631,7 @@ as bool,visibleInActionsList: null == visibleInActionsList ? _self.visibleInActi
 as bool,userTitleEnabled: null == userTitleEnabled ? _self.userTitleEnabled : userTitleEnabled // ignore: cast_nullable_to_non_nullable
 as bool,encoder: freezed == encoder ? _self.encoder : encoder // ignore: cast_nullable_to_non_nullable
 as ManifestEncoder?,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
-as ActionWidgetBuilder?,
+as WidgetBuilder?,
   ));
 }
 /// Create a copy of ManifestAction
@@ -1725,7 +1725,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(includeFromJson: false, includeToJson: false)  ActionWidgetBuilder? builder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(includeFromJson: false, includeToJson: false)  WidgetBuilder? builder)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ManifestAction() when $default != null:
 return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.builder);case _:
@@ -1746,7 +1746,7 @@ return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(includeFromJson: false, includeToJson: false)  ActionWidgetBuilder? builder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(includeFromJson: false, includeToJson: false)  WidgetBuilder? builder)  $default,) {final _that = this;
 switch (_that) {
 case _ManifestAction():
 return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.builder);}
@@ -1763,7 +1763,7 @@ return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(includeFromJson: false, includeToJson: false)  ActionWidgetBuilder? builder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(includeFromJson: false, includeToJson: false)  WidgetBuilder? builder)?  $default,) {final _that = this;
 switch (_that) {
 case _ManifestAction() when $default != null:
 return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.builder);case _:
@@ -1806,7 +1806,7 @@ class _ManifestAction extends ManifestAction with DiagnosticableTreeMixin {
 @override@JsonKey(name: 'VisibleInActionsList') final  bool visibleInActionsList;
 @override@JsonKey(name: 'UserTitleEnabled') final  bool userTitleEnabled;
 @override@JsonKey(name: 'Encoder') final  ManifestEncoder? encoder;
-@override@JsonKey(includeFromJson: false, includeToJson: false) final  ActionWidgetBuilder? builder;
+@override@JsonKey(includeFromJson: false, includeToJson: false) final  WidgetBuilder? builder;
 
 /// Create a copy of ManifestAction
 /// with the given fields replaced by the non-null parameter values.
@@ -1847,7 +1847,7 @@ abstract mixin class _$ManifestActionCopyWith<$Res> implements $ManifestActionCo
   factory _$ManifestActionCopyWith(_ManifestAction value, $Res Function(_ManifestAction) _then) = __$ManifestActionCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'UUID') String id,@JsonKey(name: 'Name') String name,@JsonKey(name: 'States') List<ManifestState> states,@JsonKey(name: 'Icon') String? icon,@JsonKey(name: 'Tooltip') String? tooltip,@JsonKey(name: 'Controllers') List<ControllerType> controllers,@JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,@JsonKey(name: 'SupportedInMultiActions') bool supportedInMultiActions,@JsonKey(name: 'DisableCaching') bool disableCaching,@JsonKey(name: 'DisableAutomaticStates') bool disableAutomaticStates,@JsonKey(name: 'VisibleInActionsList') bool visibleInActionsList,@JsonKey(name: 'UserTitleEnabled') bool userTitleEnabled,@JsonKey(name: 'Encoder') ManifestEncoder? encoder,@JsonKey(includeFromJson: false, includeToJson: false) ActionWidgetBuilder? builder
+@JsonKey(name: 'UUID') String id,@JsonKey(name: 'Name') String name,@JsonKey(name: 'States') List<ManifestState> states,@JsonKey(name: 'Icon') String? icon,@JsonKey(name: 'Tooltip') String? tooltip,@JsonKey(name: 'Controllers') List<ControllerType> controllers,@JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,@JsonKey(name: 'SupportedInMultiActions') bool supportedInMultiActions,@JsonKey(name: 'DisableCaching') bool disableCaching,@JsonKey(name: 'DisableAutomaticStates') bool disableAutomaticStates,@JsonKey(name: 'VisibleInActionsList') bool visibleInActionsList,@JsonKey(name: 'UserTitleEnabled') bool userTitleEnabled,@JsonKey(name: 'Encoder') ManifestEncoder? encoder,@JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? builder
 });
 
 
@@ -1880,7 +1880,7 @@ as bool,visibleInActionsList: null == visibleInActionsList ? _self.visibleInActi
 as bool,userTitleEnabled: null == userTitleEnabled ? _self.userTitleEnabled : userTitleEnabled // ignore: cast_nullable_to_non_nullable
 as bool,encoder: freezed == encoder ? _self.encoder : encoder // ignore: cast_nullable_to_non_nullable
 as ManifestEncoder?,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
-as ActionWidgetBuilder?,
+as WidgetBuilder?,
   ));
 }
 
@@ -1901,48 +1901,48 @@ $ManifestEncoderCopyWith<$Res>? get encoder {
 
 
 /// @nodoc
-mixin _$ManifestState implements DiagnosticableTreeMixin {
+mixin _$ManifestApplicationsToMonitor implements DiagnosticableTreeMixin {
 
-@JsonKey(name: 'Image') String get image;@JsonKey(name: 'MultiActionImage') String? get multiActionImage;@JsonKey(name: 'Name') String? get name;@JsonKey(name: 'Title') String? get title;@JsonKey(name: 'ShowTitle') String? get showTitle;@JsonKey(name: 'TitleColor') String? get titleColor;@JsonKey(name: 'TitleAlignment') String? get titleAlignment;@JsonKey(name: 'FontFamily') String? get fontFamily;@JsonKey(name: 'FontStyle') String? get fontStyle;@JsonKey(name: 'FontSize') String? get fontSize;@JsonKey(name: 'FontUnderline') bool get fontUnderline;@JsonKey(includeFromJson: false, includeToJson: false) ActionWidgetBuilder? get builder;
-/// Create a copy of ManifestState
+@JsonKey(name: 'mac') List<String>? get mac;@JsonKey(name: 'windows') List<String>? get windows;
+/// Create a copy of ManifestApplicationsToMonitor
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$ManifestStateCopyWith<ManifestState> get copyWith => _$ManifestStateCopyWithImpl<ManifestState>(this as ManifestState, _$identity);
+$ManifestApplicationsToMonitorCopyWith<ManifestApplicationsToMonitor> get copyWith => _$ManifestApplicationsToMonitorCopyWithImpl<ManifestApplicationsToMonitor>(this as ManifestApplicationsToMonitor, _$identity);
 
-  /// Serializes this ManifestState to a JSON map.
+  /// Serializes this ManifestApplicationsToMonitor to a JSON map.
   Map<String, dynamic> toJson();
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
-    ..add(DiagnosticsProperty('type', 'ManifestState'))
-    ..add(DiagnosticsProperty('image', image))..add(DiagnosticsProperty('multiActionImage', multiActionImage))..add(DiagnosticsProperty('name', name))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('showTitle', showTitle))..add(DiagnosticsProperty('titleColor', titleColor))..add(DiagnosticsProperty('titleAlignment', titleAlignment))..add(DiagnosticsProperty('fontFamily', fontFamily))..add(DiagnosticsProperty('fontStyle', fontStyle))..add(DiagnosticsProperty('fontSize', fontSize))..add(DiagnosticsProperty('fontUnderline', fontUnderline))..add(DiagnosticsProperty('builder', builder));
+    ..add(DiagnosticsProperty('type', 'ManifestApplicationsToMonitor'))
+    ..add(DiagnosticsProperty('mac', mac))..add(DiagnosticsProperty('windows', windows));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestState&&(identical(other.image, image) || other.image == image)&&(identical(other.multiActionImage, multiActionImage) || other.multiActionImage == multiActionImage)&&(identical(other.name, name) || other.name == name)&&(identical(other.title, title) || other.title == title)&&(identical(other.showTitle, showTitle) || other.showTitle == showTitle)&&(identical(other.titleColor, titleColor) || other.titleColor == titleColor)&&(identical(other.titleAlignment, titleAlignment) || other.titleAlignment == titleAlignment)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontUnderline, fontUnderline) || other.fontUnderline == fontUnderline)&&(identical(other.builder, builder) || other.builder == builder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestApplicationsToMonitor&&const DeepCollectionEquality().equals(other.mac, mac)&&const DeepCollectionEquality().equals(other.windows, windows));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,image,multiActionImage,name,title,showTitle,titleColor,titleAlignment,fontFamily,fontStyle,fontSize,fontUnderline,builder);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(mac),const DeepCollectionEquality().hash(windows));
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'ManifestState(image: $image, multiActionImage: $multiActionImage, name: $name, title: $title, showTitle: $showTitle, titleColor: $titleColor, titleAlignment: $titleAlignment, fontFamily: $fontFamily, fontStyle: $fontStyle, fontSize: $fontSize, fontUnderline: $fontUnderline, builder: $builder)';
+  return 'ManifestApplicationsToMonitor(mac: $mac, windows: $windows)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $ManifestStateCopyWith<$Res>  {
-  factory $ManifestStateCopyWith(ManifestState value, $Res Function(ManifestState) _then) = _$ManifestStateCopyWithImpl;
+abstract mixin class $ManifestApplicationsToMonitorCopyWith<$Res>  {
+  factory $ManifestApplicationsToMonitorCopyWith(ManifestApplicationsToMonitor value, $Res Function(ManifestApplicationsToMonitor) _then) = _$ManifestApplicationsToMonitorCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'Image') String image,@JsonKey(name: 'MultiActionImage') String? multiActionImage,@JsonKey(name: 'Name') String? name,@JsonKey(name: 'Title') String? title,@JsonKey(name: 'ShowTitle') String? showTitle,@JsonKey(name: 'TitleColor') String? titleColor,@JsonKey(name: 'TitleAlignment') String? titleAlignment,@JsonKey(name: 'FontFamily') String? fontFamily,@JsonKey(name: 'FontStyle') String? fontStyle,@JsonKey(name: 'FontSize') String? fontSize,@JsonKey(name: 'FontUnderline') bool fontUnderline,@JsonKey(includeFromJson: false, includeToJson: false) ActionWidgetBuilder? builder
+@JsonKey(name: 'mac') List<String>? mac,@JsonKey(name: 'windows') List<String>? windows
 });
 
 
@@ -1950,38 +1950,28 @@ $Res call({
 
 }
 /// @nodoc
-class _$ManifestStateCopyWithImpl<$Res>
-    implements $ManifestStateCopyWith<$Res> {
-  _$ManifestStateCopyWithImpl(this._self, this._then);
+class _$ManifestApplicationsToMonitorCopyWithImpl<$Res>
+    implements $ManifestApplicationsToMonitorCopyWith<$Res> {
+  _$ManifestApplicationsToMonitorCopyWithImpl(this._self, this._then);
 
-  final ManifestState _self;
-  final $Res Function(ManifestState) _then;
+  final ManifestApplicationsToMonitor _self;
+  final $Res Function(ManifestApplicationsToMonitor) _then;
 
-/// Create a copy of ManifestState
+/// Create a copy of ManifestApplicationsToMonitor
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? image = null,Object? multiActionImage = freezed,Object? name = freezed,Object? title = freezed,Object? showTitle = freezed,Object? titleColor = freezed,Object? titleAlignment = freezed,Object? fontFamily = freezed,Object? fontStyle = freezed,Object? fontSize = freezed,Object? fontUnderline = null,Object? builder = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mac = freezed,Object? windows = freezed,}) {
   return _then(_self.copyWith(
-image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
-as String,multiActionImage: freezed == multiActionImage ? _self.multiActionImage : multiActionImage // ignore: cast_nullable_to_non_nullable
-as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String?,showTitle: freezed == showTitle ? _self.showTitle : showTitle // ignore: cast_nullable_to_non_nullable
-as String?,titleColor: freezed == titleColor ? _self.titleColor : titleColor // ignore: cast_nullable_to_non_nullable
-as String?,titleAlignment: freezed == titleAlignment ? _self.titleAlignment : titleAlignment // ignore: cast_nullable_to_non_nullable
-as String?,fontFamily: freezed == fontFamily ? _self.fontFamily : fontFamily // ignore: cast_nullable_to_non_nullable
-as String?,fontStyle: freezed == fontStyle ? _self.fontStyle : fontStyle // ignore: cast_nullable_to_non_nullable
-as String?,fontSize: freezed == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
-as String?,fontUnderline: null == fontUnderline ? _self.fontUnderline : fontUnderline // ignore: cast_nullable_to_non_nullable
-as bool,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
-as ActionWidgetBuilder?,
+mac: freezed == mac ? _self.mac : mac // ignore: cast_nullable_to_non_nullable
+as List<String>?,windows: freezed == windows ? _self.windows : windows // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 
 }
 
 
-/// Adds pattern-matching-related methods to [ManifestState].
-extension ManifestStatePatterns on ManifestState {
+/// Adds pattern-matching-related methods to [ManifestApplicationsToMonitor].
+extension ManifestApplicationsToMonitorPatterns on ManifestApplicationsToMonitor {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -1994,10 +1984,10 @@ extension ManifestStatePatterns on ManifestState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ManifestState value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ManifestApplicationsToMonitor value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _ManifestState() when $default != null:
+case _ManifestApplicationsToMonitor() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -2016,10 +2006,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ManifestState value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ManifestApplicationsToMonitor value)  $default,){
 final _that = this;
 switch (_that) {
-case _ManifestState():
+case _ManifestApplicationsToMonitor():
 return $default(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -2034,10 +2024,10 @@ return $default(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ManifestState value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ManifestApplicationsToMonitor value)?  $default,){
 final _that = this;
 switch (_that) {
-case _ManifestState() when $default != null:
+case _ManifestApplicationsToMonitor() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -2055,10 +2045,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  ActionWidgetBuilder? builder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'mac')  List<String>? mac, @JsonKey(name: 'windows')  List<String>? windows)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _ManifestState() when $default != null:
-return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);case _:
+case _ManifestApplicationsToMonitor() when $default != null:
+return $default(_that.mac,_that.windows);case _:
   return orElse();
 
 }
@@ -2076,10 +2066,10 @@ return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  ActionWidgetBuilder? builder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'mac')  List<String>? mac, @JsonKey(name: 'windows')  List<String>? windows)  $default,) {final _that = this;
 switch (_that) {
-case _ManifestState():
-return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);}
+case _ManifestApplicationsToMonitor():
+return $default(_that.mac,_that.windows);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2093,10 +2083,10 @@ return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  ActionWidgetBuilder? builder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'mac')  List<String>? mac, @JsonKey(name: 'windows')  List<String>? windows)?  $default,) {final _that = this;
 switch (_that) {
-case _ManifestState() when $default != null:
-return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);case _:
+case _ManifestApplicationsToMonitor() when $default != null:
+return $default(_that.mac,_that.windows);case _:
   return null;
 
 }
@@ -2107,63 +2097,69 @@ return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.
 /// @nodoc
 @JsonSerializable()
 
-class _ManifestState with DiagnosticableTreeMixin implements ManifestState {
-  const _ManifestState({@JsonKey(name: 'Image') required this.image, @JsonKey(name: 'MultiActionImage') this.multiActionImage, @JsonKey(name: 'Name') this.name, @JsonKey(name: 'Title') this.title, @JsonKey(name: 'ShowTitle') this.showTitle, @JsonKey(name: 'TitleColor') this.titleColor, @JsonKey(name: 'TitleAlignment') this.titleAlignment, @JsonKey(name: 'FontFamily') this.fontFamily, @JsonKey(name: 'FontStyle') this.fontStyle, @JsonKey(name: 'FontSize') this.fontSize, @JsonKey(name: 'FontUnderline') this.fontUnderline = false, @JsonKey(includeFromJson: false, includeToJson: false) this.builder});
-  factory _ManifestState.fromJson(Map<String, dynamic> json) => _$ManifestStateFromJson(json);
+class _ManifestApplicationsToMonitor with DiagnosticableTreeMixin implements ManifestApplicationsToMonitor {
+  const _ManifestApplicationsToMonitor({@JsonKey(name: 'mac') final  List<String>? mac, @JsonKey(name: 'windows') final  List<String>? windows}): _mac = mac,_windows = windows;
+  factory _ManifestApplicationsToMonitor.fromJson(Map<String, dynamic> json) => _$ManifestApplicationsToMonitorFromJson(json);
 
-@override@JsonKey(name: 'Image') final  String image;
-@override@JsonKey(name: 'MultiActionImage') final  String? multiActionImage;
-@override@JsonKey(name: 'Name') final  String? name;
-@override@JsonKey(name: 'Title') final  String? title;
-@override@JsonKey(name: 'ShowTitle') final  String? showTitle;
-@override@JsonKey(name: 'TitleColor') final  String? titleColor;
-@override@JsonKey(name: 'TitleAlignment') final  String? titleAlignment;
-@override@JsonKey(name: 'FontFamily') final  String? fontFamily;
-@override@JsonKey(name: 'FontStyle') final  String? fontStyle;
-@override@JsonKey(name: 'FontSize') final  String? fontSize;
-@override@JsonKey(name: 'FontUnderline') final  bool fontUnderline;
-@override@JsonKey(includeFromJson: false, includeToJson: false) final  ActionWidgetBuilder? builder;
+ final  List<String>? _mac;
+@override@JsonKey(name: 'mac') List<String>? get mac {
+  final value = _mac;
+  if (value == null) return null;
+  if (_mac is EqualUnmodifiableListView) return _mac;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
 
-/// Create a copy of ManifestState
+ final  List<String>? _windows;
+@override@JsonKey(name: 'windows') List<String>? get windows {
+  final value = _windows;
+  if (value == null) return null;
+  if (_windows is EqualUnmodifiableListView) return _windows;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+
+/// Create a copy of ManifestApplicationsToMonitor
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$ManifestStateCopyWith<_ManifestState> get copyWith => __$ManifestStateCopyWithImpl<_ManifestState>(this, _$identity);
+_$ManifestApplicationsToMonitorCopyWith<_ManifestApplicationsToMonitor> get copyWith => __$ManifestApplicationsToMonitorCopyWithImpl<_ManifestApplicationsToMonitor>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$ManifestStateToJson(this, );
+  return _$ManifestApplicationsToMonitorToJson(this, );
 }
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
-    ..add(DiagnosticsProperty('type', 'ManifestState'))
-    ..add(DiagnosticsProperty('image', image))..add(DiagnosticsProperty('multiActionImage', multiActionImage))..add(DiagnosticsProperty('name', name))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('showTitle', showTitle))..add(DiagnosticsProperty('titleColor', titleColor))..add(DiagnosticsProperty('titleAlignment', titleAlignment))..add(DiagnosticsProperty('fontFamily', fontFamily))..add(DiagnosticsProperty('fontStyle', fontStyle))..add(DiagnosticsProperty('fontSize', fontSize))..add(DiagnosticsProperty('fontUnderline', fontUnderline))..add(DiagnosticsProperty('builder', builder));
+    ..add(DiagnosticsProperty('type', 'ManifestApplicationsToMonitor'))
+    ..add(DiagnosticsProperty('mac', mac))..add(DiagnosticsProperty('windows', windows));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestState&&(identical(other.image, image) || other.image == image)&&(identical(other.multiActionImage, multiActionImage) || other.multiActionImage == multiActionImage)&&(identical(other.name, name) || other.name == name)&&(identical(other.title, title) || other.title == title)&&(identical(other.showTitle, showTitle) || other.showTitle == showTitle)&&(identical(other.titleColor, titleColor) || other.titleColor == titleColor)&&(identical(other.titleAlignment, titleAlignment) || other.titleAlignment == titleAlignment)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontUnderline, fontUnderline) || other.fontUnderline == fontUnderline)&&(identical(other.builder, builder) || other.builder == builder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestApplicationsToMonitor&&const DeepCollectionEquality().equals(other._mac, _mac)&&const DeepCollectionEquality().equals(other._windows, _windows));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,image,multiActionImage,name,title,showTitle,titleColor,titleAlignment,fontFamily,fontStyle,fontSize,fontUnderline,builder);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_mac),const DeepCollectionEquality().hash(_windows));
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'ManifestState(image: $image, multiActionImage: $multiActionImage, name: $name, title: $title, showTitle: $showTitle, titleColor: $titleColor, titleAlignment: $titleAlignment, fontFamily: $fontFamily, fontStyle: $fontStyle, fontSize: $fontSize, fontUnderline: $fontUnderline, builder: $builder)';
+  return 'ManifestApplicationsToMonitor(mac: $mac, windows: $windows)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$ManifestStateCopyWith<$Res> implements $ManifestStateCopyWith<$Res> {
-  factory _$ManifestStateCopyWith(_ManifestState value, $Res Function(_ManifestState) _then) = __$ManifestStateCopyWithImpl;
+abstract mixin class _$ManifestApplicationsToMonitorCopyWith<$Res> implements $ManifestApplicationsToMonitorCopyWith<$Res> {
+  factory _$ManifestApplicationsToMonitorCopyWith(_ManifestApplicationsToMonitor value, $Res Function(_ManifestApplicationsToMonitor) _then) = __$ManifestApplicationsToMonitorCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'Image') String image,@JsonKey(name: 'MultiActionImage') String? multiActionImage,@JsonKey(name: 'Name') String? name,@JsonKey(name: 'Title') String? title,@JsonKey(name: 'ShowTitle') String? showTitle,@JsonKey(name: 'TitleColor') String? titleColor,@JsonKey(name: 'TitleAlignment') String? titleAlignment,@JsonKey(name: 'FontFamily') String? fontFamily,@JsonKey(name: 'FontStyle') String? fontStyle,@JsonKey(name: 'FontSize') String? fontSize,@JsonKey(name: 'FontUnderline') bool fontUnderline,@JsonKey(includeFromJson: false, includeToJson: false) ActionWidgetBuilder? builder
+@JsonKey(name: 'mac') List<String>? mac,@JsonKey(name: 'windows') List<String>? windows
 });
 
 
@@ -2171,30 +2167,20 @@ $Res call({
 
 }
 /// @nodoc
-class __$ManifestStateCopyWithImpl<$Res>
-    implements _$ManifestStateCopyWith<$Res> {
-  __$ManifestStateCopyWithImpl(this._self, this._then);
+class __$ManifestApplicationsToMonitorCopyWithImpl<$Res>
+    implements _$ManifestApplicationsToMonitorCopyWith<$Res> {
+  __$ManifestApplicationsToMonitorCopyWithImpl(this._self, this._then);
 
-  final _ManifestState _self;
-  final $Res Function(_ManifestState) _then;
+  final _ManifestApplicationsToMonitor _self;
+  final $Res Function(_ManifestApplicationsToMonitor) _then;
 
-/// Create a copy of ManifestState
+/// Create a copy of ManifestApplicationsToMonitor
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? image = null,Object? multiActionImage = freezed,Object? name = freezed,Object? title = freezed,Object? showTitle = freezed,Object? titleColor = freezed,Object? titleAlignment = freezed,Object? fontFamily = freezed,Object? fontStyle = freezed,Object? fontSize = freezed,Object? fontUnderline = null,Object? builder = freezed,}) {
-  return _then(_ManifestState(
-image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
-as String,multiActionImage: freezed == multiActionImage ? _self.multiActionImage : multiActionImage // ignore: cast_nullable_to_non_nullable
-as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String?,showTitle: freezed == showTitle ? _self.showTitle : showTitle // ignore: cast_nullable_to_non_nullable
-as String?,titleColor: freezed == titleColor ? _self.titleColor : titleColor // ignore: cast_nullable_to_non_nullable
-as String?,titleAlignment: freezed == titleAlignment ? _self.titleAlignment : titleAlignment // ignore: cast_nullable_to_non_nullable
-as String?,fontFamily: freezed == fontFamily ? _self.fontFamily : fontFamily // ignore: cast_nullable_to_non_nullable
-as String?,fontStyle: freezed == fontStyle ? _self.fontStyle : fontStyle // ignore: cast_nullable_to_non_nullable
-as String?,fontSize: freezed == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
-as String?,fontUnderline: null == fontUnderline ? _self.fontUnderline : fontUnderline // ignore: cast_nullable_to_non_nullable
-as bool,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
-as ActionWidgetBuilder?,
+@override @pragma('vm:prefer-inline') $Res call({Object? mac = freezed,Object? windows = freezed,}) {
+  return _then(_ManifestApplicationsToMonitor(
+mac: freezed == mac ? _self._mac : mac // ignore: cast_nullable_to_non_nullable
+as List<String>?,windows: freezed == windows ? _self._windows : windows // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 
@@ -3058,563 +3044,6 @@ as String,
 
 
 /// @nodoc
-mixin _$ManifestSoftware implements DiagnosticableTreeMixin {
-
-@JsonKey(name: 'MinimumVersion') String? get minimumVersion;
-/// Create a copy of ManifestSoftware
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$ManifestSoftwareCopyWith<ManifestSoftware> get copyWith => _$ManifestSoftwareCopyWithImpl<ManifestSoftware>(this as ManifestSoftware, _$identity);
-
-  /// Serializes this ManifestSoftware to a JSON map.
-  Map<String, dynamic> toJson();
-
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
-    ..add(DiagnosticsProperty('type', 'ManifestSoftware'))
-    ..add(DiagnosticsProperty('minimumVersion', minimumVersion));
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestSoftware&&(identical(other.minimumVersion, minimumVersion) || other.minimumVersion == minimumVersion));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,minimumVersion);
-
-@override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'ManifestSoftware(minimumVersion: $minimumVersion)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $ManifestSoftwareCopyWith<$Res>  {
-  factory $ManifestSoftwareCopyWith(ManifestSoftware value, $Res Function(ManifestSoftware) _then) = _$ManifestSoftwareCopyWithImpl;
-@useResult
-$Res call({
-@JsonKey(name: 'MinimumVersion') String? minimumVersion
-});
-
-
-
-
-}
-/// @nodoc
-class _$ManifestSoftwareCopyWithImpl<$Res>
-    implements $ManifestSoftwareCopyWith<$Res> {
-  _$ManifestSoftwareCopyWithImpl(this._self, this._then);
-
-  final ManifestSoftware _self;
-  final $Res Function(ManifestSoftware) _then;
-
-/// Create a copy of ManifestSoftware
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? minimumVersion = freezed,}) {
-  return _then(_self.copyWith(
-minimumVersion: freezed == minimumVersion ? _self.minimumVersion : minimumVersion // ignore: cast_nullable_to_non_nullable
-as String?,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [ManifestSoftware].
-extension ManifestSoftwarePatterns on ManifestSoftware {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ManifestSoftware value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _ManifestSoftware() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ManifestSoftware value)  $default,){
-final _that = this;
-switch (_that) {
-case _ManifestSoftware():
-return $default(_that);}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ManifestSoftware value)?  $default,){
-final _that = this;
-switch (_that) {
-case _ManifestSoftware() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'MinimumVersion')  String? minimumVersion)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _ManifestSoftware() when $default != null:
-return $default(_that.minimumVersion);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'MinimumVersion')  String? minimumVersion)  $default,) {final _that = this;
-switch (_that) {
-case _ManifestSoftware():
-return $default(_that.minimumVersion);}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'MinimumVersion')  String? minimumVersion)?  $default,) {final _that = this;
-switch (_that) {
-case _ManifestSoftware() when $default != null:
-return $default(_that.minimumVersion);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _ManifestSoftware with DiagnosticableTreeMixin implements ManifestSoftware {
-  const _ManifestSoftware({@JsonKey(name: 'MinimumVersion') this.minimumVersion});
-  factory _ManifestSoftware.fromJson(Map<String, dynamic> json) => _$ManifestSoftwareFromJson(json);
-
-@override@JsonKey(name: 'MinimumVersion') final  String? minimumVersion;
-
-/// Create a copy of ManifestSoftware
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ManifestSoftwareCopyWith<_ManifestSoftware> get copyWith => __$ManifestSoftwareCopyWithImpl<_ManifestSoftware>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$ManifestSoftwareToJson(this, );
-}
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
-    ..add(DiagnosticsProperty('type', 'ManifestSoftware'))
-    ..add(DiagnosticsProperty('minimumVersion', minimumVersion));
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestSoftware&&(identical(other.minimumVersion, minimumVersion) || other.minimumVersion == minimumVersion));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,minimumVersion);
-
-@override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'ManifestSoftware(minimumVersion: $minimumVersion)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$ManifestSoftwareCopyWith<$Res> implements $ManifestSoftwareCopyWith<$Res> {
-  factory _$ManifestSoftwareCopyWith(_ManifestSoftware value, $Res Function(_ManifestSoftware) _then) = __$ManifestSoftwareCopyWithImpl;
-@override @useResult
-$Res call({
-@JsonKey(name: 'MinimumVersion') String? minimumVersion
-});
-
-
-
-
-}
-/// @nodoc
-class __$ManifestSoftwareCopyWithImpl<$Res>
-    implements _$ManifestSoftwareCopyWith<$Res> {
-  __$ManifestSoftwareCopyWithImpl(this._self, this._then);
-
-  final _ManifestSoftware _self;
-  final $Res Function(_ManifestSoftware) _then;
-
-/// Create a copy of ManifestSoftware
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? minimumVersion = freezed,}) {
-  return _then(_ManifestSoftware(
-minimumVersion: freezed == minimumVersion ? _self.minimumVersion : minimumVersion // ignore: cast_nullable_to_non_nullable
-as String?,
-  ));
-}
-
-
-}
-
-
-/// @nodoc
-mixin _$ManifestApplicationsToMonitor implements DiagnosticableTreeMixin {
-
-@JsonKey(name: 'mac') List<String>? get mac;@JsonKey(name: 'windows') List<String>? get windows;
-/// Create a copy of ManifestApplicationsToMonitor
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$ManifestApplicationsToMonitorCopyWith<ManifestApplicationsToMonitor> get copyWith => _$ManifestApplicationsToMonitorCopyWithImpl<ManifestApplicationsToMonitor>(this as ManifestApplicationsToMonitor, _$identity);
-
-  /// Serializes this ManifestApplicationsToMonitor to a JSON map.
-  Map<String, dynamic> toJson();
-
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
-    ..add(DiagnosticsProperty('type', 'ManifestApplicationsToMonitor'))
-    ..add(DiagnosticsProperty('mac', mac))..add(DiagnosticsProperty('windows', windows));
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestApplicationsToMonitor&&const DeepCollectionEquality().equals(other.mac, mac)&&const DeepCollectionEquality().equals(other.windows, windows));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(mac),const DeepCollectionEquality().hash(windows));
-
-@override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'ManifestApplicationsToMonitor(mac: $mac, windows: $windows)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $ManifestApplicationsToMonitorCopyWith<$Res>  {
-  factory $ManifestApplicationsToMonitorCopyWith(ManifestApplicationsToMonitor value, $Res Function(ManifestApplicationsToMonitor) _then) = _$ManifestApplicationsToMonitorCopyWithImpl;
-@useResult
-$Res call({
-@JsonKey(name: 'mac') List<String>? mac,@JsonKey(name: 'windows') List<String>? windows
-});
-
-
-
-
-}
-/// @nodoc
-class _$ManifestApplicationsToMonitorCopyWithImpl<$Res>
-    implements $ManifestApplicationsToMonitorCopyWith<$Res> {
-  _$ManifestApplicationsToMonitorCopyWithImpl(this._self, this._then);
-
-  final ManifestApplicationsToMonitor _self;
-  final $Res Function(ManifestApplicationsToMonitor) _then;
-
-/// Create a copy of ManifestApplicationsToMonitor
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? mac = freezed,Object? windows = freezed,}) {
-  return _then(_self.copyWith(
-mac: freezed == mac ? _self.mac : mac // ignore: cast_nullable_to_non_nullable
-as List<String>?,windows: freezed == windows ? _self.windows : windows // ignore: cast_nullable_to_non_nullable
-as List<String>?,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [ManifestApplicationsToMonitor].
-extension ManifestApplicationsToMonitorPatterns on ManifestApplicationsToMonitor {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ManifestApplicationsToMonitor value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _ManifestApplicationsToMonitor() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ManifestApplicationsToMonitor value)  $default,){
-final _that = this;
-switch (_that) {
-case _ManifestApplicationsToMonitor():
-return $default(_that);}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ManifestApplicationsToMonitor value)?  $default,){
-final _that = this;
-switch (_that) {
-case _ManifestApplicationsToMonitor() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'mac')  List<String>? mac, @JsonKey(name: 'windows')  List<String>? windows)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _ManifestApplicationsToMonitor() when $default != null:
-return $default(_that.mac,_that.windows);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'mac')  List<String>? mac, @JsonKey(name: 'windows')  List<String>? windows)  $default,) {final _that = this;
-switch (_that) {
-case _ManifestApplicationsToMonitor():
-return $default(_that.mac,_that.windows);}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'mac')  List<String>? mac, @JsonKey(name: 'windows')  List<String>? windows)?  $default,) {final _that = this;
-switch (_that) {
-case _ManifestApplicationsToMonitor() when $default != null:
-return $default(_that.mac,_that.windows);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _ManifestApplicationsToMonitor with DiagnosticableTreeMixin implements ManifestApplicationsToMonitor {
-  const _ManifestApplicationsToMonitor({@JsonKey(name: 'mac') final  List<String>? mac, @JsonKey(name: 'windows') final  List<String>? windows}): _mac = mac,_windows = windows;
-  factory _ManifestApplicationsToMonitor.fromJson(Map<String, dynamic> json) => _$ManifestApplicationsToMonitorFromJson(json);
-
- final  List<String>? _mac;
-@override@JsonKey(name: 'mac') List<String>? get mac {
-  final value = _mac;
-  if (value == null) return null;
-  if (_mac is EqualUnmodifiableListView) return _mac;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(value);
-}
-
- final  List<String>? _windows;
-@override@JsonKey(name: 'windows') List<String>? get windows {
-  final value = _windows;
-  if (value == null) return null;
-  if (_windows is EqualUnmodifiableListView) return _windows;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(value);
-}
-
-
-/// Create a copy of ManifestApplicationsToMonitor
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ManifestApplicationsToMonitorCopyWith<_ManifestApplicationsToMonitor> get copyWith => __$ManifestApplicationsToMonitorCopyWithImpl<_ManifestApplicationsToMonitor>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$ManifestApplicationsToMonitorToJson(this, );
-}
-@override
-void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-  properties
-    ..add(DiagnosticsProperty('type', 'ManifestApplicationsToMonitor'))
-    ..add(DiagnosticsProperty('mac', mac))..add(DiagnosticsProperty('windows', windows));
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestApplicationsToMonitor&&const DeepCollectionEquality().equals(other._mac, _mac)&&const DeepCollectionEquality().equals(other._windows, _windows));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_mac),const DeepCollectionEquality().hash(_windows));
-
-@override
-String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'ManifestApplicationsToMonitor(mac: $mac, windows: $windows)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$ManifestApplicationsToMonitorCopyWith<$Res> implements $ManifestApplicationsToMonitorCopyWith<$Res> {
-  factory _$ManifestApplicationsToMonitorCopyWith(_ManifestApplicationsToMonitor value, $Res Function(_ManifestApplicationsToMonitor) _then) = __$ManifestApplicationsToMonitorCopyWithImpl;
-@override @useResult
-$Res call({
-@JsonKey(name: 'mac') List<String>? mac,@JsonKey(name: 'windows') List<String>? windows
-});
-
-
-
-
-}
-/// @nodoc
-class __$ManifestApplicationsToMonitorCopyWithImpl<$Res>
-    implements _$ManifestApplicationsToMonitorCopyWith<$Res> {
-  __$ManifestApplicationsToMonitorCopyWithImpl(this._self, this._then);
-
-  final _ManifestApplicationsToMonitor _self;
-  final $Res Function(_ManifestApplicationsToMonitor) _then;
-
-/// Create a copy of ManifestApplicationsToMonitor
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? mac = freezed,Object? windows = freezed,}) {
-  return _then(_ManifestApplicationsToMonitor(
-mac: freezed == mac ? _self._mac : mac // ignore: cast_nullable_to_non_nullable
-as List<String>?,windows: freezed == windows ? _self._windows : windows // ignore: cast_nullable_to_non_nullable
-as List<String>?,
-  ));
-}
-
-
-}
-
-
-/// @nodoc
 mixin _$ManifestProfile implements DiagnosticableTreeMixin {
 
 @JsonKey(name: 'Name') String get name;@JsonKey(name: 'DeviceType') int get deviceType;@JsonKey(name: 'Readonly') bool get readonly;@JsonKey(name: 'DontAutoSwitchWhenInstalled') bool get dontAutoSwitchWhenInstalled;
@@ -3885,6 +3314,577 @@ as String,deviceType: null == deviceType ? _self.deviceType : deviceType // igno
 as int,readonly: null == readonly ? _self.readonly : readonly // ignore: cast_nullable_to_non_nullable
 as bool,dontAutoSwitchWhenInstalled: null == dontAutoSwitchWhenInstalled ? _self.dontAutoSwitchWhenInstalled : dontAutoSwitchWhenInstalled // ignore: cast_nullable_to_non_nullable
 as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ManifestSoftware implements DiagnosticableTreeMixin {
+
+@JsonKey(name: 'MinimumVersion') String? get minimumVersion;
+/// Create a copy of ManifestSoftware
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ManifestSoftwareCopyWith<ManifestSoftware> get copyWith => _$ManifestSoftwareCopyWithImpl<ManifestSoftware>(this as ManifestSoftware, _$identity);
+
+  /// Serializes this ManifestSoftware to a JSON map.
+  Map<String, dynamic> toJson();
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'ManifestSoftware'))
+    ..add(DiagnosticsProperty('minimumVersion', minimumVersion));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestSoftware&&(identical(other.minimumVersion, minimumVersion) || other.minimumVersion == minimumVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,minimumVersion);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'ManifestSoftware(minimumVersion: $minimumVersion)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ManifestSoftwareCopyWith<$Res>  {
+  factory $ManifestSoftwareCopyWith(ManifestSoftware value, $Res Function(ManifestSoftware) _then) = _$ManifestSoftwareCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'MinimumVersion') String? minimumVersion
+});
+
+
+
+
+}
+/// @nodoc
+class _$ManifestSoftwareCopyWithImpl<$Res>
+    implements $ManifestSoftwareCopyWith<$Res> {
+  _$ManifestSoftwareCopyWithImpl(this._self, this._then);
+
+  final ManifestSoftware _self;
+  final $Res Function(ManifestSoftware) _then;
+
+/// Create a copy of ManifestSoftware
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? minimumVersion = freezed,}) {
+  return _then(_self.copyWith(
+minimumVersion: freezed == minimumVersion ? _self.minimumVersion : minimumVersion // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ManifestSoftware].
+extension ManifestSoftwarePatterns on ManifestSoftware {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ManifestSoftware value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ManifestSoftware() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ManifestSoftware value)  $default,){
+final _that = this;
+switch (_that) {
+case _ManifestSoftware():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ManifestSoftware value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ManifestSoftware() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'MinimumVersion')  String? minimumVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ManifestSoftware() when $default != null:
+return $default(_that.minimumVersion);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'MinimumVersion')  String? minimumVersion)  $default,) {final _that = this;
+switch (_that) {
+case _ManifestSoftware():
+return $default(_that.minimumVersion);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'MinimumVersion')  String? minimumVersion)?  $default,) {final _that = this;
+switch (_that) {
+case _ManifestSoftware() when $default != null:
+return $default(_that.minimumVersion);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ManifestSoftware with DiagnosticableTreeMixin implements ManifestSoftware {
+  const _ManifestSoftware({@JsonKey(name: 'MinimumVersion') this.minimumVersion});
+  factory _ManifestSoftware.fromJson(Map<String, dynamic> json) => _$ManifestSoftwareFromJson(json);
+
+@override@JsonKey(name: 'MinimumVersion') final  String? minimumVersion;
+
+/// Create a copy of ManifestSoftware
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ManifestSoftwareCopyWith<_ManifestSoftware> get copyWith => __$ManifestSoftwareCopyWithImpl<_ManifestSoftware>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ManifestSoftwareToJson(this, );
+}
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'ManifestSoftware'))
+    ..add(DiagnosticsProperty('minimumVersion', minimumVersion));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestSoftware&&(identical(other.minimumVersion, minimumVersion) || other.minimumVersion == minimumVersion));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,minimumVersion);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'ManifestSoftware(minimumVersion: $minimumVersion)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ManifestSoftwareCopyWith<$Res> implements $ManifestSoftwareCopyWith<$Res> {
+  factory _$ManifestSoftwareCopyWith(_ManifestSoftware value, $Res Function(_ManifestSoftware) _then) = __$ManifestSoftwareCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'MinimumVersion') String? minimumVersion
+});
+
+
+
+
+}
+/// @nodoc
+class __$ManifestSoftwareCopyWithImpl<$Res>
+    implements _$ManifestSoftwareCopyWith<$Res> {
+  __$ManifestSoftwareCopyWithImpl(this._self, this._then);
+
+  final _ManifestSoftware _self;
+  final $Res Function(_ManifestSoftware) _then;
+
+/// Create a copy of ManifestSoftware
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? minimumVersion = freezed,}) {
+  return _then(_ManifestSoftware(
+minimumVersion: freezed == minimumVersion ? _self.minimumVersion : minimumVersion // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ManifestState implements DiagnosticableTreeMixin {
+
+@JsonKey(name: 'Image') String get image;@JsonKey(name: 'MultiActionImage') String? get multiActionImage;@JsonKey(name: 'Name') String? get name;@JsonKey(name: 'Title') String? get title;@JsonKey(name: 'ShowTitle') String? get showTitle;@JsonKey(name: 'TitleColor') String? get titleColor;@JsonKey(name: 'TitleAlignment') String? get titleAlignment;@JsonKey(name: 'FontFamily') String? get fontFamily;@JsonKey(name: 'FontStyle') String? get fontStyle;@JsonKey(name: 'FontSize') String? get fontSize;@JsonKey(name: 'FontUnderline') bool get fontUnderline;@JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? get builder;
+/// Create a copy of ManifestState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ManifestStateCopyWith<ManifestState> get copyWith => _$ManifestStateCopyWithImpl<ManifestState>(this as ManifestState, _$identity);
+
+  /// Serializes this ManifestState to a JSON map.
+  Map<String, dynamic> toJson();
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'ManifestState'))
+    ..add(DiagnosticsProperty('image', image))..add(DiagnosticsProperty('multiActionImage', multiActionImage))..add(DiagnosticsProperty('name', name))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('showTitle', showTitle))..add(DiagnosticsProperty('titleColor', titleColor))..add(DiagnosticsProperty('titleAlignment', titleAlignment))..add(DiagnosticsProperty('fontFamily', fontFamily))..add(DiagnosticsProperty('fontStyle', fontStyle))..add(DiagnosticsProperty('fontSize', fontSize))..add(DiagnosticsProperty('fontUnderline', fontUnderline))..add(DiagnosticsProperty('builder', builder));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestState&&(identical(other.image, image) || other.image == image)&&(identical(other.multiActionImage, multiActionImage) || other.multiActionImage == multiActionImage)&&(identical(other.name, name) || other.name == name)&&(identical(other.title, title) || other.title == title)&&(identical(other.showTitle, showTitle) || other.showTitle == showTitle)&&(identical(other.titleColor, titleColor) || other.titleColor == titleColor)&&(identical(other.titleAlignment, titleAlignment) || other.titleAlignment == titleAlignment)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontUnderline, fontUnderline) || other.fontUnderline == fontUnderline)&&(identical(other.builder, builder) || other.builder == builder));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,image,multiActionImage,name,title,showTitle,titleColor,titleAlignment,fontFamily,fontStyle,fontSize,fontUnderline,builder);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'ManifestState(image: $image, multiActionImage: $multiActionImage, name: $name, title: $title, showTitle: $showTitle, titleColor: $titleColor, titleAlignment: $titleAlignment, fontFamily: $fontFamily, fontStyle: $fontStyle, fontSize: $fontSize, fontUnderline: $fontUnderline, builder: $builder)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ManifestStateCopyWith<$Res>  {
+  factory $ManifestStateCopyWith(ManifestState value, $Res Function(ManifestState) _then) = _$ManifestStateCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'Image') String image,@JsonKey(name: 'MultiActionImage') String? multiActionImage,@JsonKey(name: 'Name') String? name,@JsonKey(name: 'Title') String? title,@JsonKey(name: 'ShowTitle') String? showTitle,@JsonKey(name: 'TitleColor') String? titleColor,@JsonKey(name: 'TitleAlignment') String? titleAlignment,@JsonKey(name: 'FontFamily') String? fontFamily,@JsonKey(name: 'FontStyle') String? fontStyle,@JsonKey(name: 'FontSize') String? fontSize,@JsonKey(name: 'FontUnderline') bool fontUnderline,@JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? builder
+});
+
+
+
+
+}
+/// @nodoc
+class _$ManifestStateCopyWithImpl<$Res>
+    implements $ManifestStateCopyWith<$Res> {
+  _$ManifestStateCopyWithImpl(this._self, this._then);
+
+  final ManifestState _self;
+  final $Res Function(ManifestState) _then;
+
+/// Create a copy of ManifestState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? image = null,Object? multiActionImage = freezed,Object? name = freezed,Object? title = freezed,Object? showTitle = freezed,Object? titleColor = freezed,Object? titleAlignment = freezed,Object? fontFamily = freezed,Object? fontStyle = freezed,Object? fontSize = freezed,Object? fontUnderline = null,Object? builder = freezed,}) {
+  return _then(_self.copyWith(
+image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
+as String,multiActionImage: freezed == multiActionImage ? _self.multiActionImage : multiActionImage // ignore: cast_nullable_to_non_nullable
+as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String?,showTitle: freezed == showTitle ? _self.showTitle : showTitle // ignore: cast_nullable_to_non_nullable
+as String?,titleColor: freezed == titleColor ? _self.titleColor : titleColor // ignore: cast_nullable_to_non_nullable
+as String?,titleAlignment: freezed == titleAlignment ? _self.titleAlignment : titleAlignment // ignore: cast_nullable_to_non_nullable
+as String?,fontFamily: freezed == fontFamily ? _self.fontFamily : fontFamily // ignore: cast_nullable_to_non_nullable
+as String?,fontStyle: freezed == fontStyle ? _self.fontStyle : fontStyle // ignore: cast_nullable_to_non_nullable
+as String?,fontSize: freezed == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
+as String?,fontUnderline: null == fontUnderline ? _self.fontUnderline : fontUnderline // ignore: cast_nullable_to_non_nullable
+as bool,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
+as WidgetBuilder?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ManifestState].
+extension ManifestStatePatterns on ManifestState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ManifestState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ManifestState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ManifestState value)  $default,){
+final _that = this;
+switch (_that) {
+case _ManifestState():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ManifestState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ManifestState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  WidgetBuilder? builder)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ManifestState() when $default != null:
+return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  WidgetBuilder? builder)  $default,) {final _that = this;
+switch (_that) {
+case _ManifestState():
+return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  WidgetBuilder? builder)?  $default,) {final _that = this;
+switch (_that) {
+case _ManifestState() when $default != null:
+return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ManifestState with DiagnosticableTreeMixin implements ManifestState {
+  const _ManifestState({@JsonKey(name: 'Image') required this.image, @JsonKey(name: 'MultiActionImage') this.multiActionImage, @JsonKey(name: 'Name') this.name, @JsonKey(name: 'Title') this.title, @JsonKey(name: 'ShowTitle') this.showTitle, @JsonKey(name: 'TitleColor') this.titleColor, @JsonKey(name: 'TitleAlignment') this.titleAlignment, @JsonKey(name: 'FontFamily') this.fontFamily, @JsonKey(name: 'FontStyle') this.fontStyle, @JsonKey(name: 'FontSize') this.fontSize, @JsonKey(name: 'FontUnderline') this.fontUnderline = false, @JsonKey(includeFromJson: false, includeToJson: false) this.builder});
+  factory _ManifestState.fromJson(Map<String, dynamic> json) => _$ManifestStateFromJson(json);
+
+@override@JsonKey(name: 'Image') final  String image;
+@override@JsonKey(name: 'MultiActionImage') final  String? multiActionImage;
+@override@JsonKey(name: 'Name') final  String? name;
+@override@JsonKey(name: 'Title') final  String? title;
+@override@JsonKey(name: 'ShowTitle') final  String? showTitle;
+@override@JsonKey(name: 'TitleColor') final  String? titleColor;
+@override@JsonKey(name: 'TitleAlignment') final  String? titleAlignment;
+@override@JsonKey(name: 'FontFamily') final  String? fontFamily;
+@override@JsonKey(name: 'FontStyle') final  String? fontStyle;
+@override@JsonKey(name: 'FontSize') final  String? fontSize;
+@override@JsonKey(name: 'FontUnderline') final  bool fontUnderline;
+@override@JsonKey(includeFromJson: false, includeToJson: false) final  WidgetBuilder? builder;
+
+/// Create a copy of ManifestState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ManifestStateCopyWith<_ManifestState> get copyWith => __$ManifestStateCopyWithImpl<_ManifestState>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ManifestStateToJson(this, );
+}
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'ManifestState'))
+    ..add(DiagnosticsProperty('image', image))..add(DiagnosticsProperty('multiActionImage', multiActionImage))..add(DiagnosticsProperty('name', name))..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('showTitle', showTitle))..add(DiagnosticsProperty('titleColor', titleColor))..add(DiagnosticsProperty('titleAlignment', titleAlignment))..add(DiagnosticsProperty('fontFamily', fontFamily))..add(DiagnosticsProperty('fontStyle', fontStyle))..add(DiagnosticsProperty('fontSize', fontSize))..add(DiagnosticsProperty('fontUnderline', fontUnderline))..add(DiagnosticsProperty('builder', builder));
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestState&&(identical(other.image, image) || other.image == image)&&(identical(other.multiActionImage, multiActionImage) || other.multiActionImage == multiActionImage)&&(identical(other.name, name) || other.name == name)&&(identical(other.title, title) || other.title == title)&&(identical(other.showTitle, showTitle) || other.showTitle == showTitle)&&(identical(other.titleColor, titleColor) || other.titleColor == titleColor)&&(identical(other.titleAlignment, titleAlignment) || other.titleAlignment == titleAlignment)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontUnderline, fontUnderline) || other.fontUnderline == fontUnderline)&&(identical(other.builder, builder) || other.builder == builder));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,image,multiActionImage,name,title,showTitle,titleColor,titleAlignment,fontFamily,fontStyle,fontSize,fontUnderline,builder);
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  return 'ManifestState(image: $image, multiActionImage: $multiActionImage, name: $name, title: $title, showTitle: $showTitle, titleColor: $titleColor, titleAlignment: $titleAlignment, fontFamily: $fontFamily, fontStyle: $fontStyle, fontSize: $fontSize, fontUnderline: $fontUnderline, builder: $builder)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ManifestStateCopyWith<$Res> implements $ManifestStateCopyWith<$Res> {
+  factory _$ManifestStateCopyWith(_ManifestState value, $Res Function(_ManifestState) _then) = __$ManifestStateCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'Image') String image,@JsonKey(name: 'MultiActionImage') String? multiActionImage,@JsonKey(name: 'Name') String? name,@JsonKey(name: 'Title') String? title,@JsonKey(name: 'ShowTitle') String? showTitle,@JsonKey(name: 'TitleColor') String? titleColor,@JsonKey(name: 'TitleAlignment') String? titleAlignment,@JsonKey(name: 'FontFamily') String? fontFamily,@JsonKey(name: 'FontStyle') String? fontStyle,@JsonKey(name: 'FontSize') String? fontSize,@JsonKey(name: 'FontUnderline') bool fontUnderline,@JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? builder
+});
+
+
+
+
+}
+/// @nodoc
+class __$ManifestStateCopyWithImpl<$Res>
+    implements _$ManifestStateCopyWith<$Res> {
+  __$ManifestStateCopyWithImpl(this._self, this._then);
+
+  final _ManifestState _self;
+  final $Res Function(_ManifestState) _then;
+
+/// Create a copy of ManifestState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? image = null,Object? multiActionImage = freezed,Object? name = freezed,Object? title = freezed,Object? showTitle = freezed,Object? titleColor = freezed,Object? titleAlignment = freezed,Object? fontFamily = freezed,Object? fontStyle = freezed,Object? fontSize = freezed,Object? fontUnderline = null,Object? builder = freezed,}) {
+  return _then(_ManifestState(
+image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
+as String,multiActionImage: freezed == multiActionImage ? _self.multiActionImage : multiActionImage // ignore: cast_nullable_to_non_nullable
+as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String?,showTitle: freezed == showTitle ? _self.showTitle : showTitle // ignore: cast_nullable_to_non_nullable
+as String?,titleColor: freezed == titleColor ? _self.titleColor : titleColor // ignore: cast_nullable_to_non_nullable
+as String?,titleAlignment: freezed == titleAlignment ? _self.titleAlignment : titleAlignment // ignore: cast_nullable_to_non_nullable
+as String?,fontFamily: freezed == fontFamily ? _self.fontFamily : fontFamily // ignore: cast_nullable_to_non_nullable
+as String?,fontStyle: freezed == fontStyle ? _self.fontStyle : fontStyle // ignore: cast_nullable_to_non_nullable
+as String?,fontSize: freezed == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
+as String?,fontUnderline: null == fontUnderline ? _self.fontUnderline : fontUnderline // ignore: cast_nullable_to_non_nullable
+as bool,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
+as WidgetBuilder?,
   ));
 }
 
