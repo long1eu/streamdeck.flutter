@@ -7,8 +7,8 @@ library;
 
 import 'dart:io';
 
-import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
+
 import 'scaffolder.dart';
 
 final _runner = CommandRunner<void>('Streamdeck Flutter', 'Scaffold a new Stream Deck action.')

@@ -49,10 +49,11 @@ class _DialState extends State<Dial> with _StreamDeckActionRegistrationMixin {
     final layout = StreamDeck.layoutOf(context);
     final action = StreamDeck.actionOf(context)!;
 
-    final column = action.payload.coordinates.column;
+    final col = action.payload.coordinates.column;
+    final keysHeight = layout.keyRows * layout.keySize;
     return Positioned(
-      left: column * layout.touchSlotWidth,
-      top: layout.touchTop,
+      left: col * layout.touchSlotWidth,
+      top: keysHeight,
       width: layout.touchSlotWidth,
       height: layout.touchHeight,
       child: MediaQuery(

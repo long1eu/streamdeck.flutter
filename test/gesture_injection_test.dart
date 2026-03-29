@@ -82,8 +82,8 @@ Widget _harness({
         layout: _layout,
         client: client,
         child: SizedBox(
-          width: _layout.canvasWidth,
-          height: _layout.canvasHeight,
+          width: _layout.packedWidth,
+          height: _layout.packedHeight,
           child: Stack(children: [child]),
         ),
       ),

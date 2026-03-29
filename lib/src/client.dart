@@ -18,6 +18,7 @@ class Client {
 
   final _events = PublishSubject<sd.Event>();
   final _actions = BehaviorSubject<Map<String, ActionInfo>>.seeded({});
+  final _devices = BehaviorSubject<Map<String, DeviceData>>.seeded({});
   final _connection = BehaviorSubject.seeded(Connection.disconnected);
 
   bool _disposed = false;
@@ -31,6 +32,8 @@ class Client {
   Stream<Connection> get connection => _connection.stream;
 
   Stream<Map<String, ActionInfo>> get actions => _actions.stream;
+
+  Stream<Map<String, DeviceData>> get devices => _devices.stream;
 
   /// Returns events filtered for a specific action context ID.
   Stream<sd.CommonReceivedEvent> eventsFor(String contextId) {
@@ -55,6 +58,12 @@ class Client {
 
     _socket!.add(jsonEncode({'event': setup.registerEvent, 'uuid': setup.uuid}));
     _logClient.info('Sent registration: ${setup.registerEvent}');
+
+    // Seed device map from registration info.
+    final seedDevices = <String, DeviceData>{
+      for (final d in setup.info.devices) d.id: d,
+    };
+    _devices.add(seedDevices);
 
     _socket!.listen(
       _handleMessage,
@@ -83,6 +92,7 @@ class Client {
     disconnect();
     _events.close();
     _actions.close();
+    _devices.close();
     _connection.close();
   }
 
@@ -129,7 +139,7 @@ class Client {
 
   void _handleMessage(dynamic raw) {
     if (raw is! String) return;
-    // _logClient.fine('SD recv: $raw');
+    _logClient.fine('SD recv: $raw');
     try {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final event = _parseEvent(data);
@@ -146,8 +156,13 @@ class Client {
           _handleDidReceiveSettings(event as sd.DidReceiveSettingsEvent);
         case sd.KeyUpEvent.eventId:
           _handleStateChange(event as sd.KeyUpEvent);
+        case sd.DeviceDidConnectEvent.eventId:
+          _handleDeviceConnect(data);
+        case sd.DeviceDidDisconnectEvent.eventId:
+          _handleDeviceDisconnect(data);
       }
 
+      _logClient.warning('event: ${jsonEncode(event.toJson())}');
       _events.add(event);
     } on Object catch (error, stackTrace) {
       _logClient.warning('Failed to parse SD message: ', error, stackTrace);
@@ -254,6 +269,37 @@ class Client {
     _actions.add({..._actions.value, event.context: action.copyWith(settings: event.payload.settings)});
 
     _logClient.info('Action appeared: ${event.action} at (${event.payload}) context=${event.context}');
+  }
+
+  void _handleDeviceConnect(Map<String, dynamic> json) {
+    if (_disposed) return;
+    final deviceId = json['device'] as String?;
+    final info = json['deviceInfo'] as Map<String, dynamic>?;
+    if (deviceId == null || info == null) return;
+    final typeId = info['type'] as int? ?? -1;
+    final size = info['size'] as Map<String, dynamic>?;
+    final cols = size?['columns'] as int? ?? 0;
+    final rows = size?['rows'] as int? ?? 0;
+    final name = info['name'] as String? ?? '';
+    final data = DeviceData(
+      id: deviceId,
+      name: name,
+      size: DeviceSize(columns: cols, rows: rows),
+      type: DeviceType.fromId(typeId),
+    );
+    _devices.add({..._devices.value, deviceId: data});
+    _logClient.info(
+      'Device connected: $deviceId '
+      '(${data.type.label} ${cols}x$rows)',
+    );
+  }
+
+  void _handleDeviceDisconnect(Map<String, dynamic> json) {
+    if (_disposed) return;
+    final deviceId = json['device'] as String?;
+    if (deviceId == null) return;
+    _devices.add({..._devices.value}..remove(deviceId));
+    _logClient.info('Device disconnected: $deviceId');
   }
 
   void _handleDisconnect() {

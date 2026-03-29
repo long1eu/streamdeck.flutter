@@ -1,88 +1,102 @@
 part of '../streamdeck_flutter.dart';
 
-/// Physical layout description for a Stream Deck device.
+/// Physical layout for a Stream Deck device.
 ///
-/// Use named constructors for known devices, or create a custom layout
-/// for unsupported hardware.
+/// Use [StreamDeckLayout.forDevice] to get the layout for a specific
+/// device type, or create a custom layout manually.
 class StreamDeckLayout {
   const StreamDeckLayout({
     required this.keyCols,
     required this.keyRows,
     required this.keySize,
-    required this.keyMarginLeft,
-    required this.keyMarginTop,
-    required this.keyGapH,
-    required this.keyGapV,
     this.encoderCols = 0,
     this.touchSlotWidth = 0,
     this.touchHeight = 0,
-    this.touchTop = 0,
-    required this.canvasWidth,
-    required this.canvasHeight,
   });
 
-  /// Stream Deck + layout: 4x2 keys at 122px, 4 encoder touchscreen slots.
+  /// Creates a layout from a connected device's reported data.
+  ///
+  /// Uses the device's actual grid size (columns × rows) and looks
+  /// up key pixel size and encoder info from the device type.
+  factory StreamDeckLayout.fromDevice(DeviceData device) {
+    final defaults = StreamDeckLayout.forDevice(device.type);
+    return StreamDeckLayout(
+      keyCols: device.size.columns,
+      keyRows: device.size.rows,
+      keySize: defaults.keySize,
+      encoderCols: defaults.encoderCols,
+      touchSlotWidth: defaults.touchSlotWidth,
+      touchHeight: defaults.touchHeight,
+    );
+  }
+
+  /// Creates a layout for the given [DeviceType].
+  ///
+  /// Throws [UnsupportedError] for unsupported devices (Corsair GKeys,
+  /// Corsair Voyager, SCUF Controller, Stream Deck Pedal).
+  factory StreamDeckLayout.forDevice(DeviceType type) {
+    return switch (type) {
+      DeviceType.streamDeck => const StreamDeckLayout(keyCols: 5, keyRows: 3, keySize: 72),
+      DeviceType.streamDeckMini => const StreamDeckLayout(keyCols: 3, keyRows: 2, keySize: 80),
+      DeviceType.streamDeckXL => const StreamDeckLayout(keyCols: 8, keyRows: 4, keySize: 96),
+      DeviceType.streamDeckMobile => const StreamDeckLayout(keyCols: 8, keyRows: 8, keySize: 72),
+      DeviceType.streamDeckPlus => const StreamDeckLayout.sdPlus(),
+      DeviceType.streamDeckNeo => const StreamDeckLayout(keyCols: 4, keyRows: 2, keySize: 72),
+      DeviceType.streamDeckStudio => const StreamDeckLayout(keyCols: 8, keyRows: 4, keySize: 96, encoderCols: 2),
+      DeviceType.virtualStreamDeck => const StreamDeckLayout(keyCols: 5, keyRows: 3, keySize: 72),
+      DeviceType.galleon100SD => const StreamDeckLayout(
+        keyCols: 3,
+        keyRows: 4,
+        keySize: 72,
+        encoderCols: 2,
+        touchSlotWidth: 200,
+        touchHeight: 100,
+      ),
+      DeviceType.streamDeckPlusXL => const StreamDeckLayout(
+        keyCols: 9,
+        keyRows: 4,
+        keySize: 96,
+        encoderCols: 6,
+        touchSlotWidth: 200,
+        touchHeight: 100,
+      ),
+      DeviceType.corsairGKeys ||
+      DeviceType.corsairVoyager ||
+      DeviceType.scufController ||
+      DeviceType.streamDeckPedal => throw UnsupportedError('${type.label} (type ${type.id}) is not supported'),
+      _ => const StreamDeckLayout.sdPlus(),
+    };
+  }
+
+  /// Stream Deck + layout: 4×2 keys at 122px, 4 encoder strips.
   const StreamDeckLayout.sdPlus()
     : keyCols = 4,
       keyRows = 2,
       keySize = 122,
-      keyMarginLeft = 12,
-      keyMarginTop = 11,
-      keyGapH = 97,
-      keyGapV = 38,
       encoderCols = 4,
       touchSlotWidth = 200,
-      touchHeight = 100,
-      touchTop = 380,
-      canvasWidth = 800,
-      canvasHeight = 480;
+      touchHeight = 100;
 
-  // Key grid
   final int keyCols;
   final int keyRows;
   final double keySize;
-  final double keyMarginLeft;
-  final double keyMarginTop;
-  final double keyGapH;
-  final double keyGapV;
-
-  // Encoder touchscreen (0 if device has no encoders)
   final int encoderCols;
   final double touchSlotWidth;
   final double touchHeight;
-  final double touchTop;
 
-  // Canvas
-  final double canvasWidth;
-  final double canvasHeight;
-
-  // Computed
-  double get keyStepH => keySize + keyGapH;
-  double get keyStepV => keySize + keyGapV;
   bool get hasEncoders => encoderCols > 0;
 
-  /// Key origin for grid position (col, row).
-  Offset keyOrigin(int col, int row) => Offset(keyMarginLeft + col * keyStepH, keyMarginTop + row * keyStepV);
+  /// Packed canvas width — keys and dials side by side.
+  double get packedWidth {
+    final keysW = keyCols * keySize;
+    final dialsW = encoderCols * touchSlotWidth;
+    return keysW > dialsW ? keysW : dialsW;
+  }
 
-  /// Center point of a key at (col, row), for pointer injection.
-  Offset keyCenter(int col, int row) => keyOrigin(col, row) + Offset(keySize / 2, keySize / 2);
-
-  /// Center of an encoder touchscreen slot, for default tap position.
-  Offset touchCenter() => Offset(touchSlotWidth / 2, touchHeight / 2);
-
-  /// Stream Deck device type for the SD+ (type 7).
-  static const int sdPlusDeviceType = 7;
-
-  /// Finds the SD+ device ID from the `info` map passed at registration.
-  /// Returns `null` if no SD+ is connected.
-  static String? sdPlusDeviceId(Map<String, dynamic> info) {
-    final devices = info['devices'] as List<dynamic>?;
-    if (devices == null) return null;
-    for (final d in devices) {
-      if (d is Map<String, dynamic> && (d['type'] as num?)?.toInt() == sdPlusDeviceType) {
-        return d['id'] as String?;
-      }
-    }
-    return null;
+  /// Packed canvas height — keys stacked, dials below.
+  double get packedHeight {
+    final keysH = keyRows * keySize;
+    final dialsH = hasEncoders ? touchHeight : 0;
+    return keysH + dialsH;
   }
 }

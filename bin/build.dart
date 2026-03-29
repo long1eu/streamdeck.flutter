@@ -81,7 +81,7 @@ Future<void> main(List<String> args) async {
     '-registerEvent',
     'register',
     '-info',
-    '{"application":{"language":"en"},"devices":[]}',
+    '{"application":{"font":"","language":"en","platform":"mac","platformVersion":"","version":""},"colors":{},"devicePixelRatio":1,"devices":[],"plugin":{"uuid":"seed","version":"0"}}',
   ]);
 
   // Wait for manifest to appear (up to 5s).

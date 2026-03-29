@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck/streamdeck.dart' as sd;
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
@@ -55,8 +54,8 @@ Widget harness({
         layout: layout,
         client: client,
         child: SizedBox(
-          width: layout.canvasWidth,
-          height: layout.canvasHeight,
+          width: layout.packedWidth,
+          height: layout.packedHeight,
           child: Stack(children: children),
         ),
       ),
@@ -175,16 +174,6 @@ void main() {
         keyCols: 5,
         keyRows: 3,
         keySize: 100,
-        keyMarginLeft: 10,
-        keyMarginTop: 10,
-        keyGapH: 50,
-        keyGapV: 50,
-        encoderCols: 0,
-        touchSlotWidth: 0,
-        touchHeight: 0,
-        touchTop: 0,
-        canvasWidth: 500,
-        canvasHeight: 300,
       );
       final oldWidget = StreamDeck(client: client, raster: capture, layout: _layout, child: const SizedBox());
       final newWidget = StreamDeck(client: client, raster: capture, layout: layout2, child: const SizedBox());
@@ -222,10 +211,9 @@ void main() {
       );
       await tester.pump();
 
-      final origin = _layout.keyOrigin(2, 1);
       final positioned = tester.widget<Positioned>(find.byType(Positioned).first);
-      expect(positioned.left, origin.dx);
-      expect(positioned.top, origin.dy);
+      expect(positioned.left, 2 * _layout.keySize);
+      expect(positioned.top, 1 * _layout.keySize);
       expect(positioned.width, _layout.keySize);
       expect(positioned.height, _layout.keySize);
     });
@@ -288,7 +276,7 @@ void main() {
 
       final positioned = tester.widget<Positioned>(find.byType(Positioned).first);
       expect(positioned.left, 2 * _layout.touchSlotWidth);
-      expect(positioned.top, _layout.touchTop);
+      expect(positioned.top, _layout.keyRows * _layout.keySize);
       expect(positioned.width, _layout.touchSlotWidth);
       expect(positioned.height, _layout.touchHeight);
     });

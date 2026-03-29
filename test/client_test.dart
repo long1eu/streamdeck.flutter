@@ -15,15 +15,14 @@ void main() {
         '-registerEvent',
         'registerPlugin',
         '-info',
-        '{"application":{"language":"en"}}',
+        '{"application":{"font":"Arial","language":"en","platform":"mac","platformVersion":"14.0","version":"6.9"},"colors":{},"devicePixelRatio":1,"devices":[],"plugin":{"uuid":"eu.long1.flutter","version":"1.0"}}',
       ]);
 
       expect(setup.port, 28196);
       expect(setup.uuid, 'eu.long1.flutter');
       expect(setup.registerEvent, 'registerPlugin');
-      expect(setup.info, {
-        'application': {'language': 'en'},
-      });
+      expect(setup.info.application.language, 'en');
+      expect(setup.info.plugin.uuid, 'eu.long1.flutter');
     });
 
     test('throws on missing args', () {
@@ -39,7 +38,10 @@ void main() {
 
     test('throws on malformed port', () {
       expect(
-        () => DeviceConnection.fromArgs(['-port', 'abc', '-pluginUUID', 'id', '-registerEvent', 'reg', '-info', '{}']),
+        () => DeviceConnection.fromArgs([
+          '-port', 'abc', '-pluginUUID', 'id', '-registerEvent', 'reg',
+          '-info', '{"application":{"font":"","language":"en","platform":"mac","platformVersion":"","version":""},"colors":{},"devicePixelRatio":1,"devices":[],"plugin":{"uuid":"","version":""}}'
+        ]),
         throwsA(isA<FormatException>()),
       );
     });

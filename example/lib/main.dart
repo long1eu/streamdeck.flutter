@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:macos_window_utils/macos/ns_app_presentation_option.dart';
+import 'package:macos_window_utils/macos/ns_window_delegate.dart';
+import 'package:macos_window_utils/window_manipulator.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 import 'package:streamdeck_flutter_example/logger.dart';
 import 'package:streamdeck_flutter_example/widgets/animation_key.dart';
@@ -19,14 +22,16 @@ const _defaultColors = [
   Color(0xFFD81B60),
 ];
 
-void main(List<String> args) {
+Future<void> main(List<String> args) async {
   HeadlessBinding.ensureInitialized();
   initLogging();
+
+  await WindowManipulator.initialize(enableWindowDelegate: true);
 
   runApp(ExampleApp(setup: DeviceConnection.fromArgs(args)));
 }
 
-class ExampleApp extends StatelessWidget {
+class ExampleApp extends StatefulWidget {
   const ExampleApp({super.key, required this.setup});
 
   final DeviceConnection setup;
@@ -42,9 +47,56 @@ class ExampleApp extends StatelessWidget {
   }
 
   @override
+  State<ExampleApp> createState() => _ExampleAppState();
+}
+
+class WindowDelegate extends NSWindowDelegate {
+  @override
+  void windowDidEnterFullScreen() {
+    // TODO: implement windowDidEnterFullScreen
+    super.windowDidEnterFullScreen();
+    print('windowDidEnterFullScreen');
+  }
+
+  @override
+  void windowWillEnterFullScreen() {
+    // TODO: implement windowWillEnterFullScreen
+    super.windowWillEnterFullScreen();
+    print('windowWillEnterFullScreen');
+  }
+
+  @override
+  void windowDidExitFullScreen() {
+    // TODO: implement windowDidExitFullScreen
+    super.windowDidExitFullScreen();
+    print('windowDidExitFullScreen');
+  }
+
+  @override
+  void windowWillExitFullScreen() {
+    // TODO: implement windowWillExitFullScreen
+    super.windowWillExitFullScreen();
+    print('windowWillExitFullScreen');
+  }
+}
+
+class _ExampleAppState extends State<ExampleApp> {
+  @override
+  void initState() {
+    super.initState();
+
+    _setup();
+  }
+
+  Future<void> _setup() async {
+    WindowManipulator.addNSWindowDelegate(WindowDelegate());
+    await WindowManipulator.addFullScreenPresentationOption(NSAppPresentationOption.fullScreen);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return StreamDeckPlugin(
-      device: setup,
+      device: widget.setup,
       maxFps: 10,
       manifest: PluginManifest(
         uuid: 'eu.long1.flutter',
@@ -87,7 +139,7 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: [ManifestState(image: 'assets/imgs/bounce', title: 'Bounce')],
-            builder: (context) => AnimationKey(defaultColor: _colorFor(context)),
+            builder: (context) => AnimationKey(defaultColor: ExampleApp._colorFor(context)),
           ),
           ManifestAction(
             id: 'dial-driven',
@@ -102,7 +154,7 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: const [ManifestState(title: 'Dial', image: 'assets/imgs/dial_rotate')],
-            builder: (context) => DialDrivenAnimation(color: _colorFor(context)),
+            builder: (context) => DialDrivenAnimation(color: ExampleApp._colorFor(context)),
           ),
           ManifestAction(
             id: 'hello-world',

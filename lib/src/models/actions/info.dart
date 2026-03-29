@@ -1,4 +1,4 @@
-part of '../../streamdeck_flutter.dart';
+part of '../../../streamdeck_flutter.dart';
 
 enum ActionType {
   @JsonValue('Keypad')

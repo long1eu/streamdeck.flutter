@@ -39,10 +39,9 @@ class StreamDeckPlugin extends StatefulWidget {
     super.key,
     required this.device,
     required this.manifest,
-    this.layout = const StreamDeckLayout.sdPlus(),
+    this.layouts,
     this.maxReconnectAttempts = 5,
     this.maxFps = 10,
-    this.deviceId,
   }) : assert(() {
          // Validate unique action IDs.
          final ids = manifest.actions.map((a) => a.id).toList();
@@ -68,17 +67,22 @@ class StreamDeckPlugin extends StatefulWidget {
 
   final DeviceConnection device;
   final PluginManifest manifest;
-  final StreamDeckLayout layout;
+  final Map<DeviceType, StreamDeckLayout>? layouts;
   final int maxReconnectAttempts;
   final int maxFps;
-  final String? deviceId;
 
   @override
   State<StreamDeckPlugin> createState() => _StreamDeckPluginState();
 }
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
+  static const _sizeChannel = MethodChannel('eu.long1.flutter/size');
   late final _raster = Raster();
+
+  StreamDeckLayout _layoutFor(DeviceData device) {
+    return widget.layouts?[device.type] ??
+        StreamDeckLayout.fromDevice(device);
+  }
 
   late final _client = Client(
     widget.device,
@@ -158,19 +162,19 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       _logPlugin.severe('Connection failed: ', error, stackTrace);
       return;
     }
-    _logPlugin.info('Connected');
+    _logPlugin.info('Connected: ${_client.setup.info}');
     _frames = _raster.frames.listen(_onFrame);
 
     _logPlugin.info('Starting frame capture');
     _raster.start();
   }
 
-  void _onFrame(ActionFrame event) {
-    _logPlugin.fine('Sending [${event.action.type.name}] for context ${event.action.context}');
-    if (event.action.type == .keypad) {
-      _client.setImage(context: event.action.context, data: Uint8List.fromList(event.bytes));
+  void _onFrame(ActionFrame frame) {
+    _logPlugin.fine('Sending [${frame.action.type.name}] for context ${frame.action.context}');
+    if (frame.action.type == .keypad) {
+      _client.setImage(context: frame.action.context, data: Uint8List.fromList(frame.bytes));
     } else {
-      _client.setFeedback(context: event.action.context, data: Uint8List.fromList(event.bytes));
+      _client.setFeedback(context: frame.action.context, data: Uint8List.fromList(frame.bytes));
     }
   }
 
@@ -212,53 +216,107 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
 
   @override
   Widget build(BuildContext context) {
-    final layout = widget.layout;
-    return StreamDeck(
-      client: _client,
-      raster: _raster,
-      layout: layout,
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: DefaultTextStyle(
-          style: const TextStyle(color: Colors.white, fontSize: 14, decoration: TextDecoration.none),
-          child: SizedBox(
-            width: layout.canvasWidth,
-            height: layout.canvasHeight,
-            child: ColoredBox(
-              color: Colors.black,
-              child: StreamBuilder(
-                stream: _client.actions,
-                initialData: const <String, ActionInfo>{},
-                builder: (context, snapshot) {
-                  var actions = snapshot.data!;
-
-                  if (widget.deviceId != null) {
-                    actions = Map.fromEntries(
-                      actions.entries.where((action) => action.value.device == widget.deviceId),
-                    );
-                  }
-
-                  return Stack(
-                    children: [
-                      for (final action in actions.values)
-                        StreamDeck(
-                          action: action,
-                          raster: _raster,
-                          layout: layout,
-                          client: _client,
-                          child: Builder(
-                            builder: (context) {
-                              return _builderFor(action)?.call(context) ??
-                                  SizedBox(child: Text('No builder for: ${action.action}'));
-                            },
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: DefaultTextStyle(
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 14,
+          decoration: TextDecoration.none,
+        ),
+        child: StreamBuilder(
+          stream: Rx.combineLatest2(
+            _client.actions,
+            _client.devices,
+            (Map<String, ActionInfo> a, Map<String, DeviceData> d) => (a, d),
           ),
+          initialData: (const <String, ActionInfo>{}, const <String, DeviceData>{}),
+          builder: (context, snapshot) {
+            final (actions, deviceTypes) = snapshot.data!;
+
+            // Group actions by device.
+            final byDevice = <String, List<ActionInfo>>{};
+            for (final action in actions.values) {
+              byDevice.putIfAbsent(action.device, () => []).add(action);
+            }
+
+            // Build a section per device.
+            double maxWidth = 0;
+            double totalHeight = 0;
+            final sections = <Widget>[];
+            for (final entry in byDevice.entries) {
+              final device = deviceTypes[entry.key];
+              if (device == null) continue;
+              final layout = _layoutFor(device);
+              if (layout.packedWidth > maxWidth) {
+                maxWidth = layout.packedWidth;
+              }
+              // Title padding (8+11+8) + divider (1 if not first).
+              totalHeight += layout.packedHeight + 27;
+              if (sections.isNotEmpty) totalHeight += 1;
+
+              sections.add(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (sections.isNotEmpty)
+                      const Divider(color: Colors.white24, height: 1),
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        '${device.name} (${device.type.label})',
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: layout.packedWidth,
+                      height: layout.packedHeight,
+                      child: ColoredBox(
+                        color: Colors.black,
+                        child: Stack(
+                      children: [
+                        for (final action in entry.value)
+                          StreamDeck(
+                            action: action,
+                            raster: _raster,
+                            layout: layout,
+                            client: _client,
+                            child: Builder(
+                              builder: (context) {
+                                return _builderFor(action)?.call(context) ??
+                                    SizedBox(
+                                      child: Text(
+                                        'No builder: ${action.action}',
+                                      ),
+                                    );
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                  ],
+                ),
+              );
+            }
+
+            _sizeChannel.invokeMethod<void>('resize', {
+              'width': maxWidth.toInt(),
+              'height': totalHeight.toInt(),
+            });
+
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: sections,
+              ),
+            );
+          },
         ),
       ),
     );

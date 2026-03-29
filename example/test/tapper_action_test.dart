@@ -7,10 +7,10 @@ import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck/streamdeck.dart' as sd;
-import 'package:streamdeck_flutter/streamdeck_flutter.dart';
-import '../../test/helpers.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
+
+import '../../test/helpers.dart';
 
 class MockHttpClient extends Mock implements http.Client {}
 

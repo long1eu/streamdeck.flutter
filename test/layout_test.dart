@@ -2,71 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 void main() {
-  group('StreamDeckLayout.sdPlusDeviceId', () {
-    test('returns SD+ device ID when present', () {
-      final info = {
-        'devices': [
-          {'id': 'iphone-123', 'name': 'iPhone', 'type': 3},
-          {'id': 'sdplus-456', 'name': 'Stream Deck +', 'type': 7},
-        ],
-      };
-      expect(StreamDeckLayout.sdPlusDeviceId(info), 'sdplus-456');
-    });
-
-    test('returns null when no SD+ is connected', () {
-      final info = {
-        'devices': [
-          {'id': 'iphone-123', 'name': 'iPhone', 'type': 3},
-        ],
-      };
-      expect(StreamDeckLayout.sdPlusDeviceId(info), isNull);
-    });
-
-    test('returns null when devices list is missing', () {
-      expect(StreamDeckLayout.sdPlusDeviceId({}), isNull);
-    });
-
-    test('returns null when devices list is empty', () {
-      final info = {'devices': <dynamic>[]};
-      expect(StreamDeckLayout.sdPlusDeviceId(info), isNull);
-    });
-
-    test('handles type as num (double from JSON)', () {
-      final info = {
-        'devices': [
-          {'id': 'sdplus-789', 'name': 'Stream Deck +', 'type': 7.0},
-        ],
-      };
-      expect(StreamDeckLayout.sdPlusDeviceId(info), 'sdplus-789');
-    });
-
-    test('handles missing type field gracefully', () {
-      final info = {
-        'devices': [
-          {'id': 'unknown-1', 'name': 'Mystery Device'},
-        ],
-      };
-      expect(StreamDeckLayout.sdPlusDeviceId(info), isNull);
-    });
-
-    test('handles non-map device entries gracefully', () {
-      final info = {
-        'devices': ['not a map', 42],
-      };
-      expect(StreamDeckLayout.sdPlusDeviceId(info), isNull);
-    });
-
-    test('returns first SD+ when multiple are connected', () {
-      final info = {
-        'devices': [
-          {'id': 'sdplus-a', 'name': 'Stream Deck + A', 'type': 7},
-          {'id': 'sdplus-b', 'name': 'Stream Deck + B', 'type': 7},
-        ],
-      };
-      expect(StreamDeckLayout.sdPlusDeviceId(info), 'sdplus-a');
-    });
-  });
-
   group('StreamDeckLayout.sdPlus', () {
     const layout = StreamDeckLayout.sdPlus();
 
@@ -80,77 +15,106 @@ void main() {
       expect(layout.encoderCols, 4);
       expect(layout.touchSlotWidth, 200);
       expect(layout.touchHeight, 100);
-      expect(layout.touchTop, 380);
       expect(layout.hasEncoders, isTrue);
     });
 
-    test('has correct canvas dimensions', () {
-      expect(layout.canvasWidth, 800);
-      expect(layout.canvasHeight, 480);
-    });
-
-    test('step values match size + gap', () {
-      expect(layout.keyStepH, layout.keySize + layout.keyGapH);
-      expect(layout.keyStepV, layout.keySize + layout.keyGapV);
+    test('packed dimensions are correct', () {
+      expect(layout.packedWidth, 800); // max(4*122, 4*200) = 800
+      expect(layout.packedHeight, 344); // 2*122 + 100
     });
   });
 
-  group('StreamDeckLayout.keyOrigin', () {
-    const layout = StreamDeckLayout.sdPlus();
-
-    test('returns correct origin for (0, 0)', () {
-      final origin = layout.keyOrigin(0, 0);
-      expect(origin.dx, layout.keyMarginLeft);
-      expect(origin.dy, layout.keyMarginTop);
+  group('StreamDeckLayout.forDevice', () {
+    test('Stream Deck has 5x3 grid', () {
+      final layout = StreamDeckLayout.forDevice(DeviceType.streamDeck);
+      expect(layout.keyCols, 5);
+      expect(layout.keyRows, 3);
+      expect(layout.keySize, 72);
+      expect(layout.hasEncoders, isFalse);
     });
 
-    test('returns correct origin for (1, 0)', () {
-      final origin = layout.keyOrigin(1, 0);
-      expect(origin.dx, layout.keyMarginLeft + layout.keyStepH);
-      expect(origin.dy, layout.keyMarginTop);
+    test('Stream Deck Mini has 3x2 grid', () {
+      final layout = StreamDeckLayout.forDevice(DeviceType.streamDeckMini);
+      expect(layout.keyCols, 3);
+      expect(layout.keyRows, 2);
+      expect(layout.keySize, 80);
     });
 
-    test('returns correct origin for (0, 1)', () {
-      final origin = layout.keyOrigin(0, 1);
-      expect(origin.dx, layout.keyMarginLeft);
-      expect(origin.dy, layout.keyMarginTop + layout.keyStepV);
+    test('Stream Deck XL has 8x4 grid', () {
+      final layout = StreamDeckLayout.forDevice(DeviceType.streamDeckXL);
+      expect(layout.keyCols, 8);
+      expect(layout.keyRows, 4);
+      expect(layout.keySize, 96);
     });
-  });
 
-  group('StreamDeckLayout.keyCenter', () {
-    const layout = StreamDeckLayout.sdPlus();
-
-    test('returns center of key at (0, 0)', () {
-      final center = layout.keyCenter(0, 0);
-      final origin = layout.keyOrigin(0, 0);
-      expect(center.dx, origin.dx + layout.keySize / 2);
-      expect(center.dy, origin.dy + layout.keySize / 2);
+    test('Stream Deck + has 4 encoders', () {
+      final layout = StreamDeckLayout.forDevice(DeviceType.streamDeckPlus);
+      expect(layout.keyCols, 4);
+      expect(layout.keyRows, 2);
+      expect(layout.hasEncoders, isTrue);
+      expect(layout.encoderCols, 4);
     });
-  });
 
-  group('StreamDeckLayout.touchCenter', () {
-    const layout = StreamDeckLayout.sdPlus();
-
-    test('returns center of touch slot', () {
-      final center = layout.touchCenter();
-      expect(center.dx, layout.touchSlotWidth / 2);
-      expect(center.dy, layout.touchHeight / 2);
+    test('Stream Deck + XL has 9x4 grid and 6 encoders', () {
+      final layout = StreamDeckLayout.forDevice(DeviceType.streamDeckPlusXL);
+      expect(layout.keyCols, 9);
+      expect(layout.keyRows, 4);
+      expect(layout.keySize, 96);
+      expect(layout.encoderCols, 6);
+      expect(layout.touchSlotWidth, 200);
+      expect(layout.touchHeight, 100);
     });
-  });
 
-  group('StreamDeckLayout custom', () {
+    test('Stream Deck Studio has 8x4 grid and 2 encoders', () {
+      final layout = StreamDeckLayout.forDevice(DeviceType.streamDeckStudio);
+      expect(layout.keyCols, 8);
+      expect(layout.keyRows, 4);
+      expect(layout.encoderCols, 2);
+      expect(layout.touchSlotWidth, 0);
+      expect(layout.touchHeight, 0);
+    });
+
+    test('Stream Deck Neo has 4x2 grid', () {
+      final layout = StreamDeckLayout.forDevice(DeviceType.streamDeckNeo);
+      expect(layout.keyCols, 4);
+      expect(layout.keyRows, 2);
+      expect(layout.keySize, 72);
+      expect(layout.hasEncoders, isFalse);
+    });
+
+    test('Galleon 100 SD has 3x4 grid and 2 encoders', () {
+      final layout = StreamDeckLayout.forDevice(DeviceType.galleon100SD);
+      expect(layout.keyCols, 3);
+      expect(layout.keyRows, 4);
+      expect(layout.keySize, 72);
+      expect(layout.encoderCols, 2);
+    });
+
+    test('Virtual Stream Deck has 5x3 grid', () {
+      final layout =
+          StreamDeckLayout.forDevice(DeviceType.virtualStreamDeck);
+      expect(layout.keyCols, 5);
+      expect(layout.keyRows, 3);
+      expect(layout.keySize, 72);
+    });
+
+    test('unsupported devices throw', () {
+      for (final type in [
+        DeviceType.corsairGKeys,
+        DeviceType.corsairVoyager,
+        DeviceType.scufController,
+        DeviceType.streamDeckPedal,
+      ]) {
+        expect(
+          () => StreamDeckLayout.forDevice(type),
+          throwsUnsupportedError,
+          reason: '${type.label} should throw',
+        );
+      }
+    });
+
     test('device without encoders reports hasEncoders false', () {
-      const layout = StreamDeckLayout(
-        keyCols: 5,
-        keyRows: 3,
-        keySize: 72,
-        keyMarginLeft: 10,
-        keyMarginTop: 10,
-        keyGapH: 10,
-        keyGapV: 10,
-        canvasWidth: 480,
-        canvasHeight: 272,
-      );
+      final layout = StreamDeckLayout.forDevice(DeviceType.streamDeck);
       expect(layout.hasEncoders, isFalse);
       expect(layout.encoderCols, 0);
     });

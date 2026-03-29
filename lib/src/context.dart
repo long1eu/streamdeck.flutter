@@ -37,6 +37,10 @@ class StreamDeck extends InheritedWidget {
     return of(context).action;
   }
 
+  static DeviceInfo deviceOf(BuildContext context) {
+    return of(context).client.setup.info;
+  }
+
   /// Persists settings for the current action.
   static void save(BuildContext context, Map<String, dynamic> settings) {
     final sd = of(context);

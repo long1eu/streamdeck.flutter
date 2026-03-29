@@ -21,10 +21,11 @@ class _KeypadState extends State<Keypad> with _StreamDeckActionRegistrationMixin
   Widget build(BuildContext context) {
     final layout = StreamDeck.layoutOf(context);
     final action = StreamDeck.actionOf(context)!;
-    final origin = layout.keyOrigin(action.payload.coordinates.column, action.payload.coordinates.row);
+    final col = action.payload.coordinates.column;
+    final row = action.payload.coordinates.row;
     return Positioned(
-      left: origin.dx,
-      top: origin.dy,
+      left: col * layout.keySize,
+      top: row * layout.keySize,
       width: layout.keySize,
       height: layout.keySize,
       child: MediaQuery(

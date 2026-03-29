@@ -9,14 +9,27 @@ class MainFlutterWindow: NSWindow {
     let flutterViewController = FlutterViewController(project: project)
     self.contentViewController = flutterViewController
 
-    // Lock window to SD+ physical layout: 800x480
-    let canvasSize = NSSize(width: 800, height: 480)
-    self.setContentSize(canvasSize)
-    self.contentMinSize = canvasSize
-    self.contentMaxSize = canvasSize
-    self.styleMask.remove(.resizable)
-
     RegisterGeneratedPlugins(registry: flutterViewController)
+
+    // Listen for dynamic resize from Flutter.
+    let sizeChannel = FlutterMethodChannel(
+      name: "eu.long1.flutter/size",
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    )
+    sizeChannel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "resize",
+            let args = call.arguments as? [String: Any],
+            let w = args["width"] as? Int,
+            let h = args["height"] as? Int
+      else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.main.async {
+        self?.setContentSize(NSSize(width: w, height: h))
+      }
+      result(nil)
+    }
 
     super.awakeFromNib()
 
