@@ -7,7 +7,7 @@ import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 void main() {
   group('PluginSetup.fromArgs', () {
     test('parses valid args', () {
-      final setup = PluginSetup.fromArgs([
+      final setup = DeviceConnection.fromArgs([
         '-port',
         '28196',
         '-pluginUUID',
@@ -27,19 +27,19 @@ void main() {
     });
 
     test('throws on missing args', () {
-      expect(() => PluginSetup.fromArgs(['-port', '8080']), throwsA(isA<ArgumentError>()));
+      expect(() => DeviceConnection.fromArgs(['-port', '8080']), throwsA(isA<ArgumentError>()));
     });
 
     test('throws on trailing flag without value', () {
       expect(
-        () => PluginSetup.fromArgs(['-port']),
+        () => DeviceConnection.fromArgs(['-port']),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message', contains('-port'))),
       );
     });
 
     test('throws on malformed port', () {
       expect(
-        () => PluginSetup.fromArgs(['-port', 'abc', '-pluginUUID', 'id', '-registerEvent', 'reg', '-info', '{}']),
+        () => DeviceConnection.fromArgs(['-port', 'abc', '-pluginUUID', 'id', '-registerEvent', 'reg', '-info', '{}']),
         throwsA(isA<FormatException>()),
       );
     });

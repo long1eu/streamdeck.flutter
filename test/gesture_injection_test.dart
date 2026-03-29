@@ -6,14 +6,15 @@ import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck/streamdeck.dart' as sd;
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
-class MockStreamDeckClient extends Mock implements StreamDeckClient {}
+class MockClient extends Mock implements Client {}
 
-class MockRasterService extends Mock implements RasterService {}
+class MockRaster extends Mock implements Raster {}
 
 const _layout = StreamDeckLayout.sdPlus();
 
-void _stubDefaults(MockStreamDeckClient client, MockRasterService raster) {
+void _stubDefaults(MockClient client, MockRaster raster) {
   when(() => client.events).thenAnswer((_) => const Stream.empty());
+  when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
   when(
     () => client.setSettings(
       context: any(named: 'context'),
@@ -64,8 +65,8 @@ ActionInfo _encoderAction(String contextId, {int col = 0}) {
 }
 
 Widget _harness({
-  required MockStreamDeckClient client,
-  required MockRasterService raster,
+  required MockClient client,
+  required MockRaster raster,
   required ActionInfo action,
   required Widget child,
 }) {
@@ -76,7 +77,7 @@ Widget _harness({
       raster: raster,
       layout: _layout,
       child: StreamDeck(
-        info: action,
+        action: action,
         raster: raster,
         layout: _layout,
         client: client,
@@ -109,16 +110,21 @@ void main() {
   });
 
   group('Tap injection', () {
-    late MockStreamDeckClient client;
-    late MockRasterService raster;
+    late MockClient client;
+    late MockRaster raster;
     late PublishSubject<sd.Event> eventSubject;
 
     setUp(() {
-      client = MockStreamDeckClient();
-      raster = MockRasterService();
+      client = MockClient();
+      raster = MockRaster();
       eventSubject = PublishSubject<sd.Event>();
       _stubDefaults(client, raster);
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
+      when(() => client.eventsFor(any())).thenAnswer(
+        (inv) => eventSubject.stream.whereType<sd.CommonReceivedEvent>().where(
+          (e) => e.context == inv.positionalArguments[0],
+        ),
+      );
     });
 
     tearDown(() => eventSubject.close());
@@ -132,7 +138,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckKeypad(
+          child: Keypad(
             child: GestureDetector(
               onTap: () => tapped = true,
               child: const ColoredBox(color: Colors.red),
@@ -164,7 +170,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckEncoder(
+          child: Dial(
             animating: false,
             child: GestureDetector(
               onTap: () => tapped = true,
@@ -202,7 +208,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckEncoder(
+          child: Dial(
             animating: false,
             child: GestureDetector(
               onTap: () => tapped = true,
@@ -235,7 +241,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckKeypad(
+          child: Keypad(
             child: GestureDetector(
               onTap: () => tapCount++,
               child: const ColoredBox(color: Colors.red),
@@ -266,16 +272,21 @@ void main() {
   });
 
   group('Scroll injection', () {
-    late MockStreamDeckClient client;
-    late MockRasterService raster;
+    late MockClient client;
+    late MockRaster raster;
     late PublishSubject<sd.Event> eventSubject;
 
     setUp(() {
-      client = MockStreamDeckClient();
-      raster = MockRasterService();
+      client = MockClient();
+      raster = MockRaster();
       eventSubject = PublishSubject<sd.Event>();
       _stubDefaults(client, raster);
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
+      when(() => client.eventsFor(any())).thenAnswer(
+        (inv) => eventSubject.stream.whereType<sd.CommonReceivedEvent>().where(
+          (e) => e.context == inv.positionalArguments[0],
+        ),
+      );
     });
 
     tearDown(() => eventSubject.close());
@@ -289,7 +300,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckEncoder(
+          child: Dial(
             animating: false,
             child: Listener(
               onPointerSignal: (event) {
@@ -332,7 +343,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckEncoder(
+          child: Dial(
             animating: false,
             child: Listener(
               onPointerSignal: (event) {
@@ -375,7 +386,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckEncoder(
+          child: Dial(
             animating: false,
             child: Listener(
               onPointerSignal: (event) {
@@ -432,7 +443,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckEncoder(
+          child: Dial(
             animating: false,
             child: ListView.builder(
               controller: scrollController,
@@ -470,16 +481,21 @@ void main() {
   });
 
   group('No injection when boundary missing', () {
-    late MockStreamDeckClient client;
-    late MockRasterService raster;
+    late MockClient client;
+    late MockRaster raster;
     late PublishSubject<sd.Event> eventSubject;
 
     setUp(() {
-      client = MockStreamDeckClient();
-      raster = MockRasterService();
+      client = MockClient();
+      raster = MockRaster();
       eventSubject = PublishSubject<sd.Event>();
       _stubDefaults(client, raster);
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
+      when(() => client.eventsFor(any())).thenAnswer(
+        (inv) => eventSubject.stream.whereType<sd.CommonReceivedEvent>().where(
+          (e) => e.context == inv.positionalArguments[0],
+        ),
+      );
     });
 
     tearDown(() => eventSubject.close());
@@ -492,7 +508,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: StreamDeckKeypad(child: const SizedBox()),
+          child: Keypad(child: const SizedBox()),
         ),
       );
       await tester.pump();

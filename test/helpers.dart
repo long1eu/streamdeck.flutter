@@ -7,27 +7,22 @@ import 'package:mocktail/mocktail.dart';
 import 'package:streamdeck/streamdeck.dart' as sd;
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
-/// Mock [StreamDeckClient] for testing.
-class MockStreamDeckClient extends Mock implements StreamDeckClient {}
+/// Mock [Client] for testing.
+class MockClient extends Mock implements Client {}
 
-/// Mock [RasterService] for testing.
-class MockRasterService extends Mock implements RasterService {}
+/// Mock [Raster] for testing.
+class MockRaster extends Mock implements Raster {}
 
-/// Stubs common methods on [MockStreamDeckClient] and
-/// [MockRasterService] so they don't throw on unexpected calls.
-void stubStreamDeckDefaults(
-  MockStreamDeckClient client,
-  MockRasterService raster,
-) {
+/// Stubs common methods on [MockClient] and
+/// [MockRaster] so they don't throw on unexpected calls.
+void stubStreamDeckDefaults(MockClient client, MockRaster raster) {
   when(
     () => client.setSettings(
       context: any(named: 'context'),
       settings: any(named: 'settings'),
     ),
   ).thenReturn(null);
-  when(
-    () => client.showAlert(context: any(named: 'context')),
-  ).thenReturn(null);
+  when(() => client.showAlert(context: any(named: 'context'))).thenReturn(null);
   when(
     () => client.setFeedbackLayout(
       context: any(named: 'context'),
@@ -35,6 +30,7 @@ void stubStreamDeckDefaults(
     ),
   ).thenReturn(null);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
+  when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
 
   when(() => raster.registerAction(any(), any())).thenReturn(null);
   when(() => raster.unregisterAction(any())).thenReturn(null);
@@ -90,11 +86,7 @@ final fallbackActionInfo = ActionInfo(
   action: '',
   context: '',
   device: '',
-  payload: sd.ContextPayload(
-    settings: {},
-    coordinates: sd.Coordinates(column: 0, row: 0),
-    isInMultiAction: false,
-  ),
+  payload: sd.ContextPayload(settings: {}, coordinates: sd.Coordinates(column: 0, row: 0), isInMultiAction: false),
   type: ActionType.keypad,
 );
 
@@ -112,12 +104,12 @@ final fallbackActionInfo = ActionInfo(
 Widget streamDeckHarness({
   required ActionInfo action,
   required Widget child,
-  MockStreamDeckClient? client,
-  MockRasterService? raster,
+  MockClient? client,
+  MockRaster? raster,
   StreamDeckLayout layout = const StreamDeckLayout.sdPlus(),
 }) {
-  final c = client ?? MockStreamDeckClient();
-  final r = raster ?? MockRasterService();
+  final c = client ?? MockClient();
+  final r = raster ?? MockRaster();
 
   if (client == null || raster == null) {
     stubStreamDeckDefaults(c, r);
@@ -128,12 +120,8 @@ Widget streamDeckHarness({
       client: c,
       raster: r,
       layout: layout,
-      info: action,
-      child: SizedBox(
-        width: 800,
-        height: 480,
-        child: Stack(children: [child]),
-      ),
+      action: action,
+      child: SizedBox(width: 800, height: 480, child: Stack(children: [child])),
     ),
   );
 }
@@ -154,17 +142,10 @@ extension StreamDeckTester on WidgetTester {
   Future<void> pumpAction({
     required ActionInfo action,
     required Widget child,
-    MockStreamDeckClient? client,
-    MockRasterService? raster,
+    MockClient? client,
+    MockRaster? raster,
   }) async {
-    await pumpWidget(
-      streamDeckHarness(
-        action: action,
-        child: child,
-        client: client,
-        raster: raster,
-      ),
-    );
+    await pumpWidget(streamDeckHarness(action: action, child: child, client: client, raster: raster));
     await pump();
     await pump();
     await pump();

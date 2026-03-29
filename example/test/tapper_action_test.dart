@@ -24,30 +24,23 @@ void main() {
   });
 
   group('TapperAction keypad', () {
-    late MockStreamDeckClient client;
-    late MockRasterService capture;
+    late MockClient client;
+    late MockRaster capture;
     late MockHttpClient httpClient;
 
     setUp(() {
-      client = MockStreamDeckClient();
-      capture = MockRasterService();
+      client = MockClient();
+      capture = MockRaster();
       httpClient = MockHttpClient();
       stubStreamDeckDefaults(client, capture);
 
       when(
         () => httpClient.get(any(), headers: any(named: 'headers')),
-      ).thenAnswer(
-        (_) async => http.Response(
-          jsonEncode({'remaining': 100, 'usedToday': 5}),
-          200,
-        ),
-      );
+      ).thenAnswer((_) async => http.Response(jsonEncode({'remaining': 100, 'usedToday': 5}), 200));
     });
 
     testWidgets('updates display after successful fetch', (tester) async {
-      final action = keypadActionInfo(
-        actionUuid: 'eu.long1.flutter.tapper',
-      );
+      final action = keypadActionInfo(actionUuid: 'eu.long1.flutter.tapper');
       await tester.pumpWidget(
         streamDeckHarness(
           action: action,
@@ -72,16 +65,9 @@ void main() {
     testWidgets('persists fetched data via setSettings', (tester) async {
       when(
         () => httpClient.get(any(), headers: any(named: 'headers')),
-      ).thenAnswer(
-        (_) async => http.Response(
-          jsonEncode({'remaining': 77, 'usedToday': 12}),
-          200,
-        ),
-      );
+      ).thenAnswer((_) async => http.Response(jsonEncode({'remaining': 77, 'usedToday': 12}), 200));
 
-      final action = keypadActionInfo(
-        actionUuid: 'eu.long1.flutter.tapper',
-      );
+      final action = keypadActionInfo(actionUuid: 'eu.long1.flutter.tapper');
       await tester.pumpWidget(
         streamDeckHarness(
           action: action,
@@ -110,9 +96,7 @@ void main() {
         () => httpClient.get(any(), headers: any(named: 'headers')),
       ).thenAnswer((_) async => http.Response('server error', 500));
 
-      final action = keypadActionInfo(
-        actionUuid: 'eu.long1.flutter.tapper',
-      );
+      final action = keypadActionInfo(actionUuid: 'eu.long1.flutter.tapper');
       await tester.pumpWidget(
         streamDeckHarness(
           action: action,
@@ -136,14 +120,14 @@ void main() {
   });
 
   group('TapperAction encoder', () {
-    late MockStreamDeckClient client;
-    late MockRasterService capture;
+    late MockClient client;
+    late MockRaster capture;
     late MockHttpClient httpClient;
     late PublishSubject<sd.Event> eventSubject;
 
     setUp(() {
-      client = MockStreamDeckClient();
-      capture = MockRasterService();
+      client = MockClient();
+      capture = MockRaster();
       httpClient = MockHttpClient();
       eventSubject = PublishSubject<sd.Event>();
       stubStreamDeckDefaults(client, capture);
@@ -152,26 +136,15 @@ void main() {
 
       when(
         () => httpClient.get(any(), headers: any(named: 'headers')),
-      ).thenAnswer(
-        (_) async => http.Response(
-          jsonEncode({'remaining': 100, 'usedToday': 5}),
-          200,
-        ),
-      );
+      ).thenAnswer((_) async => http.Response(jsonEncode({'remaining': 100, 'usedToday': 5}), 200));
     });
 
     tearDown(() {
       eventSubject.close();
     });
 
-    Future<void> pumpEncoder(
-      WidgetTester tester, {
-      Map<String, dynamic> settings = const {},
-    }) async {
-      final action = encoderActionInfo(
-        actionUuid: 'eu.long1.flutter.tapper',
-        settings: settings,
-      );
+    Future<void> pumpEncoder(WidgetTester tester, {Map<String, dynamic> settings = const {}}) async {
+      final action = encoderActionInfo(actionUuid: 'eu.long1.flutter.tapper', settings: settings);
       await tester.pumpWidget(
         streamDeckHarness(
           action: action,

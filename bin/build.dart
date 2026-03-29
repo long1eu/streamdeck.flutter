@@ -10,31 +10,18 @@ import 'dart:io';
 import 'package:args/args.dart';
 
 final _parser = ArgParser()
-  ..addOption(
-    'assets',
-    abbr: 'a',
-    defaultsTo: 'assets',
-    help: 'Path to assets directory.',
-  )
+  ..addOption('assets', abbr: 'a', defaultsTo: 'assets', help: 'Path to assets directory.')
   ..addOption(
     'mode',
     abbr: 'm',
     defaultsTo: 'profile',
     allowed: ['debug', 'profile', 'release'],
-    help: 'Build mode. Profile (default) enables DevTools '
+    help:
+        'Build mode. Profile (default) enables DevTools '
         'with release-like performance.',
   )
-  ..addFlag(
-    'no-restart',
-    negatable: false,
-    help: 'Skip restarting the Stream Deck app.',
-  )
-  ..addFlag(
-    'help',
-    abbr: 'h',
-    negatable: false,
-    help: 'Show this help message.',
-  );
+  ..addFlag('no-restart', negatable: false, help: 'Skip restarting the Stream Deck app.')
+  ..addFlag('help', abbr: 'h', negatable: false, help: 'Show this help message.');
 
 Future<void> main(List<String> args) async {
   final results = _parser.parse(args);
@@ -56,9 +43,7 @@ Future<void> main(List<String> args) async {
 
   // Read binary name from pubspec.
   final pubspec = File('pubspec.yaml').readAsStringSync();
-  final packageName = RegExp(r'^name:\s*(\S+)', multiLine: true)
-      .firstMatch(pubspec)
-      ?.group(1);
+  final packageName = RegExp(r'^name:\s*(\S+)', multiLine: true).firstMatch(pubspec)?.group(1);
   if (packageName == null) {
     stderr.writeln('Error: Could not read package name.');
     exit(1);
@@ -66,17 +51,13 @@ Future<void> main(List<String> args) async {
 
   // Build the macOS app.
   _step('Building Flutter macOS app ($mode)...');
-  _run('flutter', [
-    'build', 'macos',
-    '--$mode',
-  ]);
+  _run('flutter', ['build', 'macos', '--$mode']);
 
   // Assemble the bundle. We need to seed the manifest first to
   // get the plugin ID, so we create a temp dir, seed, read the
   // ID, then assemble the final bundle.
   _step('Seeding manifest to discover plugin ID...');
-  final tempDir = Directory('build/sd_temp')
-    ..createSync(recursive: true);
+  final tempDir = Directory('build/sd_temp')..createSync(recursive: true);
 
   // Copy app to temp.
   _run('cp', [
@@ -85,21 +66,23 @@ Future<void> main(List<String> args) async {
     '${tempDir.path}/$packageName.app',
   ]);
 
-  final binary = '${tempDir.path}/$packageName.app'
+  final binary =
+      '${tempDir.path}/$packageName.app'
       '/Contents/MacOS/$packageName';
   final manifestPath = '${tempDir.path}/manifest.json';
 
   // Start the binary — it writes manifest.json then tries to
   // connect (fails on port 0, which is fine).
-  final proc = await Process.start(
-    binary,
-    [
-      '-port', '0',
-      '-pluginUUID', 'seed',
-      '-registerEvent', 'register',
-      '-info', '{"application":{"language":"en"},"devices":[]}',
-    ],
-  );
+  final proc = await Process.start(binary, [
+    '-port',
+    '0',
+    '-pluginUUID',
+    'seed',
+    '-registerEvent',
+    'register',
+    '-info',
+    '{"application":{"language":"en"},"devices":[]}',
+  ]);
 
   // Wait for manifest to appear (up to 5s).
   for (var i = 0; i < 50; i++) {
@@ -117,9 +100,7 @@ Future<void> main(List<String> args) async {
 
   // Read plugin ID from manifest.
   final manifestContent = File(manifestPath).readAsStringSync();
-  final pluginId = RegExp(r'"UUID"\s*:\s*"([^"]+)"')
-      .firstMatch(manifestContent)
-      ?.group(1);
+  final pluginId = RegExp(r'"UUID"\s*:\s*"([^"]+)"').firstMatch(manifestContent)?.group(1);
   if (pluginId == null) {
     stderr.writeln('Error: Could not read UUID from manifest.');
     exit(1);
@@ -172,8 +153,7 @@ Future<void> main(List<String> args) async {
         sleep(const Duration(milliseconds: 500));
         if (!logFile.existsSync()) continue;
         final log = logFile.readAsStringSync();
-        final m = RegExp(r'VM Service: (http\S+)')
-            .firstMatch(log);
+        final m = RegExp(r'VM Service: (http\S+)').firstMatch(log);
         if (m != null) {
           vmServiceUrl = m.group(1);
           break;
@@ -182,17 +162,11 @@ Future<void> main(List<String> args) async {
       if (vmServiceUrl != null) {
         stdout.writeln('VM Service: $vmServiceUrl');
         _step('Starting DevTools...');
-        final devtools = await Process.start(
-          'dart',
-          ['devtools', '--vm-uri=$vmServiceUrl'],
-        );
+        final devtools = await Process.start('dart', ['devtools', '--vm-uri=$vmServiceUrl']);
         // Print all output until we see the DevTools URL.
-        devtools.stderr
-            .transform(const SystemEncoding().decoder)
-            .listen(stderr.write);
-        await for (final line in devtools.stdout
-            .transform(const SystemEncoding().decoder)
-            .transform(const LineSplitter())) {
+        devtools.stderr.transform(const SystemEncoding().decoder).listen(stderr.write);
+        await for (final line
+            in devtools.stdout.transform(const SystemEncoding().decoder).transform(const LineSplitter())) {
           stdout.writeln(line);
           if (line.contains('Serving DevTools')) break;
         }
@@ -228,9 +202,7 @@ void _copyLibraryLayouts(String outputDir) {
   if (!packagesFile.existsSync()) return;
 
   final content = packagesFile.readAsStringSync();
-  final match = RegExp(
-    r'"name"\s*:\s*"streamdeck_flutter"[^}]*"rootUri"\s*:\s*"([^"]+)"',
-  ).firstMatch(content);
+  final match = RegExp(r'"name"\s*:\s*"streamdeck_flutter"[^}]*"rootUri"\s*:\s*"([^"]+)"').firstMatch(content);
   if (match == null) return;
 
   var rootUri = match.group(1)!;

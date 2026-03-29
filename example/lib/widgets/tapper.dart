@@ -70,11 +70,8 @@ class _TapperActionState extends State<TapperAction> {
     }
   }
 
-  StreamDeckActionController? _controller;
-
-  void _onControllerCreated(StreamDeckActionController controller) {
-    _controller = controller;
-  }
+  Client get _client => StreamDeck.clientOf(context);
+  String get _ctx => StreamDeck.actionOf(context)!.context;
 
   void _onSettingsChanged(Map<String, dynamic> json) {
     if (!mounted) return;
@@ -114,7 +111,7 @@ class _TapperActionState extends State<TapperAction> {
     }
 
     setState(() => _settings = event);
-    _controller?.setSettings(event.toJson());
+    _client.setSettings(context: _ctx, settings: event.toJson());
   }
 
   Future<TapperSettings> _doFetch() async {
@@ -166,7 +163,7 @@ class _TapperActionState extends State<TapperAction> {
     final unclamped = _settings.lastDose + ticks;
     final newDose = unclamped.clamp(0, _settings.maxDose);
     if (unclamped != newDose) {
-      _controller?.showAlert();
+      _client.showAlert(context: _ctx);
     }
     setState(() {
       _isAdjusting = true;
@@ -174,7 +171,7 @@ class _TapperActionState extends State<TapperAction> {
     });
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 150), () {
-      _controller?.setSettings(_settings.toJson());
+      _client.setSettings(context: _ctx, settings: _settings.toJson());
     });
     _scheduleDialReset(const Duration(seconds: 3));
   }
@@ -220,12 +217,12 @@ class _TapperActionState extends State<TapperAction> {
         _saveSettings(_settings.copyWith(lastDose: _settings.defaultDose));
         _fetchTrigger.add(null);
       } else {
-        _controller?.showAlert();
+        _client.showAlert(context: _ctx);
       }
     } on Exception catch (error, stackTrace) {
       _log.warning('POST failed: ', error, stackTrace);
       if (mounted) {
-        _controller?.showAlert();
+        _client.showAlert(context: _ctx);
       }
     } finally {
       if (mounted) {
@@ -270,7 +267,6 @@ class _TapperActionState extends State<TapperAction> {
   @override
   Widget build(BuildContext context) {
     return StreamDeckAction(
-      onCreated: _onControllerCreated,
       onSettings: _onSettingsChanged,
       onKeyDown: _onKeyDown,
       onKeyUp: _onKeyUp,

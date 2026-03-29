@@ -13,16 +13,16 @@ part of '../streamdeck_flutter.dart';
 ///
 /// Call [ensureInitialized] instead of
 /// [WidgetsFlutterBinding.ensureInitialized] in your `main()`.
-class HeadlessFlutterBinding extends WidgetsFlutterBinding {
-  HeadlessFlutterBinding._();
+class HeadlessBinding extends WidgetsFlutterBinding {
+  HeadlessBinding._();
 
   static const _tickChannel = MethodChannel('eu.long1.flutter/tick');
 
-  static HeadlessFlutterBinding? _instance;
+  static HeadlessBinding? _instance;
 
-  static HeadlessFlutterBinding ensureInitialized() {
+  static HeadlessBinding ensureInitialized() {
     if (_instance != null) return _instance!;
-    _instance = HeadlessFlutterBinding._();
+    _instance = HeadlessBinding._();
     return _instance!;
   }
 

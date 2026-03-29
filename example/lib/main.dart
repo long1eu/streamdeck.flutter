@@ -20,23 +20,23 @@ const _defaultColors = [
 ];
 
 void main(List<String> args) {
-  HeadlessFlutterBinding.ensureInitialized();
+  HeadlessBinding.ensureInitialized();
   initLogging();
 
-  runApp(ExampleApp(setup: PluginSetup.fromArgs(args)));
+  runApp(ExampleApp(setup: DeviceConnection.fromArgs(args)));
 }
 
 class ExampleApp extends StatelessWidget {
   const ExampleApp({super.key, required this.setup});
 
-  final PluginSetup setup;
+  final DeviceConnection setup;
 
   static Color _colorFor(BuildContext context) {
     final ac = StreamDeck.actionOf(context)!;
-    final hex = ac.payload.settings['color'] as String?;
+    final hex = ac.setting<String>('color');
     if (hex != null && hex.length == 6) {
       final value = int.tryParse(hex, radix: 16);
-      if (value != null) return Color(0xFF000000 | value);
+      if (value != null) return Color(0x000000 | value);
     }
     return _defaultColors[ac.context.hashCode.abs() % _defaultColors.length];
   }
@@ -44,8 +44,8 @@ class ExampleApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamDeckPlugin(
-      setup: setup,
-      maxFps: 8,
+      device: setup,
+      maxFps: 10,
       manifest: PluginManifest(
         uuid: 'eu.long1.flutter',
         author: 'long1eu',
@@ -87,8 +87,7 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: [ManifestState(image: 'assets/imgs/bounce', title: 'Bounce')],
-            builder: (context) =>
-                AnimationKey(defaultColor: _colorFor(context)),
+            builder: (context) => AnimationKey(defaultColor: _colorFor(context)),
           ),
           ManifestAction(
             id: 'dial-driven',
@@ -103,8 +102,7 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: const [ManifestState(title: 'Dial', image: 'assets/imgs/dial_rotate')],
-            builder: (context) =>
-                DialDrivenAnimation(color: _colorFor(context)),
+            builder: (context) => DialDrivenAnimation(color: _colorFor(context)),
           ),
           ManifestAction(
             id: 'hello-world',

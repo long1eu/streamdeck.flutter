@@ -1,14 +1,14 @@
 part of '../streamdeck_flutter.dart';
 
-final _logRaster = Logger('RasterService');
+final _logRaster = Logger('Raster');
 
-class RasterService {
-  RasterService({this.maxFps = 10});
+class Raster {
+  Raster({this.maxFps = 10});
 
   final int maxFps;
 
-  final _tasks = <String, ActionFrame>{};
-  final _frames = PublishSubject<ActionFrame>();
+  final _frames = <String, ActionFrame>{};
+  final _framesSubject = PublishSubject<ActionFrame>();
 
   bool _capturing = false;
   bool _disposed = false;
@@ -21,29 +21,29 @@ class RasterService {
   int _totalFrameUs = 0;
   DateTime _lastSummary = DateTime.now();
 
-  Stream<ActionFrame> get frames => _frames.stream;
+  Stream<ActionFrame> get frames => _framesSubject.stream;
 
   void registerAction(ActionInfo action, GlobalKey boundary) {
-    _tasks[action.context] = ActionFrame(context: action, boundary: boundary);
+    _frames[action.context] = ActionFrame(action: action, boundary: boundary);
     _logRaster.fine('registerAction: ${action.context} type=${action.type.name}');
   }
 
   void unregisterAction(String context) {
-    _tasks.remove(context);
+    _frames.remove(context);
     _logRaster.fine('unregisterAction: $context');
   }
 
   void markDirty(String context) {
-    final ActionFrame? task = _tasks[context];
+    final ActionFrame? task = _frames[context];
     if (task == null) {
       return;
     }
 
-    _tasks.update(context, (value) => value.copyWith(dirty: true));
+    _frames.update(context, (frame) => frame.copyWith(dirty: true));
   }
 
   void markAllDirty() {
-    _tasks.updateAll((_, value) => value.copyWith(dirty: true));
+    _frames.updateAll((_, frame) => frame.copyWith(dirty: true));
   }
 
   void start() {
@@ -62,21 +62,21 @@ class RasterService {
   }
 
   void startAnimating(String context) {
-    if (_tasks.containsKey(context)) {
-      _tasks.update(context, (value) => value.copyWith(animating: true));
+    if (_frames.containsKey(context)) {
+      _frames.update(context, (value) => value.copyWith(animating: true));
     }
   }
 
   void stopAnimating(String context) {
-    if (_tasks.containsKey(context)) {
-      _tasks.update(context, (value) => value.copyWith(animating: false));
+    if (_frames.containsKey(context)) {
+      _frames.update(context, (value) => value.copyWith(animating: false));
     }
   }
 
   void dispose() {
     stop();
     _disposed = true;
-    _frames.close();
+    _framesSubject.close();
   }
 
   Future<void> _captureFrame() async {
@@ -101,14 +101,14 @@ class RasterService {
 
   Future<void> _doCaptureFrame() async {
     // Mark animating actions as dirty so they're always captured.
-    for (final entry in _tasks.entries) {
+    for (final entry in _frames.entries) {
       if (entry.value.animating) {
-        _tasks[entry.key] = entry.value.copyWith(dirty: true);
+        _frames[entry.key] = entry.value.copyWith(dirty: true);
       }
     }
 
-    final targets = _tasks.values.where((task) => task.dirty).toList();
-    if (targets.isEmpty) {
+    final frames = _frames.values.where((task) => task.dirty).toList();
+    if (frames.isEmpty) {
       return;
     }
 
@@ -117,18 +117,18 @@ class RasterService {
     _frameCount++;
 
     // Clear dirty flag before capture.
-    for (final task in targets) {
-      _tasks.update(task.context.context, (v) => v.copyWith(dirty: false));
+    for (final frame in frames) {
+      _frames.update(frame.action.context, (frame) => frame.copyWith(dirty: false));
     }
 
-    await Future.wait(targets.map(_captureAction));
+    await Future.wait(frames.map(_captureAction));
 
     final totalMs = sw.elapsedMilliseconds;
     _totalFrameUs += totalMs * 1000;
 
     if (now.difference(_lastSummary).inSeconds >= 60) {
       final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
-      _logRaster.config('capture summary: $_frameCount frames$_totalSent actions sent, avg=${avgMs}ms/frame');
+      _logRaster.config('capture summary: $_frameCount frames: $_totalSent actions sent, avg=${avgMs}ms/frame');
       _frameCount = 0;
       _totalSent = 0;
       _totalFrameUs = 0;
@@ -136,8 +136,8 @@ class RasterService {
     }
   }
 
-  Future<FrameTiming?> _captureAction(ActionFrame action) async {
-    final task = _tasks[action.context.context];
+  Future<FrameTiming?> _captureAction(ActionFrame frame) async {
+    final task = _frames[frame.action.context];
     if (task == null) {
       return null;
     }
@@ -163,12 +163,12 @@ class RasterService {
     final hash = hashBytes(rawBytes);
     final hash$ = sw.elapsedMicroseconds;
 
-    if (_tasks[action.context.context]?.hash == hash) {
+    if (_frames[frame.action.context]?.hash == hash) {
       image.dispose();
       return null;
     }
 
-    _tasks.update(action.context.context, (value) => value.copyWith(hash: hash));
+    _frames.update(frame.action.context, (frame) => frame.copyWith(hash: hash));
 
     // Only PNG-encode actions that actually changed.
     sw.reset();
@@ -182,9 +182,9 @@ class RasterService {
 
     if (!_disposed) {
       final asUint8List = data.buffer.asUint8List();
-      _tasks.update(action.context.context, (value) => value.copyWith(bytes: asUint8List));
+      _frames.update(frame.action.context, (frame) => frame.copyWith(bytes: asUint8List));
       _totalSent++;
-      _frames.add(_tasks[action.context.context]!);
+      _framesSubject.add(_frames[frame.action.context]!);
     }
     return FrameTiming(capture: capture$, hash: hash$, png: png$);
   }

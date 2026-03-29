@@ -1,20 +1,14 @@
 part of '../streamdeck_flutter.dart';
 
-final _logClient = Logger('StreamDeckClient');
+final _logClient = Logger('Client');
 
 /// Connection state of the Stream Deck WebSocket.
-enum SdConnectionState { disconnected, connecting, connected, reconnecting, failed }
+enum Connection { disconnected, connecting, connected, reconnecting, failed }
 
-class StreamDeckClient {
-  StreamDeckClient(
-    this.setup, {
-    this.maxReconnectAttempts = 10,
-    this.onDisconnect,
-    this.onReconnect,
-    this.onReconnectFailed,
-  });
+class Client {
+  Client(this.setup, {this.maxReconnectAttempts = 10, this.onDisconnect, this.onReconnect, this.onReconnectFailed});
 
-  final PluginSetup setup;
+  final DeviceConnection setup;
   final int maxReconnectAttempts;
   final VoidCallback? onDisconnect;
   final VoidCallback? onReconnect;
@@ -24,7 +18,7 @@ class StreamDeckClient {
 
   final _events = PublishSubject<sd.Event>();
   final _actions = BehaviorSubject<Map<String, ActionInfo>>.seeded({});
-  final connectionState = ValueNotifier(SdConnectionState.disconnected);
+  final _connection = BehaviorSubject.seeded(Connection.disconnected);
 
   bool _disposed = false;
   bool _shouldReconnect = true;
@@ -34,22 +28,29 @@ class StreamDeckClient {
 
   Stream<sd.Event> get events => _events.stream;
 
+  Stream<Connection> get connection => _connection.stream;
+
   Stream<Map<String, ActionInfo>> get actions => _actions.stream;
+
+  /// Returns events filtered for a specific action context ID.
+  Stream<sd.CommonReceivedEvent> eventsFor(String contextId) {
+    return _events.stream.whereType<sd.CommonReceivedEvent>().where((event) => event.context == contextId);
+  }
 
   bool get isConnected => _socket != null;
 
   Future<void> connect() async {
     _logClient.info('Connecting to ws://localhost:${setup.port}');
-    connectionState.value = SdConnectionState.connecting;
+    _connection.value = Connection.connecting;
     try {
       _socket = await WebSocket.connect('ws://localhost:${setup.port}');
     } on SocketException catch (e) {
       _logClient.severe('Connection failed: $e');
-      connectionState.value = SdConnectionState.disconnected;
+      _connection.value = Connection.disconnected;
       rethrow;
     }
     _logClient.info('Connected to Stream Deck on port ${setup.port}');
-    connectionState.value = SdConnectionState.connected;
+    _connection.value = Connection.connected;
     _reconnectAttempts = 0;
 
     _socket!.add(jsonEncode({'event': setup.registerEvent, 'uuid': setup.uuid}));
@@ -82,7 +83,7 @@ class StreamDeckClient {
     disconnect();
     _events.close();
     _actions.close();
-    connectionState.dispose();
+    _connection.close();
   }
 
   void setImage({required String context, required Uint8List data}) {
@@ -262,7 +263,7 @@ class StreamDeckClient {
       _actions.add({});
     }
 
-    connectionState.value = SdConnectionState.disconnected;
+    _connection.value = Connection.disconnected;
     onDisconnect?.call();
     if (_shouldReconnect) {
       _scheduleReconnect();
@@ -272,13 +273,13 @@ class StreamDeckClient {
   void _scheduleReconnect() {
     if (_reconnectAttempts >= maxReconnectAttempts) {
       _logClient.severe('Max reconnect attempts ($maxReconnectAttempts) exceeded');
-      connectionState.value = SdConnectionState.failed;
+      _connection.value = Connection.failed;
       onReconnectFailed?.call();
       return;
     }
     final delay = Duration(seconds: min(pow(2, _reconnectAttempts).toInt(), _maxBackoff.inSeconds));
     _reconnectAttempts++;
-    connectionState.value = SdConnectionState.reconnecting;
+    _connection.value = Connection.reconnecting;
     _logClient.info('Reconnecting in ${delay.inSeconds}s (attempt $_reconnectAttempts)');
     _reconnectTimer = Timer(delay, _reconnect);
   }
@@ -293,40 +294,4 @@ class StreamDeckClient {
       _scheduleReconnect();
     }
   }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is StreamDeckClient &&
-          runtimeType == other.runtimeType &&
-          setup == other.setup &&
-          maxReconnectAttempts == other.maxReconnectAttempts &&
-          onDisconnect == other.onDisconnect &&
-          onReconnect == other.onReconnect &&
-          onReconnectFailed == other.onReconnectFailed &&
-          _socket == other._socket &&
-          _events == other._events &&
-          _actions == other._actions &&
-          connectionState == other.connectionState &&
-          _disposed == other._disposed &&
-          _shouldReconnect == other._shouldReconnect &&
-          _reconnectAttempts == other._reconnectAttempts &&
-          _reconnectTimer == other._reconnectTimer;
-
-  @override
-  int get hashCode => Object.hash(
-    setup,
-    maxReconnectAttempts,
-    onDisconnect,
-    onReconnect,
-    onReconnectFailed,
-    _socket,
-    _events,
-    _actions,
-    connectionState,
-    _disposed,
-    _shouldReconnect,
-    _reconnectAttempts,
-    _reconnectTimer,
-  );
 }

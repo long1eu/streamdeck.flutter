@@ -59,10 +59,7 @@ void main() {
   group('generateUuidLine', () {
     test('produces correct constant', () {
       expect(
-        generateUuidLine(
-          pascalName: 'MyCounter',
-          uuid: 'eu.long1.flutter.my-counter',
-        ),
+        generateUuidLine(pascalName: 'MyCounter', uuid: 'eu.long1.flutter.my-counter'),
         "const actionMyCounter = 'eu.long1.flutter.my-counter';",
       );
     });
@@ -147,10 +144,7 @@ void main() {
 
   group('generateSettingsSource', () {
     test('contains freezed boilerplate', () {
-      final source = generateSettingsSource(
-        snakeName: 'my_counter',
-        pascalName: 'MyCounter',
-      );
+      final source = generateSettingsSource(snakeName: 'my_counter', pascalName: 'MyCounter');
       expect(source, contains('sealed class MyCounterSettings'));
       expect(source, contains("part 'my_counter_settings.freezed.dart'"));
       expect(source, contains("part 'my_counter_settings.g.dart'"));

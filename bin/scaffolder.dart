@@ -26,10 +26,7 @@ String snakeToKebab(String snake) => snake.replaceAll('_', '-');
 String pascalToSpaced(String pascal) {
   return pascal
       .replaceAllMapped(RegExp(r'(?<=[a-z])([A-Z])'), (m) => ' ${m[1]}')
-      .replaceAllMapped(
-        RegExp(r'(?<=[A-Z])([A-Z][a-z])'),
-        (m) => ' ${m[1]}',
-      );
+      .replaceAllMapped(RegExp(r'(?<=[A-Z])([A-Z][a-z])'), (m) => ' ${m[1]}');
 }
 
 /// Generates the action widget source file.
@@ -67,15 +64,19 @@ String generateWidgetSource({
       'class _${pascalName}ActionState'
       ' extends State<${pascalName}Action> {',
     )
-    ..writeln('  StreamDeckActionController? _controller;')
     ..writeln('  late ${pascalName}Settings _settings;')
+    ..writeln('  bool _initialized = false;')
     ..writeln()
     ..writeln('  @override')
-    ..writeln('  void initState() {')
-    ..writeln('    super.initState();')
-    ..writeln('    _settings = ${pascalName}Settings.fromJson(')
-    ..writeln('      widget.action.payload.settings,')
-    ..writeln('    );')
+    ..writeln('  void didChangeDependencies() {')
+    ..writeln('    super.didChangeDependencies();')
+    ..writeln('    if (!_initialized) {')
+    ..writeln('      _initialized = true;')
+    ..writeln('      final action = StreamDeck.actionOf(context)!;')
+    ..writeln('      _settings = ${pascalName}Settings.fromJson(')
+    ..writeln('        action.payload.settings,')
+    ..writeln('      );')
+    ..writeln('    }')
     ..writeln('  }')
     ..writeln()
     ..writeln('  void _onSettings(Map<String, dynamic> json) {')
@@ -88,7 +89,6 @@ String generateWidgetSource({
     ..writeln('  @override')
     ..writeln('  Widget build(BuildContext context) {')
     ..writeln('    return StreamDeckAction(')
-    ..writeln('      onCreated: (c) => _controller = c,')
     ..writeln('      onSettings: _onSettings,')
     ..writeln('      onKeyDown: () {},');
 
@@ -134,10 +134,7 @@ String generateWidgetSource({
 }
 
 /// Generates the freezed settings class source file.
-String generateSettingsSource({
-  required String snakeName,
-  required String pascalName,
-}) {
+String generateSettingsSource({required String snakeName, required String pascalName}) {
   return '''
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -158,10 +155,7 @@ sealed class ${pascalName}Settings with _\$${pascalName}Settings {
 }
 
 /// Generates the UUID constant line for actions.dart.
-String generateUuidLine({
-  required String pascalName,
-  required String uuid,
-}) {
+String generateUuidLine({required String pascalName, required String uuid}) {
   return "const action$pascalName = '$uuid';";
 }
 
@@ -172,10 +166,7 @@ Map<String, dynamic> generateManifestEntry({
   required bool hasKeypad,
   required bool hasEncoder,
 }) {
-  final controllers = <String>[
-    if (hasKeypad) 'Keypad',
-    if (hasEncoder) 'Encoder',
-  ];
+  final controllers = <String>[if (hasKeypad) 'Keypad', if (hasEncoder) 'Encoder'];
 
   final entry = <String, dynamic>{
     'UUID': uuid,
@@ -188,11 +179,7 @@ Map<String, dynamic> generateManifestEntry({
   if (hasEncoder) {
     entry['Encoder'] = {
       'layout': 'assets/layouts/canvas.json',
-      'TriggerDescription': {
-        'Rotate': 'Rotate',
-        'Push': 'Press',
-        'Touch': 'Touch',
-      },
+      'TriggerDescription': {'Rotate': 'Rotate', 'Push': 'Press', 'Touch': 'Touch'},
     };
   }
 
@@ -205,10 +192,7 @@ Map<String, dynamic> generateManifestEntry({
 
 /// Inserts an action entry into manifest JSON and returns the
 /// updated JSON string.
-String insertManifestEntry(
-  String manifestJson,
-  Map<String, dynamic> entry,
-) {
+String insertManifestEntry(String manifestJson, Map<String, dynamic> entry) {
   final manifest = jsonDecode(manifestJson) as Map<String, dynamic>;
   final actions = manifest['Actions'] as List<dynamic>;
   actions.add(entry);

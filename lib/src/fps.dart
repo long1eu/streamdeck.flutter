@@ -1,10 +1,7 @@
 part of '../streamdeck_flutter.dart';
 
 class _FpsOverlay extends StatefulWidget {
-  const _FpsOverlay({required this.contextId, required this.raster});
-
-  final String contextId;
-  final RasterService raster;
+  const _FpsOverlay();
 
   @override
   State<_FpsOverlay> createState() => _FpsOverlayState();
@@ -19,14 +16,25 @@ class _FpsOverlayState extends State<_FpsOverlay> {
   @override
   void initState() {
     super.initState();
-    _sub = widget.raster.frames.where((task) => task.context.context == widget.contextId).listen((_) => _count++);
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() {
-        _fps = _count;
-        _count = 0;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (_sub == null) {
+      final action = StreamDeck.actionOf(context)!;
+      final raster = StreamDeck.rasterOf(context);
+
+      _sub = raster.frames.where((task) => task.action.context == action.context).listen((_) => _count++);
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        setState(() {
+          _fps = _count;
+          _count = 0;
+        });
       });
-    });
+    }
   }
 
   @override

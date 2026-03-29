@@ -31,7 +31,6 @@ class AnimationKey extends StatefulWidget {
 }
 
 class _AnimationKeyState extends State<AnimationKey> {
-  StreamDeckActionController? _controller;
   late AnimationType _type;
   late Color _color;
   late double _speed;
@@ -42,24 +41,21 @@ class _AnimationKeyState extends State<AnimationKey> {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      final action = StreamDeck.actionOf(context)!;
-      _applySettings(action.payload.settings);
+      _applySettings(StreamDeck.actionOf(context)!);
     }
   }
 
-  void _applySettings(Map<String, dynamic> settings) {
-    final typeName = settings['animation'] as String? ?? 'orb';
-    _type = AnimationType.values.firstWhere(
-      (t) => t.name == typeName,
-      orElse: () => AnimationType.orb,
-    );
-    final hex = settings['color'] as String?;
+  void _applySettings(ActionInfo action) {
+    final typeName = action.setting<String>('animation', 'orb')!;
+    _type = AnimationType.values.firstWhere((t) => t.name == typeName, orElse: () => AnimationType.orb);
+    final hex = action.setting<String>('color');
     _color = hex != null ? parseHex(hex, widget.defaultColor) : widget.defaultColor;
-    _speed = (settings['speed'] as num?)?.toDouble() ?? 1.0;
+    _speed = action.setting<num>('speed', 1.0)!.toDouble();
   }
 
   void _onSettings(Map<String, dynamic> settings) {
-    setState(() => _applySettings(settings));
+    final action = StreamDeck.actionOf(context)!;
+    setState(() => _applySettings(action.copyWith(settings: settings)));
   }
 
   void _cycleAnimation() {
@@ -76,11 +72,16 @@ class _AnimationKeyState extends State<AnimationKey> {
   }
 
   void _persistSettings() {
-    _controller?.setSettings({
-      'animation': _type.name,
-      'color': '#${_color.toARGB32().toRadixString(16).substring(2)}',
-      'speed': _speed,
-    });
+    final client = StreamDeck.clientOf(context);
+    final ctx = StreamDeck.actionOf(context)!.context;
+    client.setSettings(
+      context: ctx,
+      settings: {
+        'animation': _type.name,
+        'color': '#${_color.toARGB32().toRadixString(16).substring(2)}',
+        'speed': _speed,
+      },
+    );
   }
 
   Widget _buildAnimation() {

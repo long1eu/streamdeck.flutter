@@ -10,23 +10,9 @@ import 'dart:io';
 import 'package:args/args.dart';
 
 final _parser = ArgParser()
-  ..addOption(
-    'manifest',
-    abbr: 'm',
-    help: 'Path to manifest.json (auto-detected from build dir).',
-  )
-  ..addOption(
-    'output',
-    abbr: 'o',
-    defaultsTo: 'README.md',
-    help: 'Output file path.',
-  )
-  ..addFlag(
-    'help',
-    abbr: 'h',
-    negatable: false,
-    help: 'Show this help message.',
-  );
+  ..addOption('manifest', abbr: 'm', help: 'Path to manifest.json (auto-detected from build dir).')
+  ..addOption('output', abbr: 'o', defaultsTo: 'README.md', help: 'Output file path.')
+  ..addFlag('help', abbr: 'h', negatable: false, help: 'Show this help message.');
 
 void main(List<String> args) {
   final results = _parser.parse(args);
@@ -70,8 +56,7 @@ ${_parser.usage}''');
     exit(1);
   }
 
-  final manifest = jsonDecode(File(manifestPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final manifest = jsonDecode(File(manifestPath).readAsStringSync()) as Map<String, dynamic>;
   final readme = _generateReadme(manifest);
   File(outputPath).writeAsStringSync(readme);
   stdout.writeln('Generated $outputPath');
@@ -103,20 +88,16 @@ String _generateReadme(Map<String, dynamic> manifest) {
   for (final action in actions.cast<Map<String, dynamic>>()) {
     final aName = action['Name'] as String;
     final tooltip = action['Tooltip'] as String? ?? '';
-    final controllers =
-        (action['Controllers'] as List<dynamic>?)?.cast<String>() ?? [];
+    final controllers = (action['Controllers'] as List<dynamic>?)?.cast<String>() ?? [];
     final encoder = action['Encoder'] as Map<String, dynamic>?;
-    final trigger = encoder?['TriggerDescription']
-        as Map<String, dynamic>?;
+    final trigger = encoder?['TriggerDescription'] as Map<String, dynamic>?;
 
     buf
       ..writeln('### $aName')
       ..writeln()
       ..writeln(tooltip)
       ..writeln()
-      ..writeln(
-        '**Controllers:** ${controllers.join(', ')}  ',
-      );
+      ..writeln('**Controllers:** ${controllers.join(', ')}  ');
 
     if (trigger != null) {
       buf.writeln();

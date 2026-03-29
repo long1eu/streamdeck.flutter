@@ -39,7 +39,7 @@ dynamic _cleanManifest(dynamic value) {
 class StreamDeckPlugin extends StatefulWidget {
   StreamDeckPlugin({
     super.key,
-    required this.setup,
+    required this.device,
     required this.manifest,
     this.layout = const StreamDeckLayout.sdPlus(),
     this.maxReconnectAttempts = 5,
@@ -58,17 +58,17 @@ class StreamDeckPlugin extends StatefulWidget {
              throw FlutterError('Action "${action.id}" is missing a builder.');
            }
          }
-         // Validate HeadlessFlutterBinding is initialized.
-         if (WidgetsBinding.instance is! HeadlessFlutterBinding) {
+         // Validate HeadlessBinding is initialized.
+         if (WidgetsBinding.instance is! HeadlessBinding) {
            throw FlutterError(
-             'Call HeadlessFlutterBinding.ensureInitialized() '
+             'Call HeadlessBinding.ensureInitialized() '
              'before runApp().',
            );
          }
          return true;
        }());
 
-  final PluginSetup setup;
+  final DeviceConnection device;
   final PluginManifest manifest;
   final StreamDeckLayout layout;
   final int maxReconnectAttempts;
@@ -80,10 +80,10 @@ class StreamDeckPlugin extends StatefulWidget {
 }
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
-  late final _raster = RasterService(maxFps: widget.maxFps);
+  late final _raster = Raster();
 
-  late final _client = StreamDeckClient(
-    widget.setup,
+  late final _client = Client(
+    widget.device,
     maxReconnectAttempts: widget.maxReconnectAttempts,
     onDisconnect: _handleDisconnect,
     onReconnect: _handleReconnect,
@@ -168,11 +168,11 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   }
 
   void _onFrame(ActionFrame event) {
-    // _logPlugin.fine('Sending [${event.context.type.name}] for context ${event.context.context}');
-    if (event.context.type == .keypad) {
-      _client.setImage(context: event.context.context, data: Uint8List.fromList(event.bytes));
+    _logPlugin.fine('Sending [${event.action.type.name}] for context ${event.action.context}');
+    if (event.action.type == .keypad) {
+      _client.setImage(context: event.action.context, data: Uint8List.fromList(event.bytes));
     } else {
-      _client.setFeedback(context: event.context.context, data: Uint8List.fromList(event.bytes));
+      _client.setFeedback(context: event.action.context, data: Uint8List.fromList(event.bytes));
     }
   }
 
@@ -235,14 +235,16 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                   var actions = snapshot.data!;
 
                   if (widget.deviceId != null) {
-                    actions = Map.fromEntries(actions.entries.where((value) => value.value.device == widget.deviceId));
+                    actions = Map.fromEntries(
+                      actions.entries.where((action) => action.value.device == widget.deviceId),
+                    );
                   }
 
                   return Stack(
                     children: [
                       for (final action in actions.values)
                         StreamDeck(
-                          info: action,
+                          action: action,
                           raster: _raster,
                           layout: layout,
                           client: _client,

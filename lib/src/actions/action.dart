@@ -1,10 +1,9 @@
-part of '../streamdeck_flutter.dart';
+part of '../../streamdeck_flutter.dart';
 
 class StreamDeckAction extends StatefulWidget {
   const StreamDeckAction({
     super.key,
     this.animating = true,
-    this.onCreated,
     this.onKeyDown,
     this.onKeyUp,
     this.onDialRotate,
@@ -21,7 +20,6 @@ class StreamDeckAction extends StatefulWidget {
        );
 
   final bool animating;
-  final ValueChanged<StreamDeckActionController>? onCreated;
   final VoidCallback? onKeyDown;
   final VoidCallback? onKeyUp;
   final void Function(int ticks)? onDialRotate;
@@ -30,7 +28,6 @@ class StreamDeckAction extends StatefulWidget {
   final void Function(Offset position)? onTouchTap;
   final ValueChanged<Map<String, dynamic>>? onSettings;
   final ValueChanged<Map<String, dynamic>>? onSendToPlugin;
-
   final Widget? keypadChild;
   final Widget? encoderChild;
 
@@ -41,10 +38,14 @@ class StreamDeckAction extends StatefulWidget {
 class _StreamDeckActionState extends State<StreamDeckAction> {
   StreamSubscription<sd.CommonReceivedEvent>? _eventSub;
 
-  void _onControllerCreated(StreamDeckActionController controller) {
-    widget.onCreated?.call(controller);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final action = StreamDeck.actionOf(context);
+    if (action == null) return;
+
     _eventSub?.cancel();
-    _eventSub = controller.events.listen(_handleEvent);
+    _eventSub = StreamDeck.clientOf(context).eventsFor(action.context).listen(_handleEvent);
   }
 
   void _handleEvent(sd.CommonReceivedEvent event) {
@@ -83,19 +84,17 @@ class _StreamDeckActionState extends State<StreamDeckAction> {
     final action = StreamDeck.actionOf(context)!;
 
     if (action.type == ActionType.encoder) {
-      return StreamDeckEncoder(
+      return Dial(
         key: ValueKey(action.context),
         animating: widget.animating,
         child: widget.encoderChild ?? widget.keypadChild!,
-        onCreate: _onControllerCreated,
       );
     }
 
-    return StreamDeckKeypad(
+    return Keypad(
       key: ValueKey(action.context),
       animating: widget.animating,
       child: widget.keypadChild ?? widget.encoderChild!,
-      onCreate: _onControllerCreated,
     );
   }
 }

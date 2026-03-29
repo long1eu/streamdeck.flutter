@@ -1,32 +1,39 @@
-part of '../streamdeck_flutter.dart';
+part of '../../streamdeck_flutter.dart';
 
-class StreamDeckEncoder extends StatefulWidget {
-  const StreamDeckEncoder({super.key, required this.animating, required this.child, this.onCreate});
+class Dial extends StatefulWidget {
+  const Dial({super.key, required this.animating, required this.child});
 
   final bool animating;
   final Widget child;
-  final ValueChanged<StreamDeckActionController>? onCreate;
 
   @override
-  State<StreamDeckEncoder> createState() => _StreamDeckEncoderState();
+  State<Dial> createState() => _DialState();
 }
 
-class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckActionRegistrationMixin {
+class _DialState extends State<Dial> with _StreamDeckActionRegistrationMixin {
   StreamSubscription<sd.WillAppearEvent>? _layoutSub;
-
-  @override
-  _OnCreate? get _onCreate => widget.onCreate;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _layoutSub ??= controller.events.whereType<sd.WillAppearEvent>().take(1).listen((event) {
-      StreamDeck.clientOf(context)!.setFeedbackLayout(context: event.context, layout: 'assets/layouts/canvas.json');
-    });
+    final action = StreamDeck.actionOf(context);
+    if (action == null) return;
+
+    _layoutSub ??= StreamDeck.clientOf(context)
+        .eventsFor(action.context)
+        .whereType<sd.WillAppearEvent>()
+        .take(1)
+        .listen((event) {
+          if (mounted) {
+            StreamDeck.clientOf(
+              context,
+            ).setFeedbackLayout(context: event.context, layout: 'assets/layouts/canvas.json');
+          }
+        });
   }
 
   @override
-  void didUpdateWidget(StreamDeckEncoder oldWidget) {
+  void didUpdateWidget(Dial oldWidget) {
     super.didUpdateWidget(oldWidget);
     didUpdateActionAnimating(oldWidget.animating);
   }
@@ -39,7 +46,7 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckA
 
   @override
   Widget build(BuildContext context) {
-    final layout = StreamDeck.layoutOf(context)!;
+    final layout = StreamDeck.layoutOf(context);
     final action = StreamDeck.actionOf(context)!;
 
     final column = action.payload.coordinates.column;
@@ -53,15 +60,11 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckA
         child: RepaintBoundary(
           key: boundaryKey,
           child: Container(
-            decoration: BoxDecoration(border: Border.all(color: Colors.green)),
+            decoration: kDebugMode ? BoxDecoration(border: Border.all(color: Colors.green)) : null,
             child: Stack(
               children: [
                 Positioned.fill(child: widget.child),
-                Positioned(
-                  right: 2,
-                  top: 2,
-                  child: _FpsOverlay(contextId: action.context, raster: StreamDeck.rasterOf(context)!),
-                ),
+                if (kDebugMode) const Positioned(right: 2, top: 2, child: _FpsOverlay()),
               ],
             ),
           ),

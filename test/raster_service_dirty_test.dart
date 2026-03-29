@@ -14,11 +14,11 @@ ActionInfo _fakeContext(String id) {
 }
 
 void main() {
-  group('RasterService registration and dirty tracking', () {
-    late RasterService service;
+  group('Raster registration and dirty tracking', () {
+    late Raster service;
 
     setUp(() {
-      service = RasterService();
+      service = Raster();
     });
 
     tearDown(() {
