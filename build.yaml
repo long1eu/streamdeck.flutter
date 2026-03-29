@@ -3,7 +3,6 @@ targets:
     builders:
       freezed:
         options:
-          # Disable the generation of copyWith/== for the entire project
           copy_with: true
           equal: true
       json_serializable:

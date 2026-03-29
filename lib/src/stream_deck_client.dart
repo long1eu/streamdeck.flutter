@@ -2,7 +2,9 @@ part of '../streamdeck_flutter.dart';
 
 final _logClient = Logger('StreamDeckClient');
 
-/// The type of Stream Deck action controller.
+/// Connection state of the Stream Deck WebSocket.
+enum SdConnectionState { disconnected, connecting, connected, reconnecting, failed }
+
 class StreamDeckClient {
   StreamDeckClient(
     this.setup, {
@@ -22,6 +24,7 @@ class StreamDeckClient {
 
   final _events = PublishSubject<sd.Event>();
   final _actions = BehaviorSubject<Map<String, ActionInfo>>.seeded({});
+  final connectionState = ValueNotifier(SdConnectionState.disconnected);
 
   bool _disposed = false;
   bool _shouldReconnect = true;
@@ -37,13 +40,16 @@ class StreamDeckClient {
 
   Future<void> connect() async {
     _logClient.info('Connecting to ws://localhost:${setup.port}');
+    connectionState.value = SdConnectionState.connecting;
     try {
       _socket = await WebSocket.connect('ws://localhost:${setup.port}');
     } on SocketException catch (e) {
       _logClient.severe('Connection failed: $e');
+      connectionState.value = SdConnectionState.disconnected;
       rethrow;
     }
     _logClient.info('Connected to Stream Deck on port ${setup.port}');
+    connectionState.value = SdConnectionState.connected;
     _reconnectAttempts = 0;
 
     _socket!.add(jsonEncode({'event': setup.registerEvent, 'uuid': setup.uuid}));
@@ -76,6 +82,7 @@ class StreamDeckClient {
     disconnect();
     _events.close();
     _actions.close();
+    connectionState.dispose();
   }
 
   void setImage({required String context, required Uint8List data}) {
@@ -110,9 +117,18 @@ class StreamDeckClient {
     _send(sd.ShowAlertEvent(context: context));
   }
 
+  void setState(String context, int state) {
+    _send(
+      sd.SetStateEvent(
+        context: context,
+        payload: sd.SetStatePayload(state: state),
+      ),
+    );
+  }
+
   void _handleMessage(dynamic raw) {
     if (raw is! String) return;
-    _logClient.fine('SD recv: $raw');
+    // _logClient.fine('SD recv: $raw');
     try {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final event = _parseEvent(data);
@@ -127,6 +143,8 @@ class StreamDeckClient {
           _handleWillDisappear(event as sd.WillDisappearEvent);
         case sd.DidReceiveSettingsEvent.eventId:
           _handleDidReceiveSettings(event as sd.DidReceiveSettingsEvent);
+        case sd.KeyUpEvent.eventId:
+          _handleStateChange(event as sd.KeyUpEvent);
       }
 
       _events.add(event);
@@ -174,7 +192,7 @@ class StreamDeckClient {
   }
 
   void _send(sd.CommonSentEvent event) {
-    _logClient.fine('SD send: $event');
+    // _logClient.fine('SD send: $event');
     try {
       _socket!.add(jsonEncode(event));
     } on StateError catch (e) {
@@ -197,6 +215,7 @@ class StreamDeckClient {
       payload: contextPayload,
       type: type,
       settings: contextPayload.settings,
+      state: contextPayload.state ?? 0,
     );
     _actions.add({..._actions.value, info.context: info});
     _logClient.info('Action appeared: ${info.action} type=${type.name} context=${info.context}');
@@ -208,6 +227,16 @@ class StreamDeckClient {
     }
     _actions.add({..._actions.value}..remove(event.context));
     _logClient.info('Action disappeared: context=${event.context}');
+  }
+
+  void _handleStateChange(sd.KeyUpEvent event) {
+    if (_disposed) return;
+    final action = _actions.value[event.context];
+    if (action == null) return;
+    final newState = event.payload.state ?? action.state;
+    if (newState != action.state) {
+      _actions.add({..._actions.value, event.context: action.copyWith(state: newState)});
+    }
   }
 
   void _handleDidReceiveSettings(sd.DidReceiveSettingsEvent event) {
@@ -233,6 +262,7 @@ class StreamDeckClient {
       _actions.add({});
     }
 
+    connectionState.value = SdConnectionState.disconnected;
     onDisconnect?.call();
     if (_shouldReconnect) {
       _scheduleReconnect();
@@ -242,11 +272,13 @@ class StreamDeckClient {
   void _scheduleReconnect() {
     if (_reconnectAttempts >= maxReconnectAttempts) {
       _logClient.severe('Max reconnect attempts ($maxReconnectAttempts) exceeded');
+      connectionState.value = SdConnectionState.failed;
       onReconnectFailed?.call();
       return;
     }
     final delay = Duration(seconds: min(pow(2, _reconnectAttempts).toInt(), _maxBackoff.inSeconds));
     _reconnectAttempts++;
+    connectionState.value = SdConnectionState.reconnecting;
     _logClient.info('Reconnecting in ${delay.inSeconds}s (attempt $_reconnectAttempts)');
     _reconnectTimer = Timer(delay, _reconnect);
   }
@@ -261,4 +293,40 @@ class StreamDeckClient {
       _scheduleReconnect();
     }
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StreamDeckClient &&
+          runtimeType == other.runtimeType &&
+          setup == other.setup &&
+          maxReconnectAttempts == other.maxReconnectAttempts &&
+          onDisconnect == other.onDisconnect &&
+          onReconnect == other.onReconnect &&
+          onReconnectFailed == other.onReconnectFailed &&
+          _socket == other._socket &&
+          _events == other._events &&
+          _actions == other._actions &&
+          connectionState == other.connectionState &&
+          _disposed == other._disposed &&
+          _shouldReconnect == other._shouldReconnect &&
+          _reconnectAttempts == other._reconnectAttempts &&
+          _reconnectTimer == other._reconnectTimer;
+
+  @override
+  int get hashCode => Object.hash(
+    setup,
+    maxReconnectAttempts,
+    onDisconnect,
+    onReconnect,
+    onReconnectFailed,
+    _socket,
+    _events,
+    _actions,
+    connectionState,
+    _disposed,
+    _shouldReconnect,
+    _reconnectAttempts,
+    _reconnectTimer,
+  );
 }

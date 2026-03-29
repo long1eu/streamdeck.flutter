@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -33,5 +34,6 @@ part 'src/stream_deck_keypad.dart';
 part 'src/stream_deck_layout.dart';
 part 'src/stream_deck_plugin.dart';
 part 'src/stream_deck_scope.dart';
+part 'src/action.dart';
 part 'streamdeck_flutter.freezed.dart';
 part 'streamdeck_flutter.g.dart';

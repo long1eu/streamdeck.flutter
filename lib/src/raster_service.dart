@@ -127,8 +127,8 @@ class RasterService {
     _totalFrameUs += totalMs * 1000;
 
     if (now.difference(_lastSummary).inSeconds >= 10) {
-      final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
-      _logRaster.info('capture summary: $_frameCount frames$_totalSent actions sent, avg=${avgMs}ms/frame');
+      // final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
+      //  _logRaster.info('capture summary: $_frameCount frames$_totalSent actions sent, avg=${avgMs}ms/frame');
       _frameCount = 0;
       _totalSent = 0;
       _totalFrameUs = 0;

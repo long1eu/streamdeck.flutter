@@ -77,13 +77,28 @@ sealed class ActionInfo with _$ActionInfo {
   const factory ActionInfo({
     required String action,
     required String context,
-    required String device, //
-    @_contextPayloadConverter required ContextPayload payload, //
-    required ActionType type, //
-    @Default({}) Map<String, Object?> settings, //
+    required String device,
+    @_contextPayloadConverter required ContextPayload payload,
+    required ActionType type,
+    @Default({}) Map<String, Object?> settings,
+    @Default(0) int state,
   }) = _ActionInfo;
 
   factory ActionInfo.fromJson(Map<String, dynamic> json) => _$ActionInfoFromJson(json);
+
+  const ActionInfo._();
+
+  /// Typed settings accessor with optional default.
+  ///
+  /// ```dart
+  /// final color = action.setting<String>('color') ?? '#FFFFFF';
+  /// final speed = action.setting<double>('speed', 1.0);
+  /// ```
+  T? setting<T>(String key, [T? defaultValue]) {
+    final value = payload.settings[key];
+    if (value is T) return value;
+    return defaultValue;
+  }
 }
 
 const ContextPayloadConverter _contextPayloadConverter = ContextPayloadConverter();

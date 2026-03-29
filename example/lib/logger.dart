@@ -7,7 +7,7 @@ late IOSink _logSink;
 
 void initLogging() {
   _logSink = File('app.log').openWrite(mode: FileMode.append);
-  Logger.root.level = Level.ALL;
+  Logger.root.level = Level.CONFIG;
   Logger.root.onRecord.listen((record) {
     final buffer = StringBuffer()
       ..write('[${record.time.toIso8601String()}] ')

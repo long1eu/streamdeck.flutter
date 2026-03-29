@@ -8,119 +8,19 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck/streamdeck.dart' as sd;
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
+import 'package:streamdeck_flutter/streamdeck_flutter_test.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
-
-class MockStreamDeckClient extends Mock implements StreamDeckClient {}
-
-class MockRasterService extends Mock implements RasterService {}
 
 class MockHttpClient extends Mock implements http.Client {}
 
 class FakeUri extends Fake implements Uri {}
 
-void stubDefaults(MockStreamDeckClient client, MockRasterService capture) {
-  when(
-    () => client.setSettings(
-      context: any(named: 'context'),
-      settings: any(named: 'settings'),
-    ),
-  ).thenReturn(null);
-  when(() => client.showAlert(context: any(named: 'context'))).thenReturn(null);
-  when(
-    () => client.setFeedbackLayout(
-      context: any(named: 'context'),
-      layout: any(named: 'layout'),
-    ),
-  ).thenReturn(null);
-  when(() => client.events).thenAnswer((_) => const Stream.empty());
-
-  when(() => capture.registerAction(any(), any())).thenReturn(null);
-  when(() => capture.unregisterAction(any())).thenReturn(null);
-  when(() => capture.startAnimating(any())).thenReturn(null);
-  when(() => capture.stopAnimating(any())).thenReturn(null);
-  when(() => capture.markDirty(any())).thenReturn(null);
-  when(() => capture.frames).thenAnswer((_) => const Stream.empty());
-}
-
-Widget harness({
-  required ActionInfo action,
-  required MockStreamDeckClient client,
-  required MockRasterService capture,
-  http.Client? httpClient,
-}) {
-  return MaterialApp(
-    home: StreamDeckScope(
-      client: client,
-      raster: capture,
-      layout: const StreamDeckLayout.sdPlus(),
-      child: StreamDesk(
-        info: action,
-        raster: capture,
-        layout: const StreamDeckLayout.sdPlus(),
-        client: client,
-        child: SizedBox(
-          width: 800,
-          height: 480,
-          child: Stack(
-            children: [TapperAction(action: action, httpClient: httpClient)],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-ActionInfo keypadAction({
-  String instanceId = 'key_0_0',
-  int col = 0,
-  int row = 0,
-  Map<String, dynamic> settings = const {},
-}) {
-  return ActionInfo(
-    action: 'eu.long1.flutter.tapper',
-    context: instanceId,
-    device: 'FAKE',
-    payload: sd.ContextPayload(
-      settings: settings,
-      coordinates: sd.Coordinates(column: col, row: row),
-      isInMultiAction: false,
-    ),
-    type: ActionType.keypad,
-  );
-}
-
-ActionInfo encoderAction({String instanceId = 'enc_0', int col = 0, Map<String, dynamic> settings = const {}}) {
-  return ActionInfo(
-    action: 'eu.long1.flutter.tapper',
-    context: instanceId,
-    device: 'FAKE',
-    payload: sd.ContextPayload(
-      settings: settings,
-      coordinates: sd.Coordinates(column: col, row: 0),
-      isInMultiAction: false,
-    ),
-    type: ActionType.encoder,
-  );
-}
-
 void main() {
   setUpAll(() {
     registerFallbackValue(FakeUri());
     registerFallbackValue(GlobalKey());
-    registerFallbackValue(
-      ActionInfo(
-        action: '',
-        context: '',
-        device: '',
-        payload: sd.ContextPayload(
-          settings: {},
-          coordinates: sd.Coordinates(column: 0, row: 0),
-          isInMultiAction: false,
-        ),
-        type: ActionType.keypad,
-      ),
-    );
+    registerFallbackValue(fallbackActionInfo);
   });
 
   group('TapperAction keypad', () {
@@ -132,16 +32,30 @@ void main() {
       client = MockStreamDeckClient();
       capture = MockRasterService();
       httpClient = MockHttpClient();
-      stubDefaults(client, capture);
+      stubStreamDeckDefaults(client, capture);
 
       when(
         () => httpClient.get(any(), headers: any(named: 'headers')),
-      ).thenAnswer((_) async => http.Response(jsonEncode({'remaining': 100, 'usedToday': 5}), 200));
+      ).thenAnswer(
+        (_) async => http.Response(
+          jsonEncode({'remaining': 100, 'usedToday': 5}),
+          200,
+        ),
+      );
     });
 
     testWidgets('updates display after successful fetch', (tester) async {
-      final action = keypadAction();
-      await tester.pumpWidget(harness(action: action, client: client, capture: capture, httpClient: httpClient));
+      final action = keypadActionInfo(
+        actionUuid: 'eu.long1.flutter.tapper',
+      );
+      await tester.pumpWidget(
+        streamDeckHarness(
+          action: action,
+          client: client,
+          raster: capture,
+          child: TapperAction(action: action, httpClient: httpClient),
+        ),
+      );
       await tester.pump();
       await tester.pump();
       await tester.pump();
@@ -158,10 +72,24 @@ void main() {
     testWidgets('persists fetched data via setSettings', (tester) async {
       when(
         () => httpClient.get(any(), headers: any(named: 'headers')),
-      ).thenAnswer((_) async => http.Response(jsonEncode({'remaining': 77, 'usedToday': 12}), 200));
+      ).thenAnswer(
+        (_) async => http.Response(
+          jsonEncode({'remaining': 77, 'usedToday': 12}),
+          200,
+        ),
+      );
 
-      final action = keypadAction();
-      await tester.pumpWidget(harness(action: action, client: client, capture: capture, httpClient: httpClient));
+      final action = keypadActionInfo(
+        actionUuid: 'eu.long1.flutter.tapper',
+      );
+      await tester.pumpWidget(
+        streamDeckHarness(
+          action: action,
+          client: client,
+          raster: capture,
+          child: TapperAction(action: action, httpClient: httpClient),
+        ),
+      );
       await tester.pump();
       await tester.pump();
       await tester.pump();
@@ -182,8 +110,17 @@ void main() {
         () => httpClient.get(any(), headers: any(named: 'headers')),
       ).thenAnswer((_) async => http.Response('server error', 500));
 
-      final action = keypadAction();
-      await tester.pumpWidget(harness(action: action, client: client, capture: capture, httpClient: httpClient));
+      final action = keypadActionInfo(
+        actionUuid: 'eu.long1.flutter.tapper',
+      );
+      await tester.pumpWidget(
+        streamDeckHarness(
+          action: action,
+          client: client,
+          raster: capture,
+          child: TapperAction(action: action, httpClient: httpClient),
+        ),
+      );
       await tester.pump();
       await tester.pump();
       await tester.pump();
@@ -209,22 +146,40 @@ void main() {
       capture = MockRasterService();
       httpClient = MockHttpClient();
       eventSubject = PublishSubject<sd.Event>();
-      stubDefaults(client, capture);
+      stubStreamDeckDefaults(client, capture);
 
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
 
       when(
         () => httpClient.get(any(), headers: any(named: 'headers')),
-      ).thenAnswer((_) async => http.Response(jsonEncode({'remaining': 100, 'usedToday': 5}), 200));
+      ).thenAnswer(
+        (_) async => http.Response(
+          jsonEncode({'remaining': 100, 'usedToday': 5}),
+          200,
+        ),
+      );
     });
 
     tearDown(() {
       eventSubject.close();
     });
 
-    Future<void> pumpEncoder(WidgetTester tester, {Map<String, dynamic> settings = const {}}) async {
-      final action = encoderAction(settings: settings);
-      await tester.pumpWidget(harness(action: action, client: client, capture: capture, httpClient: httpClient));
+    Future<void> pumpEncoder(
+      WidgetTester tester, {
+      Map<String, dynamic> settings = const {},
+    }) async {
+      final action = encoderActionInfo(
+        actionUuid: 'eu.long1.flutter.tapper',
+        settings: settings,
+      );
+      await tester.pumpWidget(
+        streamDeckHarness(
+          action: action,
+          client: client,
+          raster: capture,
+          child: TapperAction(action: action, httpClient: httpClient),
+        ),
+      );
       await tester.pump();
       await tester.pump();
       await tester.pump();
