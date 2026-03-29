@@ -42,7 +42,6 @@ class _FpsOverlayState extends State<_FpsOverlay> {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
       child: Text(
-
         '$_fps',
         style: const TextStyle(
           color: Colors.redAccent,

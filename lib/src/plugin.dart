@@ -2,7 +2,7 @@ part of '../streamdeck_flutter.dart';
 
 final _logPlugin = Logger('StreamDeckPlugin');
 
-typedef ActionWidgetBuilder = Widget Function(BuildContext context, ActionInfo action);
+typedef ActionWidgetBuilder = Widget Function(BuildContext context);
 
 /// Default values from the SD plugin schema that are omitted
 /// from the manifest output to keep it clean.
@@ -215,7 +215,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   @override
   Widget build(BuildContext context) {
     final layout = widget.layout;
-    return StreamDeckScope(
+    return StreamDeck(
       client: _client,
       raster: _raster,
       layout: layout,
@@ -232,25 +232,26 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                 stream: _client.actions,
                 initialData: const <String, ActionInfo>{},
                 builder: (context, snapshot) {
-                  var contexts = snapshot.data!;
+                  var actions = snapshot.data!;
 
                   if (widget.deviceId != null) {
-                    contexts = Map.fromEntries(
-                      contexts.entries.where((value) => value.value.device == widget.deviceId),
-                    );
+                    actions = Map.fromEntries(actions.entries.where((value) => value.value.device == widget.deviceId));
                   }
 
                   return Stack(
                     children: [
-                      for (final action in contexts.values)
-                        StreamDesk(
+                      for (final action in actions.values)
+                        StreamDeck(
                           info: action,
                           raster: _raster,
                           layout: layout,
                           client: _client,
-                          child:
-                              _builderFor(action)?.call(context, action) ??
-                              SizedBox(child: Text('No builder for: ${action.action}')),
+                          child: Builder(
+                            builder: (context) {
+                              return _builderFor(action)?.call(context) ??
+                                  SizedBox(child: Text('No builder for: ${action.action}'));
+                            },
+                          ),
                         ),
                     ],
                   );

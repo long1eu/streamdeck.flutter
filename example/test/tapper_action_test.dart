@@ -8,7 +8,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck/streamdeck.dart' as sd;
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
-import 'package:streamdeck_flutter/streamdeck_flutter_test.dart';
+import '../../test/helpers.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
 
@@ -53,7 +53,7 @@ void main() {
           action: action,
           client: client,
           raster: capture,
-          child: TapperAction(action: action, httpClient: httpClient),
+          child: TapperAction(httpClient: httpClient),
         ),
       );
       await tester.pump();
@@ -87,7 +87,7 @@ void main() {
           action: action,
           client: client,
           raster: capture,
-          child: TapperAction(action: action, httpClient: httpClient),
+          child: TapperAction(httpClient: httpClient),
         ),
       );
       await tester.pump();
@@ -118,7 +118,7 @@ void main() {
           action: action,
           client: client,
           raster: capture,
-          child: TapperAction(action: action, httpClient: httpClient),
+          child: TapperAction(httpClient: httpClient),
         ),
       );
       await tester.pump();
@@ -177,7 +177,7 @@ void main() {
           action: action,
           client: client,
           raster: capture,
-          child: TapperAction(action: action, httpClient: httpClient),
+          child: TapperAction(httpClient: httpClient),
         ),
       );
       await tester.pump();

@@ -25,7 +25,7 @@ class RasterService {
 
   void registerAction(ActionInfo action, GlobalKey boundary) {
     _tasks[action.context] = ActionFrame(context: action, boundary: boundary);
-    _logRaster.fine('registerAction: ${action.context} (type=${action.runtimeType})');
+    _logRaster.fine('registerAction: ${action.context} type=${action.type.name}');
   }
 
   void unregisterAction(String context) {
@@ -126,9 +126,9 @@ class RasterService {
     final totalMs = sw.elapsedMilliseconds;
     _totalFrameUs += totalMs * 1000;
 
-    if (now.difference(_lastSummary).inSeconds >= 10) {
-      // final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
-      //  _logRaster.info('capture summary: $_frameCount frames$_totalSent actions sent, avg=${avgMs}ms/frame');
+    if (now.difference(_lastSummary).inSeconds >= 60) {
+      final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
+      _logRaster.config('capture summary: $_frameCount frames$_totalSent actions sent, avg=${avgMs}ms/frame');
       _frameCount = 0;
       _totalSent = 0;
       _totalFrameUs = 0;

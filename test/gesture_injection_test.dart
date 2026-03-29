@@ -71,11 +71,11 @@ Widget _harness({
 }) {
   return Directionality(
     textDirection: TextDirection.ltr,
-    child: StreamDeckScope(
+    child: StreamDeck(
       client: client,
       raster: raster,
       layout: _layout,
-      child: StreamDesk(
+      child: StreamDeck(
         info: action,
         raster: raster,
         layout: _layout,

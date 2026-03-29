@@ -80,7 +80,7 @@ class _StreamDeckActionState extends State<StreamDeckAction> {
 
   @override
   Widget build(BuildContext context) {
-    final action = StreamDesk.actionOf(context)!;
+    final action = StreamDeck.actionOf(context)!;
 
     if (action.type == ActionType.encoder) {
       return StreamDeckEncoder(

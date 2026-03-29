@@ -1,9 +1,3 @@
-/// Test utilities for Stream Deck Flutter actions.
-///
-/// Import this in your test files:
-/// ```dart
-/// import 'package:streamdeck_flutter/streamdeck_flutter_test.dart';
-/// ```
 library;
 
 import 'package:flutter/material.dart';
@@ -104,8 +98,8 @@ final fallbackActionInfo = ActionInfo(
   type: ActionType.keypad,
 );
 
-/// Wraps an action widget with the required [StreamDeckScope] and
-/// [StreamDesk] ancestors for testing.
+/// Wraps an action widget with the required [StreamDeck] and
+/// [StreamDeck] ancestors for testing.
 ///
 /// ```dart
 /// await tester.pumpWidget(
@@ -130,20 +124,15 @@ Widget streamDeckHarness({
   }
 
   return MaterialApp(
-    home: StreamDeckScope(
+    home: StreamDeck(
       client: c,
       raster: r,
       layout: layout,
-      child: StreamDesk(
-        info: action,
-        raster: r,
-        layout: layout,
-        client: c,
-        child: SizedBox(
-          width: 800,
-          height: 480,
-          child: Stack(children: [child]),
-        ),
+      info: action,
+      child: SizedBox(
+        width: 800,
+        height: 480,
+        child: Stack(children: [child]),
       ),
     ),
   );

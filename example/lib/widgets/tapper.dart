@@ -19,9 +19,8 @@ Color _parseHex(String hex, Color fallback) {
 }
 
 class TapperAction extends StatefulWidget {
-  TapperAction({super.key, required this.action, http.Client? httpClient}) : httpClient = httpClient ?? http.Client();
+  TapperAction({super.key, http.Client? httpClient}) : httpClient = httpClient ?? http.Client();
 
-  final ActionInfo action;
   final http.Client httpClient;
 
   @override
@@ -31,9 +30,10 @@ class TapperAction extends StatefulWidget {
 class _TapperActionState extends State<TapperAction> {
   final _fetchTrigger = PublishSubject<void>();
 
-  late TapperSettings _settings = TapperSettings.fromJson(widget.action.payload.settings);
+  TapperSettings _settings = const TapperSettings();
   late StreamSubscription<TapperSettings>? _sub;
   KeyDisplayMode _keyDisplay = KeyDisplayMode.remaining;
+  bool _initialized = false;
   bool _isLoading = false;
   bool _isAdjusting = false;
   bool _hasError = false;
@@ -51,13 +51,23 @@ class _TapperActionState extends State<TapperAction> {
   @override
   void initState() {
     super.initState();
-    _keyDisplay = KeyDisplayMode.fromState(widget.action.payload.state);
     _sub = Stream.periodic(const Duration(seconds: 2))
         .startWith(null)
         .mergeWith([_fetchTrigger])
         .asyncMap((_) => _doFetch())
         .where((result) => mounted && result != _settings)
         .listen(_saveSettings, onError: _onFetchError);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      final action = StreamDeck.actionOf(context)!;
+      _settings = TapperSettings.fromJson(action.payload.settings);
+      _keyDisplay = KeyDisplayMode.fromState(action.payload.state);
+    }
   }
 
   StreamDeckActionController? _controller;

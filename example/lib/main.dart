@@ -31,7 +31,8 @@ class ExampleApp extends StatelessWidget {
 
   final PluginSetup setup;
 
-  Color _colorFor(ActionInfo ac) {
+  static Color _colorFor(BuildContext context) {
+    final ac = StreamDeck.actionOf(context)!;
     final hex = ac.payload.settings['color'] as String?;
     if (hex != null && hex.length == 6) {
       final value = int.tryParse(hex, radix: 16);
@@ -71,9 +72,7 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: const [ManifestState(image: 'assets/imgs/tapper-image')],
-            builder: (context, action) {
-              return TapperAction(action: action);
-            },
+            builder: (context) => TapperAction(),
           ),
           ManifestAction(
             id: 'animation',
@@ -88,9 +87,8 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: [ManifestState(image: 'assets/imgs/bounce', title: 'Bounce')],
-            builder: (context, action) {
-              return AnimationKey(action: action, defaultColor: _colorFor(action));
-            },
+            builder: (context) =>
+                AnimationKey(defaultColor: _colorFor(context)),
           ),
           ManifestAction(
             id: 'dial-driven',
@@ -105,9 +103,8 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: const [ManifestState(title: 'Dial', image: 'assets/imgs/dial_rotate')],
-            builder: (context, action) {
-              return DialDrivenAnimation(color: _colorFor(action));
-            },
+            builder: (context) =>
+                DialDrivenAnimation(color: _colorFor(context)),
           ),
           ManifestAction(
             id: 'hello-world',
@@ -115,7 +112,7 @@ class ExampleApp extends StatelessWidget {
             tooltip: 'A simple tap counter. Press key or rotate dial to count, press dial or touch to reset.',
             icon: 'assets/imgs/hello_world',
             states: const [ManifestState(image: 'assets/imgs/hello_world')],
-            builder: (context, action) => HelloWorldAction(action: action),
+            builder: (context) => HelloWorldAction(),
           ),
         ],
         os: const [ManifestOS(platform: 'mac', minimumVersion: '10.15')],

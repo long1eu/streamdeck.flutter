@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streamdeck_flutter/src/scaffolder.dart';
+import '../bin/scaffolder.dart';
 
 void main() {
   group('validateSnakeName', () {
@@ -155,120 +155,6 @@ void main() {
       expect(source, contains("part 'my_counter_settings.freezed.dart'"));
       expect(source, contains("part 'my_counter_settings.g.dart'"));
       expect(source, contains('_\$MyCounterSettingsFromJson'));
-    });
-  });
-
-  group('manifestUuids', () {
-    test('extracts UUIDs from manifest JSON', () {
-      final json = jsonEncode({
-        'UUID': 'com.example',
-        'Actions': [
-          {'UUID': 'com.example.foo'},
-          {'UUID': 'com.example.bar'},
-        ],
-      });
-      expect(manifestUuids(json), {'com.example.foo', 'com.example.bar'});
-    });
-  });
-
-  group('actionsFileUuids', () {
-    test('extracts UUIDs from actions.dart source', () {
-      const source = '''
-const actionFoo = 'com.example.foo';
-const actionBar = 'com.example.bar';
-''';
-      expect(
-        actionsFileUuids(source),
-        {'com.example.foo', 'com.example.bar'},
-      );
-    });
-  });
-
-  group('validateUuids', () {
-    test('reports matching UUIDs', () {
-      final manifest = jsonEncode({
-        'UUID': 'com.example',
-        'Actions': [
-          {'UUID': 'com.example.foo'},
-        ],
-      });
-      const actions = "const actionFoo = 'com.example.foo';";
-      final result = validateUuids(manifest, actions);
-      expect(result.matched, {'com.example.foo'});
-      expect(result.onlyInManifest, isEmpty);
-      expect(result.onlyInActions, isEmpty);
-    });
-
-    test('reports UUIDs only in manifest', () {
-      final manifest = jsonEncode({
-        'UUID': 'com.example',
-        'Actions': [
-          {'UUID': 'com.example.foo'},
-          {'UUID': 'com.example.bar'},
-        ],
-      });
-      const actions = "const actionFoo = 'com.example.foo';";
-      final result = validateUuids(manifest, actions);
-      expect(result.onlyInManifest, {'com.example.bar'});
-    });
-
-    test('reports UUIDs only in actions', () {
-      final manifest = jsonEncode({
-        'UUID': 'com.example',
-        'Actions': [
-          {'UUID': 'com.example.foo'},
-        ],
-      });
-      const actions = '''
-const actionFoo = 'com.example.foo';
-const actionGhost = 'com.example.ghost';
-''';
-      final result = validateUuids(manifest, actions);
-      expect(result.onlyInActions, {'com.example.ghost'});
-    });
-  });
-
-  group('generateActionsSource', () {
-    test('generates consts and class from manifest', () {
-      final manifest = jsonEncode({
-        'UUID': 'com.example',
-        'Actions': [
-          {
-            'UUID': 'com.example.my-thing',
-            'Name': 'My Thing',
-            'Tooltip': 'Does stuff.',
-            'Icon': 'assets/imgs/icon',
-            'Controllers': ['Keypad', 'Encoder'],
-          },
-          {
-            'UUID': 'com.example.other',
-            'Name': 'Other',
-            'Tooltip': 'Other action.',
-            'Icon': 'assets/imgs/icon',
-            'Controllers': ['Keypad'],
-            'PropertyInspectorPath': 'assets/ui/other.html',
-          },
-        ],
-      });
-      final source = generateActionsSource(
-        manifest,
-        libraryPackage: 'streamdeck_flutter',
-      );
-      expect(source, contains("const pluginUuid = 'com.example'"));
-      expect(source, contains('final actionMyThing = ManifestAction('));
-      expect(source, contains("uuid: 'com.example.my-thing'"));
-      expect(source, contains("controllers: ['Keypad', 'Encoder']"));
-      expect(source, contains('final actionOther = ManifestAction('));
-      expect(
-        source,
-        contains("propertyInspectorPath: 'assets/ui/other.html'"),
-      );
-      expect(
-        source,
-        contains(
-          "import 'package:streamdeck_flutter/streamdeck_flutter.dart'",
-        ),
-      );
     });
   });
 

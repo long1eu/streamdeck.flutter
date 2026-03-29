@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 class HelloWorldAction extends StatefulWidget {
-  const HelloWorldAction({super.key, required this.action});
-
-  final ActionInfo action;
+  const HelloWorldAction({super.key});
 
   @override
   State<HelloWorldAction> createState() => _HelloWorldActionState();
@@ -22,7 +20,9 @@ class _HelloWorldActionState extends State<HelloWorldAction> {
         setState(() => _count = 0);
       },
       onDialUp: () {
-        StreamDesk.clientOf(context)!.setState(widget.action.context, 0);
+        final action = StreamDeck.actionOf(context)!;
+        final client = StreamDeck.clientOf(context)!;
+        client.setState(action.context, 0);
       },
       onTouchTap: (_) => setState(() => _count = 0),
       keypadChild: Container(

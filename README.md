@@ -1,6 +1,8 @@
 # streamdeck_flutter
 
-A Flutter framework for building Elgato Stream Deck plugins. Renders Flutter UI offscreen, slices frames into key-sized tiles and touchscreen strips, and pushes them as base64 PNG via the Stream Deck WebSocket protocol. Input events from the Stream Deck are injected back into Flutter's gesture system.
+A Flutter framework for building Elgato Stream Deck plugins. Renders Flutter UI offscreen, slices frames into key-sized
+tiles and touchscreen strips, and pushes them as base64 PNG via the Stream Deck WebSocket protocol. Input events from
+the Stream Deck are injected back into Flutter's gesture system.
 
 Target device: **Stream Deck +** (4x2 keys at 144x144px, 4 encoder slots with 200x100px touchscreen strips).
 
@@ -30,6 +32,7 @@ void main(List<String> args) {
 
 class MyPlugin extends StatelessWidget {
   const MyPlugin({super.key, required this.setup});
+
   final PluginSetup setup;
 
   @override
@@ -67,6 +70,7 @@ class MyPlugin extends StatelessWidget {
 ```dart
 class CounterAction extends StatefulWidget {
   const CounterAction({super.key, required this.action});
+
   final ActionInfo action;
 
   @override
@@ -80,6 +84,8 @@ class _CounterActionState extends State<CounterAction> {
   Widget build(BuildContext context) {
     return StreamDeckAction(
       onKeyDown: () => setState(() => _count++),
+      onDialRotate: (ticks) => setState(() => _count += ticks),
+      onDialDown: () => setState(() => _count = 0),
       keypadChild: Container(
         color: Colors.black,
         child: Center(
@@ -89,6 +95,14 @@ class _CounterActionState extends State<CounterAction> {
               color: Colors.white,
               fontSize: 32,
             ),
+          ),
+        ),
+      ),
+      encoderChild: Container(
+        color: Colors.black,
+        child: Center(
+          child: Text('$_count taps',
+            style: const TextStyle(color: Colors.white, fontSize: 20),
           ),
         ),
       ),
@@ -103,40 +117,94 @@ class _CounterActionState extends State<CounterAction> {
 flutter pub run streamdeck_flutter:build
 ```
 
-This builds the app, generates `manifest.json`, bundles the plugin, links it to the Stream Deck app, and restarts. DevTools URL is printed automatically (profile mode by default).
+Builds the app, generates `manifest.json`, bundles the plugin, links it to the Stream Deck app, and restarts. DevTools
+URL is printed automatically (profile mode by default).
 
 ## Action Types
 
+### Keypad + Encoder (default)
+
 ```dart
-// Keypad + Encoder (default)
-ManifestAction(
-  id: 'my-action',
-  name: 'My Action',
-  states: const [ManifestState(image: 'assets/imgs/icon')],
-  encoder: const ManifestEncoder(
-    triggerDescription: ManifestTriggerDescription(
-      rotate: 'Adjust value',
-      push: 'Confirm',
-      touch: 'Toggle',
-    ),
-  ),
-  builder: (ctx, action) => MyActionWidget(action: action),
+ManifestAction
+(
+id: 'my-action',
+name: 'My Action',
+states: const [ManifestState(image: 'assets/imgs/icon')],
+encoder: const ManifestEncoder(
+triggerDescription: ManifestTriggerDescription(
+rotate: 'Adjust value',
+push: 'Confirm',
+touch: 'Toggle',
+),
+),
+builder: (ctx, action) => MyActionWidget(action: action),
 )
+```
 
-// Keypad only
-ManifestAction.keypad(
-  id: 'key-action',
-  name: 'Key Action',
-  states: const [ManifestState(image: 'assets/imgs/icon')],
-  builder: (ctx, action) => MyKeyWidget(action: action),
+### Keypad only
+
+```dart
+ManifestAction.keypad
+(
+id: 'key-action',
+name: 'Key Action',
+states: const [ManifestState(image: 'assets/imgs/icon')],
+builder: (ctx, action) => MyKeyWidget(action: action),
 )
+```
 
-// Encoder only
-ManifestAction.encoder(
-  id: 'dial-action',
-  name: 'Dial Action',
-  states: const [ManifestState(image: 'assets/imgs/icon')],
-  builder: (ctx, action) => MyDialWidget(action: action),
+### Encoder only
+
+```dart
+ManifestAction.encoder
+(
+id: 'dial-action',
+name: 'Dial Action',
+states: const [ManifestState(image: 'assets/imgs/icon')],
+builder: (ctx, action) => MyDialWidget(action: action),
+)
+```
+
+### Multi-state actions
+
+Each state can have its own builder. The SD app toggles states on key press and the widget switches automatically:
+
+```dart
+ManifestAction.keypad
+(
+id: 'toggle',
+name: 'Toggle',
+states: [
+ManifestState(
+image: 'assets/imgs/off',
+name: 'Off',
+builder: (ctx, action) => OffWidget(),
+),
+ManifestState(
+image: 'assets/imgs/on',
+name: 'On',
+builder: (ctx, action) => OnWidget(),
+),
+]
+,
+)
+```
+
+You can also use `action.state` in a single builder:
+
+```dart
+ManifestAction.keypad
+(
+id: 'toggle',
+name: 'Toggle',
+states: [
+ManifestState(image: 'assets/imgs/off', name: 'Off'),
+ManifestState(image: 'assets/imgs/on', name: 'On'),
+],
+builder: (ctx, action) {
+if (action.state == 0) return OffWidget();
+return OnWidget();
+},
 )
 ```
 
@@ -145,16 +213,19 @@ ManifestAction.encoder(
 Wrap your action UI in `StreamDeckAction` to handle SD events:
 
 ```dart
-StreamDeckAction(
-  onKeyDown: () { /* key pressed */ },
-  onKeyUp: () { /* key released */ },
-  onDialRotate: (ticks) { /* dial rotated */ },
-  onDialDown: () { /* dial pressed */ },
-  onDialUp: () { /* dial released */ },
-  onTouchTap: (position) { /* touchscreen tapped */ },
-  onSettings: (json) { /* settings changed */ },
-  keypadChild: MyKeyWidget(),    // rendered on keys
-  encoderChild: MyDialWidget(),  // rendered on touchscreen strip
+StreamDeckAction
+(
+onKeyDown: () { /* key pressed */ },
+onKeyUp: () { /* key released */ },
+onDialRotate: (ticks) { /* dial rotated */ },
+onDialDown: () { /* dial pressed */ },
+onDialUp: () { /* dial released */ },
+onTouchTap: (position) { /* touchscreen tapped */ },
+onSettings: (json) { /* settings changed */ },
+keypadChild: MyKeyWidget(), // rendered on keys
+encoderChild: MyDialWidget(
+)
+, // rendered on touchscreen strip
 )
 ```
 
@@ -163,6 +234,7 @@ StreamDeckAction(
 Access action settings with typed helpers:
 
 ```dart
+
 final color = action.setting<String>('color') ?? '#FFFFFF';
 final speed = action.setting<double>('speed', 1.0);
 ```
@@ -170,11 +242,12 @@ final speed = action.setting<double>('speed', 1.0);
 Persist settings via the controller:
 
 ```dart
-StreamDeckAction(
-  onCreated: (controller) {
-    controller.setSettings({'color': '#FF0000', 'speed': 2.0});
-  },
-  // ...
+StreamDeckAction
+(
+onCreated: (controller) {
+controller.setSettings({'color': '#FF0000', 'speed': 2.0});
+},
+// ...
 )
 ```
 
@@ -183,18 +256,34 @@ StreamDeckAction(
 Monitor the WebSocket connection in your action widgets:
 
 ```dart
-ValueListenableBuilder<SdConnectionState>(
-  valueListenable: StreamDeckScope.connectionOf(context),
-  builder: (context, state, child) {
-    return switch (state) {
-      SdConnectionState.connected => child!,
-      SdConnectionState.reconnecting => const Text('Reconnecting...'),
-      SdConnectionState.failed => const Text('Disconnected'),
-      _ => const CircularProgressIndicator(),
-    };
-  },
-  child: MyActionContent(),
+ValueListenableBuilder<SdConnectionState>
+(
+valueListenable: StreamDeckScope.connectionOf(context),
+builder: (context, state, child) {
+return switch (state) {
+SdConnectionState.connected => child!,
+SdConnectionState.reconnecting => const Text('Reconnecting...'),
+SdConnectionState.failed => const Text('Disconnected'),
+_ => const CircularProgressIndicator(),
+};
+},
+child
+:
+MyActionContent
+(
 )
+,
+)
+```
+
+## Set State
+
+Programmatically change the action state:
+
+```dart
+StreamDesk.clientOf
+(
+context)!.setState(action.context, 1);
 ```
 
 ## CLI Commands
@@ -219,22 +308,25 @@ flutter pub run streamdeck_flutter:docs
 
 ## Testing
 
-```dart
-import 'package:flutter_test/flutter_test.dart';
-import 'package:streamdeck_flutter/streamdeck_flutter_test.dart';
+Action widgets get their `ActionInfo` from context via `StreamDesk.actionOf(context)`, so they can be tested with standard Flutter widget tests using the `StreamDeckScope` and `StreamDesk` inherited widgets.
 
-void main() {
-  testWidgets('counter increments on tap', (tester) async {
-    final action = keypadActionInfo(actionUuid: 'com.example.counter');
-    await tester.pumpAction(
-      action: action,
-      child: CounterAction(action: action),
-    );
-
-    expect(find.text('0'), findsOneWidget);
-  });
-}
+```bash
+flutter test
 ```
+```
+
+## Example Actions
+
+The `example/` directory includes several actions demonstrating different features:
+
+| Action           | Type             | Features                                             |
+|------------------|------------------|------------------------------------------------------|
+| **Tapper**       | Keypad + Encoder | REST API polling, settings persistence, dose logging |
+| **Animation**    | Keypad + Encoder | 8 animation styles, dial speed control, tap to cycle |
+| **Dial Driven**  | Keypad + Encoder | Dial-scrubbed animation, auto-play toggle            |
+| **Hello World**  | Keypad + Encoder | Simple tap counter, dial adjust, reset on press      |
+| **Toggle**       | Keypad           | Multi-state ON/OFF with per-state builders           |
+| **Color Picker** | Keypad + Encoder | Hue dial, clipboard copy, live color preview         |
 
 ## Project Structure
 
@@ -243,7 +335,7 @@ lib/
   main.dart              # Plugin entry point with manifest + actions
   widgets/               # Action widget implementations
 assets/
-  imgs/                  # Plugin and action icons
+  imgs/                  # Plugin and action icons (SVG/PNG)
   layouts/               # Encoder touchscreen layouts (auto-provided)
   ui/                    # Property inspector HTML files
 ```
@@ -254,9 +346,15 @@ assets/
 Stream Deck App (WS Server)
     |  WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
+    |-- StreamDeckPlugin      -> top-level widget, manifest, action routing
     |-- StreamDeckClient      -> connects, registers, sends setImage/setFeedback
     |-- RasterService         -> captures UI, slices into tiles, change detection
     '-- StreamDeckAction      -> maps SD events to Flutter callbacks
 ```
 
-The app runs headless (hidden macOS window). Full frames are captured once, sliced per action context, and only changed tiles are sent (hash comparison) to minimize WebSocket traffic. Always captures at 2.0x for Retina Stream Deck displays.
+The app runs headless (hidden macOS window). Full frames are captured once, sliced per action context, and only changed
+tiles are sent (hash comparison) to minimize WebSocket traffic. Always captures at 2.0x for Retina Stream Deck displays.
+
+The `manifest.json` is generated automatically at build time from the `PluginManifest` defined in your Dart code. Action
+UUIDs use short IDs (e.g. `'counter'`) that are auto-prefixed with the plugin UUID (e.g.
+`com.example.my-plugin.counter`).

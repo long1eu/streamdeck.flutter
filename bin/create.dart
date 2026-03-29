@@ -9,7 +9,7 @@ import 'dart:io';
 
 import 'package:args/args.dart';
 import 'package:args/command_runner.dart';
-import 'package:streamdeck_flutter/src/scaffolder.dart';
+import 'scaffolder.dart';
 
 final _runner = CommandRunner<void>(
   'Streamdeck Flutter',

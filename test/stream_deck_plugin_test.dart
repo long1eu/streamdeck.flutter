@@ -44,11 +44,11 @@ Widget harness({
   required List<Widget> children,
 }) {
   return MaterialApp(
-    home: StreamDeckScope(
+    home: StreamDeck(
       client: client,
       raster: capture,
       layout: layout,
-      child: StreamDesk(
+      child: StreamDeck(
         info: action,
         raster: capture,
         layout: layout,
@@ -109,7 +109,7 @@ void main() {
     );
   });
 
-  group('StreamDeckScope', () {
+  group('StreamDesk', () {
     late MockStreamDeckClient client;
     late MockRasterService capture;
 
@@ -119,16 +119,16 @@ void main() {
     });
 
     testWidgets('of returns the scope from ancestor', (tester) async {
-      late StreamDeckScope foundScope;
+      late StreamDeck foundScope;
       await tester.pumpWidget(
         MaterialApp(
-          home: StreamDeckScope(
+          home: StreamDeck(
             client: client,
             raster: capture,
             layout: _layout,
             child: Builder(
               builder: (context) {
-                foundScope = StreamDeckScope.of(context);
+                foundScope = StreamDeck.of(context);
                 return const SizedBox();
               },
             ),
@@ -145,7 +145,7 @@ void main() {
         MaterialApp(
           home: Builder(
             builder: (context) {
-              StreamDeckScope.of(context);
+              StreamDeck.of(context);
               return const SizedBox();
             },
           ),
@@ -157,23 +157,23 @@ void main() {
 
     test('updateShouldNotify returns true when client changes', () {
       final client2 = MockStreamDeckClient();
-      final oldWidget = StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
-      final newWidget = StreamDeckScope(client: client2, raster: capture, layout: _layout, child: const SizedBox());
+      final oldWidget = StreamDeck(client: client, raster: capture, layout: _layout, child: const SizedBox());
+      final newWidget = StreamDeck(client: client2, raster: capture, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isTrue);
     });
 
     test('updateShouldNotify returns true when raster changes', () {
       final capture2 = MockRasterService();
-      final oldWidget = StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
-      final newWidget = StreamDeckScope(client: client, raster: capture2, layout: _layout, child: const SizedBox());
+      final oldWidget = StreamDeck(client: client, raster: capture, layout: _layout, child: const SizedBox());
+      final newWidget = StreamDeck(client: client, raster: capture2, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isTrue);
     });
 
     test('updateShouldNotify returns false when nothing changes', () {
-      final oldWidget = StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
-      final newWidget = StreamDeckScope(client: client, raster: capture, layout: _layout, child: const SizedBox());
+      final oldWidget = StreamDeck(client: client, raster: capture, layout: _layout, child: const SizedBox());
+      final newWidget = StreamDeck(client: client, raster: capture, layout: _layout, child: const SizedBox());
 
       expect(newWidget.updateShouldNotify(oldWidget), isFalse);
     });

@@ -23,8 +23,8 @@ class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckAct
 
   @override
   Widget build(BuildContext context) {
-    final layout = StreamDesk.layoutOf(context)!;
-    final action = StreamDesk.actionOf(context)!;
+    final layout = StreamDeck.layoutOf(context)!;
+    final action = StreamDeck.actionOf(context)!;
     final origin = layout.keyOrigin(action.payload.coordinates.column, action.payload.coordinates.row);
     return Positioned(
       left: origin.dx,
@@ -43,7 +43,7 @@ class _StreamDeckKeypadState extends State<StreamDeckKeypad> with _StreamDeckAct
                 Positioned(
                   right: 2,
                   top: 2,
-                  child: _FpsOverlay(contextId: action.context, raster: StreamDesk.rasterOf(context)!),
+                  child: _FpsOverlay(contextId: action.context, raster: StreamDeck.rasterOf(context)!),
                 ),
               ],
             ),

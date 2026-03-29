@@ -21,7 +21,7 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckA
   void didChangeDependencies() {
     super.didChangeDependencies();
     _layoutSub ??= controller.events.whereType<sd.WillAppearEvent>().take(1).listen((event) {
-      StreamDesk.clientOf(context)!.setFeedbackLayout(context: event.context, layout: 'assets/layouts/canvas.json');
+      StreamDeck.clientOf(context)!.setFeedbackLayout(context: event.context, layout: 'assets/layouts/canvas.json');
     });
   }
 
@@ -39,8 +39,8 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckA
 
   @override
   Widget build(BuildContext context) {
-    final layout = StreamDesk.layoutOf(context)!;
-    final action = StreamDesk.actionOf(context)!;
+    final layout = StreamDeck.layoutOf(context)!;
+    final action = StreamDeck.actionOf(context)!;
 
     final column = action.payload.coordinates.column;
     return Positioned(
@@ -60,7 +60,7 @@ class _StreamDeckEncoderState extends State<StreamDeckEncoder> with _StreamDeckA
                 Positioned(
                   right: 2,
                   top: 2,
-                  child: _FpsOverlay(contextId: action.context, raster: StreamDesk.rasterOf(context)!),
+                  child: _FpsOverlay(contextId: action.context, raster: StreamDeck.rasterOf(context)!),
                 ),
               ],
             ),

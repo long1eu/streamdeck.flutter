@@ -140,8 +140,8 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
       return _controller!;
     }
 
-    final info = StreamDesk.actionOf(context)!;
-    final client = StreamDesk.clientOf(context)!;
+    final info = StreamDeck.actionOf(context)!;
+    final client = StreamDeck.clientOf(context)!;
 
     _controller = StreamDeckActionController(info: info, client: client);
     _onCreate?.call(_controller!);
@@ -169,7 +169,7 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
   }
 
   void updateRegistration() {
-    final action = StreamDesk.actionOf(context)!;
+    final action = StreamDeck.actionOf(context)!;
     if (_sub != null && action == controller.info) {
       return;
     }
@@ -178,7 +178,7 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
 
     _sub = controller.events.listen(onActionEvent);
 
-    _cachedRaster = StreamDesk.rasterOf(context)!;
+    _cachedRaster = StreamDeck.rasterOf(context)!;
     _cachedRaster!.registerAction(action, boundaryKey);
     if (controller.animating) {
       _cachedRaster!.startAnimating(action.context);
