@@ -8,7 +8,7 @@
 PRODUCT_NAME = streamdeck_flutter_example
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = eu.long1.streamdeck.flutter.example
+PRODUCT_BUNDLE_IDENTIFIER = com.example.streamdeck.flutter.example
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 eu.long1. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.

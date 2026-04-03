@@ -1,9 +1,9 @@
-# long1eu flutter
+# streamdesk flutter
 
 Flutter-powered Stream Deck plugin with live keys and encoder dials.
 
 **Version:** 0.4.0.0
-**Author:** long1eu
+**Author:** streamdesk
 
 ## Actions
 

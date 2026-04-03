@@ -76,7 +76,7 @@ class StreamDeckPlugin extends StatefulWidget {
 }
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
-  static const _sizeChannel = MethodChannel('eu.long1.flutter/size');
+  static const _sizeChannel = MethodChannel('com.example.flutter/size');
   late final _raster = Raster();
 
   Layout? _layoutFor(DeviceData device) {

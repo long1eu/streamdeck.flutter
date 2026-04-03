@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Dry run (no actual version bump or publish)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  version:
+    name: Version & Changelog
+    runs-on: ubuntu-latest
+    outputs:
+      has-changes: ${{ steps.version.outputs.has-changes }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart pub global activate melos
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Melos version
+        id: version
+        run: |
+          if [ "${{ inputs.dry-run }}" = "true" ]; then
+            melos version --yes --dry-run 2>&1 | tee version-output.txt
+            echo "has-changes=false" >> "$GITHUB_OUTPUT"
+          else
+            melos version --yes 2>&1 | tee version-output.txt
+            if git diff --quiet HEAD~1; then
+              echo "has-changes=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "has-changes=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Push version commits and tags
+        if: steps.version.outputs.has-changes == 'true'
+        run: git push --follow-tags
+
+  publish:
+    name: Publish to pub.dev
+    needs: version
+    if: needs.version.outputs.has-changes == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: main
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart pub global activate melos
+
+      - name: Publish packages
+        run: melos publish --yes --no-dry-run
+        env:
+          PUB_TOKEN: ${{ secrets.PUB_TOKEN }}
+
+  github-release:
+    name: GitHub Release
+    needs: version
+    if: needs.version.outputs.has-changes == 'true'
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: main
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+      - run: flutter pub get
+
+      - name: Build macOS release
+        working-directory: packages/streamdeck_flutter/example
+        run: flutter build macos --release
+
+      - name: Bundle .sdPlugin
+        working-directory: packages/streamdeck_flutter/example
+        run: flutter pub run streamdeck_flutter:build -m release --no-restart
+
+      - name: Get version tag
+        id: tag
+        run: echo "tag=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release
+        run: |
+          cd packages/streamdeck_flutter/example
+          PLUGIN_DIR=$(find build -maxdepth 1 -name '*.sdPlugin' -type d | head -1)
+          if [ -n "$PLUGIN_DIR" ]; then
+            tar -czf plugin-bundle.tar.gz -C build "$(basename "$PLUGIN_DIR")"
+            gh release create "${{ steps.tag.outputs.tag }}" \
+              plugin-bundle.tar.gz \
+              --title "${{ steps.tag.outputs.tag }}" \
+              --generate-notes
+          else
+            gh release create "${{ steps.tag.outputs.tag }}" \
+              --title "${{ steps.tag.outputs.tag }}" \
+              --generate-notes
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

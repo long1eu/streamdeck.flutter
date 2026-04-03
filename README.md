@@ -36,7 +36,7 @@ Flutter macOS App (WS Client / Plugin)
 dependencies:
   streamdeck_flutter:
     git:
-      url: https://github.com/long1eu/streamdeck.git
+      url: https://github.com/streamdesk/streamdeck.git
       path: packages/streamdeck_flutter
 ```
 

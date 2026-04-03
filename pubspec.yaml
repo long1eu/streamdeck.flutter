@@ -1,0 +1,45 @@
+name: streamdeck_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.10.8
+
+workspace:
+  - packages/streamdeck_client
+  - packages/streamdeck_flutter
+  - packages/streamdeck_flutter/example
+
+dev_dependencies:
+  melos: ^7.0.0
+
+melos:
+  repository: https://github.com/streamdesk/streamdeck
+
+  scripts:
+    analyze:
+      description: Run static analysis across all packages.
+      exec: dart analyze --fatal-infos
+      packageFilters:
+        dirExists: lib
+
+    test:
+      description: Run tests in all packages.
+      exec: flutter test
+      packageFilters:
+        dirExists: test
+
+    build_runner:
+      description: Run build_runner in packages that use it.
+      exec: dart run build_runner build --delete-conflicting-outputs
+      packageFilters:
+        dependsOn: build_runner
+
+    format:
+      description: Format all Dart files.
+      run: dart format .
+
+  command:
+    version:
+      linkToCommits: true
+      workspaceChangelog: true
+      branch: main

@@ -16,7 +16,7 @@ part of '../streamdeck_flutter.dart';
 class HeadlessBinding extends WidgetsFlutterBinding {
   HeadlessBinding._();
 
-  static const _tickChannel = MethodChannel('eu.long1.flutter/tick');
+  static const _tickChannel = MethodChannel('com.example.flutter/tick');
 
   static HeadlessBinding? _instance;
 

@@ -21,7 +21,7 @@ class AppDelegate: FlutterAppDelegate {
     guard let controller = mainFlutterWindow?.contentViewController
             as? FlutterViewController else { return }
     let channel = FlutterMethodChannel(
-      name: "eu.long1.flutter/tick",
+      name: "com.example.flutter/tick",
       binaryMessenger: controller.engine.binaryMessenger
     )
     let timer = DispatchSource.makeTimerSource(queue: .main)

@@ -40,7 +40,7 @@ void main() {
     });
 
     testWidgets('updates display after successful fetch', (tester) async {
-      final action = keypadActionInfo(actionUuid: 'eu.long1.flutter.tapper');
+      final action = keypadActionInfo(actionUuid: 'com.example.flutter.tapper');
       await tester.pumpWidget(
         streamDeckHarness(
           action: action,
@@ -67,7 +67,7 @@ void main() {
         () => httpClient.get(any(), headers: any(named: 'headers')),
       ).thenAnswer((_) async => http.Response(jsonEncode({'remaining': 77, 'usedToday': 12}), 200));
 
-      final action = keypadActionInfo(actionUuid: 'eu.long1.flutter.tapper');
+      final action = keypadActionInfo(actionUuid: 'com.example.flutter.tapper');
       await tester.pumpWidget(
         streamDeckHarness(
           action: action,
@@ -96,7 +96,7 @@ void main() {
         () => httpClient.get(any(), headers: any(named: 'headers')),
       ).thenAnswer((_) async => http.Response('server error', 500));
 
-      final action = keypadActionInfo(actionUuid: 'eu.long1.flutter.tapper');
+      final action = keypadActionInfo(actionUuid: 'com.example.flutter.tapper');
       await tester.pumpWidget(
         streamDeckHarness(
           action: action,
@@ -149,7 +149,7 @@ void main() {
     });
 
     Future<void> pumpEncoder(WidgetTester tester, {Map<String, dynamic> settings = const {}}) async {
-      final action = encoderActionInfo(actionUuid: 'eu.long1.flutter.tapper', settings: settings);
+      final action = encoderActionInfo(actionUuid: 'com.example.flutter.tapper', settings: settings);
       await tester.pumpWidget(
         streamDeckHarness(
           action: action,
@@ -185,7 +185,7 @@ void main() {
       // Trigger dialDown via SD event
       eventSubject.add(
         DialPressEvent(
-          action: 'eu.long1.flutter.tapper',
+          action: 'com.example.flutter.tapper',
           context: 'enc_0',
           device: 'FAKE',
           payload: DialPressPayload(settings: {}, coordinates: Coordinates(column: 0, row: 0), pressed: true),
@@ -227,7 +227,7 @@ void main() {
 
       eventSubject.add(
         DialPressEvent(
-          action: 'eu.long1.flutter.tapper',
+          action: 'com.example.flutter.tapper',
           context: 'enc_0',
           device: 'FAKE',
           payload: DialPressPayload(settings: {}, coordinates: Coordinates(column: 0, row: 0), pressed: true),
@@ -262,7 +262,7 @@ void main() {
 
       eventSubject.add(
         DialPressEvent(
-          action: 'eu.long1.flutter.tapper',
+          action: 'com.example.flutter.tapper',
           context: 'enc_0',
           device: 'FAKE',
           payload: DialPressPayload(settings: {}, coordinates: Coordinates(column: 0, row: 0), pressed: true),
@@ -290,7 +290,7 @@ void main() {
 
       eventSubject.add(
         DialRotateEvent(
-          action: 'eu.long1.flutter.tapper',
+          action: 'com.example.flutter.tapper',
           context: 'enc_0',
           device: 'FAKE',
           payload: DialRotatePayload(
@@ -328,7 +328,7 @@ void main() {
 
       eventSubject.add(
         DialRotateEvent(
-          action: 'eu.long1.flutter.tapper',
+          action: 'com.example.flutter.tapper',
           context: 'enc_0',
           device: 'FAKE',
           payload: DialRotatePayload(

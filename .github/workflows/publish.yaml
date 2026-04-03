@@ -1,0 +1,37 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - 'streamdeck_client-v*'
+      - 'streamdeck_flutter-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to pub.dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: dart pub global activate melos
+
+      - name: Determine package from tag
+        id: package
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          PACKAGE="${TAG%-v*}"
+          echo "name=$PACKAGE" >> "$GITHUB_OUTPUT"
+          echo "Publishing $PACKAGE from tag $TAG"
+
+      - name: Publish
+        run: |
+          cd packages/${{ steps.package.outputs.name }}
+          dart pub publish --force
+        env:
+          PUB_TOKEN: ${{ secrets.PUB_TOKEN }}

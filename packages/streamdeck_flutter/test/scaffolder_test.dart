@@ -59,8 +59,8 @@ void main() {
   group('generateUuidLine', () {
     test('produces correct constant', () {
       expect(
-        generateUuidLine(pascalName: 'MyCounter', uuid: 'eu.long1.flutter.my-counter'),
-        "const actionMyCounter = 'eu.long1.flutter.my-counter';",
+        generateUuidLine(pascalName: 'MyCounter', uuid: 'com.example.flutter.my-counter'),
+        "const actionMyCounter = 'com.example.flutter.my-counter';",
       );
     });
   });
@@ -69,11 +69,11 @@ void main() {
     test('includes both controllers by default', () {
       final entry = generateManifestEntry(
         pascalName: 'MyCounter',
-        uuid: 'eu.long1.flutter.my-counter',
+        uuid: 'com.example.flutter.my-counter',
         hasKeypad: true,
         hasEncoder: true,
       );
-      expect(entry['UUID'], 'eu.long1.flutter.my-counter');
+      expect(entry['UUID'], 'com.example.flutter.my-counter');
       expect(entry['Name'], 'My Counter');
       expect(entry['Controllers'], ['Keypad', 'Encoder']);
       expect(entry['Encoder'], isNotNull);
@@ -82,7 +82,7 @@ void main() {
     test('keypad-only omits encoder section', () {
       final entry = generateManifestEntry(
         pascalName: 'MyCounter',
-        uuid: 'eu.long1.flutter.my-counter',
+        uuid: 'com.example.flutter.my-counter',
         hasKeypad: true,
         hasEncoder: false,
       );
@@ -93,7 +93,7 @@ void main() {
     test('encoder-only omits keypad controller', () {
       final entry = generateManifestEntry(
         pascalName: 'MyCounter',
-        uuid: 'eu.long1.flutter.my-counter',
+        uuid: 'com.example.flutter.my-counter',
         hasKeypad: false,
         hasEncoder: true,
       );
@@ -155,17 +155,17 @@ void main() {
   group('insertManifestEntry', () {
     test('appends to actions array', () {
       final manifest = jsonEncode({
-        'UUID': 'eu.long1.flutter',
+        'UUID': 'com.example.flutter',
         'Actions': [
-          {'UUID': 'eu.long1.flutter.existing', 'Name': 'Existing'},
+          {'UUID': 'com.example.flutter.existing', 'Name': 'Existing'},
         ],
       });
-      final entry = {'UUID': 'eu.long1.flutter.new', 'Name': 'New'};
+      final entry = {'UUID': 'com.example.flutter.new', 'Name': 'New'};
       final result = insertManifestEntry(manifest, entry);
       final parsed = jsonDecode(result) as Map<String, dynamic>;
       final actions = parsed['Actions'] as List;
       expect(actions, hasLength(2));
-      expect(actions[1]['UUID'], 'eu.long1.flutter.new');
+      expect(actions[1]['UUID'], 'com.example.flutter.new');
     });
   });
 }

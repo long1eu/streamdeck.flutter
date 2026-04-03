@@ -144,8 +144,8 @@ flutter pub run streamdeck_flutter:build
 
 # Or manually: build, assemble, symlink
 flutter build macos
-ln -sf "$(pwd)/build/eu.long1.flutter.sdPlugin" \
-  ~/Library/Application\ Support/com.elgato.StreamDeck/Plugins/eu.long1.flutter.sdPlugin
+ln -sf "$(pwd)/build/com.example.flutter.sdPlugin" \
+  ~/Library/Application\ Support/com.elgato.StreamDeck/Plugins/com.example.flutter.sdPlugin
 ```
 
 Then restart the Stream Deck app.
