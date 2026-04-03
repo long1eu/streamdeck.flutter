@@ -34,10 +34,7 @@ Flutter macOS App (WS Client / Plugin)
 
 ```yaml
 dependencies:
-  streamdeck_flutter:
-    git:
-      url: https://github.com/streamdesk/streamdeck.git
-      path: packages/streamdeck_flutter
+  streamdeck_flutter: ^0.1.0
 ```
 
 ### 2. Create your plugin

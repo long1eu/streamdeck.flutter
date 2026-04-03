@@ -56,7 +56,7 @@ void main() {
       expect(find.text('100'), findsOneWidget);
       verify(
         () => client.setSettings(
-          context: 'key_0_0',
+          context: any(named: 'context'),
           settings: any(named: 'settings'),
         ),
       ).called(1);
@@ -82,7 +82,7 @@ void main() {
 
       final captured = verify(
         () => client.setSettings(
-          context: 'key_0_0',
+          context: any(named: 'context'),
           settings: captureAny(named: 'settings'),
         ),
       ).captured;
@@ -134,9 +134,8 @@ void main() {
 
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
       when(() => client.eventsFor(any())).thenAnswer(
-        (inv) => eventSubject.stream.whereType<CommonReceivedEvent>().where(
-          (e) => e.context == inv.positionalArguments[0],
-        ),
+        (inv) =>
+            eventSubject.stream.whereType<CommonReceivedEvent>().where((e) => e.context == inv.positionalArguments[0]),
       );
 
       when(
@@ -241,7 +240,7 @@ void main() {
 
       verify(
         () => client.setSettings(
-          context: 'enc_0',
+          context: any(named: 'context'),
           settings: any(named: 'settings'),
         ),
       ).called(greaterThanOrEqualTo(1));
@@ -274,7 +273,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 4));
 
-      verify(() => client.showAlert()).called(1);
+      verify(() => client.showAlert(any())).called(1);
     });
 
     testWidgets('dial rotate adjusts lastDose', (tester) async {
@@ -307,7 +306,7 @@ void main() {
 
       final captured = verify(
         () => client.setSettings(
-          context: 'enc_0',
+          context: any(named: 'context'),
           settings: captureAny(named: 'settings'),
         ),
       ).captured;
@@ -345,7 +344,7 @@ void main() {
 
       final captured = verify(
         () => client.setSettings(
-          context: 'enc_0',
+          context: any(named: 'context'),
           settings: captureAny(named: 'settings'),
         ),
       ).captured;

@@ -13,7 +13,7 @@ dev_dependencies:
   melos: ^7.0.0
 
 melos:
-  repository: https://github.com/streamdesk/streamdeck
+  repository: https://github.com/long1eu/streamdeck.flutter
 
   scripts:
     analyze:

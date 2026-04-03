@@ -4,8 +4,8 @@ description: >
   frames into key-sized tiles, and pushes them via the Stream Deck WebSocket
   protocol.
 version: 0.1.0
-repository: https://github.com/streamdesk/streamdeck_flutter
-issue_tracker: https://github.com/streamdesk/streamdeck_flutter/issues
+repository: https://github.com/long1eu/streamdeck.flutter/tree/main/packages/streamdeck_flutter
+issue_tracker: https://github.com/long1eu/streamdeck.flutter/issues
 
 topics:
   - streamdeck

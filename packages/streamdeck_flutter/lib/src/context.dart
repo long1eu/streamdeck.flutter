@@ -42,7 +42,7 @@ class StreamDeck extends InheritedWidget {
 
   @override
   bool updateShouldNotify(StreamDeck old) {
-    return action != old.action || client.info != client.info;
+    return action != old.action || layout != old.layout || client != old.client;
   }
 }
 

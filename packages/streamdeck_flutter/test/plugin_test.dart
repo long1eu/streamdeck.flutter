@@ -12,11 +12,22 @@ class MockRaster extends Mock implements Raster {}
 const _layout = Layout.sdPlus();
 
 void stubDefaults(MockClient client, MockRaster capture) {
+  when(() => client.scoped(any())).thenReturn(client);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
   when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
-  when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings'))).thenReturn(null);
+  when(
+    () => client.setSettings(
+      context: any(named: 'context'),
+      settings: any(named: 'settings'),
+    ),
+  ).thenReturn(null);
   when(() => client.showAlert(any())).thenReturn(null);
-  when(() => client.setFeedbackLayout(context: any(named: 'context'), layout: any(named: 'layout'))).thenReturn(null);
+  when(
+    () => client.setFeedbackLayout(
+      context: any(named: 'context'),
+      layout: any(named: 'layout'),
+    ),
+  ).thenReturn(null);
   when(() => capture.registerAction(any(), any())).thenReturn(null);
   when(() => capture.unregisterAction(any())).thenReturn(null);
   when(() => capture.startAnimating(any())).thenReturn(null);
@@ -188,8 +199,10 @@ void main() {
       await tester.pump();
 
       final positioned = tester.widget<Positioned>(find.byType(Positioned).first);
-      expect(positioned.left, 2 * _layout.keySize);
-      expect(positioned.top, 1 * _layout.keySize);
+      // left = keyMarginLeft + col * (keySize + keyGap)
+      expect(positioned.left, _layout.keyMarginLeft + 2 * (_layout.keySize + _layout.keyGap));
+      // top = keyMarginTop + row * (keySize + keyGap)
+      expect(positioned.top, _layout.keyMarginTop + 1 * (_layout.keySize + _layout.keyGap));
       expect(positioned.width, _layout.keySize);
       expect(positioned.height, _layout.keySize);
     });
@@ -251,8 +264,14 @@ void main() {
       await tester.pump();
 
       final positioned = tester.widget<Positioned>(find.byType(Positioned).first);
-      expect(positioned.left, 2 * _layout.touchSlotWidth);
-      expect(positioned.top, _layout.keyRows * _layout.keySize);
+      // left = keyMarginLeft + col * touchSlotWidth
+      expect(positioned.left, _layout.keyMarginLeft + 2 * _layout.touchSlotWidth);
+      // top = keyMarginTop + rows*keySize + (rows-1)*keyGap + keyGap
+      final keysHeight = _layout.keyMarginTop +
+          _layout.keyRows * _layout.keySize +
+          (_layout.keyRows - 1) * _layout.keyGap +
+          _layout.keyGap;
+      expect(positioned.top, keysHeight);
       expect(positioned.width, _layout.touchSlotWidth);
       expect(positioned.height, _layout.touchHeight);
     });

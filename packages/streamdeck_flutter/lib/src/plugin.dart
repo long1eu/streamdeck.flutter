@@ -312,10 +312,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
               _initialResizeDone = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 _logPlugin.info('Requesting window resize: ${maxWidth.toInt()}x${totalHeight.toInt()}');
-                _sizeChannel.invokeMethod<void>('resize', {
-                  'width': maxWidth.toInt(),
-                  'height': totalHeight.toInt(),
-                });
+                _sizeChannel.invokeMethod<void>('resize', {'width': maxWidth.toInt(), 'height': totalHeight.toInt()});
               });
             }
 

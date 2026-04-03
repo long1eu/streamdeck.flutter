@@ -1,7 +1,7 @@
 /// Scaffolds a new Stream Deck action in the consumer's project.
 ///
 /// Usage:
-///   dart run streamdeck_flutter:create <snake_case_name>
+///   dart run streamdeck_flutter:create `<snake_case_name>`
 ///       [--keypad-only | --encoder-only]
 library;
 

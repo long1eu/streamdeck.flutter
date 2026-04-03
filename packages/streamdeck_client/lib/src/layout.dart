@@ -120,4 +120,32 @@ class Layout {
     final dialsH = hasEncoders ? keyGap + touchHeight : 0.0;
     return keysH + dialsH;
   }
+
+  @override
+  bool operator ==(Object other) =>
+      other is Layout &&
+      keyCols == other.keyCols &&
+      keyRows == other.keyRows &&
+      keySize == other.keySize &&
+      encoderCols == other.encoderCols &&
+      touchSlotWidth == other.touchSlotWidth &&
+      touchHeight == other.touchHeight &&
+      keyMarginLeft == other.keyMarginLeft &&
+      keyMarginTop == other.keyMarginTop &&
+      keyGap == other.keyGap &&
+      keyBorderRadius == other.keyBorderRadius;
+
+  @override
+  int get hashCode => Object.hash(
+        keyCols,
+        keyRows,
+        keySize,
+        encoderCols,
+        touchSlotWidth,
+        touchHeight,
+        keyMarginLeft,
+        keyMarginTop,
+        keyGap,
+        keyBorderRadius,
+      );
 }

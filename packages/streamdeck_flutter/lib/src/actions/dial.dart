@@ -41,7 +41,8 @@ class _DialState extends State<Dial> with _StreamDeckActionRegistrationMixin, St
     final action = StreamDeck.actionOf(context)!;
 
     final col = action.payload.coordinates.column;
-    final keysHeight = layout.keyMarginTop + layout.keyRows * layout.keySize + (layout.keyRows - 1) * layout.keyGap + layout.keyGap;
+    final keysHeight =
+        layout.keyMarginTop + layout.keyRows * layout.keySize + (layout.keyRows - 1) * layout.keyGap + layout.keyGap;
     return Positioned(
       left: layout.keyMarginLeft + col * layout.touchSlotWidth,
       top: keysHeight,

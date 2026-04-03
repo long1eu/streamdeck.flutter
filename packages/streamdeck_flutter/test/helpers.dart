@@ -15,9 +15,20 @@ class MockRaster extends Mock implements Raster {}
 /// Stubs common methods on [MockClient] and
 /// [MockRaster] so they don't throw on unexpected calls.
 void stubStreamDeckDefaults(MockClient client, MockRaster raster) {
-  when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings'))).thenReturn(null);
+  when(() => client.scoped(any())).thenReturn(client);
+  when(
+    () => client.setSettings(
+      context: any(named: 'context'),
+      settings: any(named: 'settings'),
+    ),
+  ).thenReturn(null);
   when(() => client.showAlert(any())).thenReturn(null);
-  when(() => client.setFeedbackLayout(context: any(named: 'context'), layout: any(named: 'layout'))).thenReturn(null);
+  when(
+    () => client.setFeedbackLayout(
+      context: any(named: 'context'),
+      layout: any(named: 'layout'),
+    ),
+  ).thenReturn(null);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
   when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
 

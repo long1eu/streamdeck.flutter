@@ -39,8 +39,14 @@ void main() {
     test('throws on malformed port', () {
       expect(
         () => ConnectionInfo.fromArgs([
-          '-port', 'abc', '-pluginUUID', 'id', '-registerEvent', 'reg',
-          '-info', '{"application":{"font":"","language":"en","platform":"mac","platformVersion":"","version":""},"colors":{},"devicePixelRatio":1,"devices":[],"plugin":{"uuid":"","version":""}}'
+          '-port',
+          'abc',
+          '-pluginUUID',
+          'id',
+          '-registerEvent',
+          'reg',
+          '-info',
+          '{"application":{"font":"","language":"en","platform":"mac","platformVersion":"","version":""},"colors":{},"devicePixelRatio":1,"devices":[],"plugin":{"uuid":"","version":""}}',
         ]),
         throwsA(isA<FormatException>()),
       );

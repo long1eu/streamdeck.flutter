@@ -4,7 +4,7 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
   final GlobalKey boundaryKey = GlobalKey();
   StreamSubscription<CommonReceivedEvent>? _sub;
   ActionInfo? _action;
-  bool _animating = true;
+  final bool _animating = true;
   Raster? _raster;
   int _pointerIdCounter = 0;
 

@@ -12,11 +12,22 @@ class MockRaster extends Mock implements Raster {}
 const _layout = Layout.sdPlus();
 
 void _stubDefaults(MockClient client, MockRaster raster) {
+  when(() => client.scoped(any())).thenReturn(client);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
   when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
-  when(() => client.setSettings(context: any(named: 'context'), settings: any(named: 'settings'))).thenReturn(null);
+  when(
+    () => client.setSettings(
+      context: any(named: 'context'),
+      settings: any(named: 'settings'),
+    ),
+  ).thenReturn(null);
   when(() => client.showAlert(any())).thenReturn(null);
-  when(() => client.setFeedbackLayout(context: any(named: 'context'), layout: any(named: 'layout'))).thenReturn(null);
+  when(
+    () => client.setFeedbackLayout(
+      context: any(named: 'context'),
+      layout: any(named: 'layout'),
+    ),
+  ).thenReturn(null);
   when(() => raster.registerAction(any(), any())).thenReturn(null);
   when(() => raster.unregisterAction(any())).thenReturn(null);
   when(() => raster.startAnimating(any())).thenReturn(null);

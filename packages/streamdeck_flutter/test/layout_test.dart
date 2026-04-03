@@ -19,8 +19,10 @@ void main() {
     });
 
     test('packed dimensions are correct', () {
-      expect(layout.packedWidth, 800); // max(4*122, 4*200) = 800
-      expect(layout.packedHeight, 344); // 2*122 + 100
+      // keysW = 12*2 + 4*122 + 3*12 = 548, dialsW = 12*2 + 4*200 = 824
+      expect(layout.packedWidth, 824);
+      // keysH = 12*2 + 2*122 + 1*12 = 280, dialsH = 12 + 100 = 112
+      expect(layout.packedHeight, 392);
     });
   });
 
@@ -91,8 +93,7 @@ void main() {
     });
 
     test('Virtual Stream Deck has 5x3 grid', () {
-      final layout =
-          Layout.forDevice(DeviceType.virtualStreamDeck)!;
+      final layout = Layout.forDevice(DeviceType.virtualStreamDeck)!;
       expect(layout.keyCols, 5);
       expect(layout.keyRows, 3);
       expect(layout.keySize, 72);
@@ -105,11 +106,7 @@ void main() {
         DeviceType.scufController,
         DeviceType.streamDeckPedal,
       ]) {
-        expect(
-          Layout.forDevice(type),
-          isNull,
-          reason: '${type.label} should return null',
-        );
+        expect(Layout.forDevice(type), isNull, reason: '${type.label} should return null');
       }
     });
 

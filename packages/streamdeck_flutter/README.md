@@ -12,9 +12,7 @@ Target device: **Stream Deck +** (4x2 keys at 144x144px, 4 encoder slots with 20
 
 ```yaml
 dependencies:
-  streamdeck_flutter:
-    git:
-      url: https://github.com/streamdesk/streamdeck.git
+  streamdeck_flutter: ^0.1.0
 ```
 
 ### 2. Create your plugin

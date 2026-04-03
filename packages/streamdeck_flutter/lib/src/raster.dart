@@ -12,8 +12,6 @@ class Raster {
 
   bool _capturing = false;
   bool _disposed = false;
-  bool _captureInProgress = false;
-  Timer? _captureTimer;
 
   // Periodic summary counters.
   int _frameCount = 0;
@@ -53,7 +51,6 @@ class Raster {
       return;
     }
     _capturing = true;
-    final interval = Duration(milliseconds: 1000 ~/ maxFps);
     _logRaster.fine('Starting capture loop: maxFps=$maxFps');
     _runCaptureLoop();
   }

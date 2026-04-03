@@ -196,5 +196,5 @@ String insertManifestEntry(String manifestJson, Map<String, dynamic> entry) {
   final manifest = jsonDecode(manifestJson) as Map<String, dynamic>;
   final actions = manifest['Actions'] as List<dynamic>;
   actions.add(entry);
-  return  '${const JsonEncoder.withIndent('  ').convert(manifest)}\n';
+  return '${const JsonEncoder.withIndent('  ').convert(manifest)}\n';
 }
