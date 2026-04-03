@@ -1,0 +1,58 @@
+part of '../streamdeck_flutter.dart';
+
+class StreamDeck extends InheritedWidget {
+  const StreamDeck({
+    super.key,
+    required this.client,
+    required this.raster,
+    required this.layout,
+    this.action,
+    required super.child,
+  });
+
+  final Client client;
+  final Raster raster;
+  final Layout layout;
+  final ActionInfo? action;
+
+  static StreamDeck of(BuildContext context) {
+    final result = context.dependOnInheritedWidgetOfExactType<StreamDeck>();
+    assert(result != null, 'No StreamDeck found in context');
+    return result!;
+  }
+
+  static Raster rasterOf(BuildContext context) {
+    return of(context).raster;
+  }
+
+  static Layout layoutOf(BuildContext context) {
+    return of(context).layout;
+  }
+
+  static Client clientOf(BuildContext context) {
+    final sd = of(context);
+    final action = sd.action;
+    if (action == null) return sd.client;
+    return sd.client.scoped(action.context);
+  }
+
+  static ActionInfo? actionOf(BuildContext context) {
+    return of(context).action;
+  }
+
+  @override
+  bool updateShouldNotify(StreamDeck old) {
+    return action != old.action || client.info != client.info;
+  }
+}
+
+@optionalTypeArgs
+mixin StreamDeckMixin<S extends StatefulWidget> on State<S> {
+  Raster get raster => StreamDeck.rasterOf(context);
+
+  Client get client => StreamDeck.clientOf(context);
+
+  Layout get layout => StreamDeck.layoutOf(context);
+
+  ActionInfo? get action => StreamDeck.actionOf(context);
+}

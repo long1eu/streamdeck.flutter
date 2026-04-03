@@ -1,0 +1,7 @@
+CLAUDE.md
+macos/
+build/
+example/build/
+example/macos/
+example/app.log
+*.iml
