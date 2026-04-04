@@ -1,4 +1,8 @@
-part of '../../streamdeck_flutter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/fps.dart';
+import 'package:streamdeck_flutter/src/registration.dart';
 
 class Keypad extends StatefulWidget {
   const Keypad({super.key, this.animating = false, required this.child});
@@ -10,7 +14,7 @@ class Keypad extends StatefulWidget {
   State<Keypad> createState() => _KeypadState();
 }
 
-class _KeypadState extends State<Keypad> with _StreamDeckActionRegistrationMixin {
+class _KeypadState extends State<Keypad> with StreamDeckActionRegistrationMixin {
   @override
   void didUpdateWidget(Keypad oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -41,7 +45,7 @@ class _KeypadState extends State<Keypad> with _StreamDeckActionRegistrationMixin
             child: Stack(
               children: [
                 Positioned.fill(child: widget.child),
-                if (kDebugMode) const Positioned(right: 2, top: 2, child: _FpsOverlay()),
+                if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
               ],
             ),
           ),

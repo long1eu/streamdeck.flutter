@@ -137,15 +137,15 @@ class Layout {
 
   @override
   int get hashCode => Object.hash(
-        keyCols,
-        keyRows,
-        keySize,
-        encoderCols,
-        touchSlotWidth,
-        touchHeight,
-        keyMarginLeft,
-        keyMarginTop,
-        keyGap,
-        keyBorderRadius,
-      );
+    keyCols,
+    keyRows,
+    keySize,
+    encoderCols,
+    touchSlotWidth,
+    touchHeight,
+    keyMarginLeft,
+    keyMarginTop,
+    keyGap,
+    keyBorderRadius,
+  );
 }

@@ -283,6 +283,7 @@ _ContextPayload _$ContextPayloadFromJson(Map<String, dynamic> json) => _ContextP
   state: (json['state'] as num?)?.toInt() ?? 0,
   isInMultiAction: json['isInMultiAction'] as bool? ?? false,
   controller: $enumDecodeNullable(_$ActionTypeEnumMap, json['controller']),
+  resources: (json['resources'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ?? const {},
 );
 
 Map<String, dynamic> _$ContextPayloadToJson(_ContextPayload instance) => <String, dynamic>{
@@ -291,6 +292,7 @@ Map<String, dynamic> _$ContextPayloadToJson(_ContextPayload instance) => <String
   'state': instance.state,
   'isInMultiAction': instance.isInMultiAction,
   'controller': ?_$ActionTypeEnumMap[instance.controller],
+  'resources': instance.resources,
 };
 
 const _$ActionTypeEnumMap = {ActionType.keypad: 'Keypad', ActionType.encoder: 'Encoder'};

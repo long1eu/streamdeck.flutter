@@ -1,6 +1,13 @@
-part of '../streamdeck_flutter.dart';
+import 'dart:async';
 
-mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:streamdeck_client/streamdeck_client.dart';
+import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/raster.dart';
+
+@protected
+mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
   final GlobalKey boundaryKey = GlobalKey();
   StreamSubscription<CommonReceivedEvent>? _sub;
   ActionInfo? _action;
@@ -16,7 +23,7 @@ mixin _StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
 
   void updateRegistration() {
     final action = StreamDeck.actionOf(context)!;
-    if (_sub != null && action == _action) return;
+    if (_sub != null && action.context == _action?.context) return;
 
     unregister();
     _action = action;

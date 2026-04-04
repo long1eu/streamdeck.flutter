@@ -1,4 +1,10 @@
-part of '../../streamdeck_flutter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:streamdeck_client/streamdeck_client.dart';
+import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/fps.dart';
+import 'package:streamdeck_flutter/src/registration.dart';
 
 class Dial extends StatefulWidget {
   const Dial({super.key, required this.animating, required this.child});
@@ -10,17 +16,20 @@ class Dial extends StatefulWidget {
   State<Dial> createState() => _DialState();
 }
 
-class _DialState extends State<Dial> with _StreamDeckActionRegistrationMixin, StreamDeckMixin {
-  StreamSubscription<ActionInfo>? _layoutSub;
+class _DialState extends State<Dial> with StreamDeckActionRegistrationMixin, StreamDeckMixin {
+  final CompositeSubscription _subs = CompositeSubscription();
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _layoutSub ??= client.events
+  void initState() {
+    super.initState();
+
+    client
+        .eventsFor()
         .whereType<ActionInfo>()
-        .take(1)
         .where((_) => mounted)
-        .listen((_) => client.setFeedbackLayout(layout: 'assets/layouts/canvas.json'));
+        .take(1)
+        .listen((_) => client.setFeedbackLayout(layout: 'res/layouts/canvas.json'))
+        .addTo(_subs);
   }
 
   @override
@@ -31,7 +40,7 @@ class _DialState extends State<Dial> with _StreamDeckActionRegistrationMixin, St
 
   @override
   void dispose() {
-    _layoutSub?.cancel();
+    _subs.cancel();
     super.dispose();
   }
 
@@ -55,11 +64,14 @@ class _DialState extends State<Dial> with _StreamDeckActionRegistrationMixin, St
           data: MediaQuery.of(context).copyWith(size: Size(layout.touchSlotWidth, layout.touchHeight)),
           child: RepaintBoundary(
             key: boundaryKey,
-            child: Stack(
-              children: [
-                Positioned.fill(child: widget.child),
-                if (kDebugMode) const Positioned(right: 2, top: 2, child: _FpsOverlay()),
-              ],
+            child: DefaultTextStyle(
+              style: TextStyle(color: action.payload.state == 0 ? Colors.green : Colors.red),
+              child: Stack(
+                children: [
+                  Positioned.fill(child: widget.child),
+                  if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
+                ],
+              ),
             ),
           ),
         ),

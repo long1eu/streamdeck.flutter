@@ -267,7 +267,8 @@ void main() {
       // left = keyMarginLeft + col * touchSlotWidth
       expect(positioned.left, _layout.keyMarginLeft + 2 * _layout.touchSlotWidth);
       // top = keyMarginTop + rows*keySize + (rows-1)*keyGap + keyGap
-      final keysHeight = _layout.keyMarginTop +
+      final keysHeight =
+          _layout.keyMarginTop +
           _layout.keyRows * _layout.keySize +
           (_layout.keyRows - 1) * _layout.keyGap +
           _layout.keyGap;

@@ -1,4 +1,9 @@
-part of '../../../streamdeck_flutter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:streamdeck_client/streamdeck_client.dart';
+
+part 'frame.freezed.dart';
 
 @freezed
 sealed class ActionFrame with _$ActionFrame {

@@ -11,6 +11,7 @@ workspace:
 
 dev_dependencies:
   melos: ^7.0.0
+  flutter_lints: ^6.0.0
 
 melos:
   repository: https://github.com/long1eu/streamdeck.flutter
@@ -30,7 +31,7 @@ melos:
 
     build_runner:
       description: Run build_runner in packages that use it.
-      exec: dart run build_runner build --delete-conflicting-outputs
+      exec: flutter pub run build_runner build --delete-conflicting-outputs
       packageFilters:
         dependsOn: build_runner
 

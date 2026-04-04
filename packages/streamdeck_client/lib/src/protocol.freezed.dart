@@ -6812,7 +6812,7 @@ as int,
 /// @nodoc
 mixin _$ContextPayload {
 
- Map<String, Object?> get settings; Coordinates get coordinates; int get state; bool get isInMultiAction; ActionType? get controller;
+ Map<String, Object?> get settings; Coordinates get coordinates; int get state; bool get isInMultiAction; ActionType? get controller; Map<String, String> get resources;
 /// Create a copy of ContextPayload
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6825,16 +6825,16 @@ $ContextPayloadCopyWith<ContextPayload> get copyWith => _$ContextPayloadCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContextPayload&&const DeepCollectionEquality().equals(other.settings, settings)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.state, state) || other.state == state)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&(identical(other.controller, controller) || other.controller == controller));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContextPayload&&const DeepCollectionEquality().equals(other.settings, settings)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.state, state) || other.state == state)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&(identical(other.controller, controller) || other.controller == controller)&&const DeepCollectionEquality().equals(other.resources, resources));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(settings),coordinates,state,isInMultiAction,controller);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(settings),coordinates,state,isInMultiAction,controller,const DeepCollectionEquality().hash(resources));
 
 @override
 String toString() {
-  return 'ContextPayload(settings: $settings, coordinates: $coordinates, state: $state, isInMultiAction: $isInMultiAction, controller: $controller)';
+  return 'ContextPayload(settings: $settings, coordinates: $coordinates, state: $state, isInMultiAction: $isInMultiAction, controller: $controller, resources: $resources)';
 }
 
 
@@ -6845,7 +6845,7 @@ abstract mixin class $ContextPayloadCopyWith<$Res>  {
   factory $ContextPayloadCopyWith(ContextPayload value, $Res Function(ContextPayload) _then) = _$ContextPayloadCopyWithImpl;
 @useResult
 $Res call({
- Map<String, Object?> settings, Coordinates coordinates, int state, bool isInMultiAction, ActionType? controller
+ Map<String, Object?> settings, Coordinates coordinates, int state, bool isInMultiAction, ActionType? controller, Map<String, String> resources
 });
 
 
@@ -6862,14 +6862,15 @@ class _$ContextPayloadCopyWithImpl<$Res>
 
 /// Create a copy of ContextPayload
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? settings = null,Object? coordinates = null,Object? state = null,Object? isInMultiAction = null,Object? controller = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? settings = null,Object? coordinates = null,Object? state = null,Object? isInMultiAction = null,Object? controller = freezed,Object? resources = null,}) {
   return _then(_self.copyWith(
 settings: null == settings ? _self.settings : settings // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,coordinates: null == coordinates ? _self.coordinates : coordinates // ignore: cast_nullable_to_non_nullable
 as Coordinates,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as int,isInMultiAction: null == isInMultiAction ? _self.isInMultiAction : isInMultiAction // ignore: cast_nullable_to_non_nullable
 as bool,controller: freezed == controller ? _self.controller : controller // ignore: cast_nullable_to_non_nullable
-as ActionType?,
+as ActionType?,resources: null == resources ? _self.resources : resources // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,
   ));
 }
 /// Create a copy of ContextPayload
@@ -6960,10 +6961,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller,  Map<String, String> resources)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ContextPayload() when $default != null:
-return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller);case _:
+return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller,_that.resources);case _:
   return orElse();
 
 }
@@ -6981,10 +6982,10 @@ return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiActi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller,  Map<String, String> resources)  $default,) {final _that = this;
 switch (_that) {
 case _ContextPayload():
-return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller);}
+return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller,_that.resources);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -6998,10 +6999,10 @@ return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiActi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller,  Map<String, String> resources)?  $default,) {final _that = this;
 switch (_that) {
 case _ContextPayload() when $default != null:
-return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller);case _:
+return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller,_that.resources);case _:
   return null;
 
 }
@@ -7013,7 +7014,7 @@ return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiActi
 @JsonSerializable()
 
 class _ContextPayload extends ContextPayload {
-  const _ContextPayload({final  Map<String, Object?> settings = const {}, required this.coordinates, this.state = 0, this.isInMultiAction = false, this.controller}): _settings = settings,super._();
+  const _ContextPayload({final  Map<String, Object?> settings = const {}, required this.coordinates, this.state = 0, this.isInMultiAction = false, this.controller, final  Map<String, String> resources = const {}}): _settings = settings,_resources = resources,super._();
   factory _ContextPayload.fromJson(Map<String, dynamic> json) => _$ContextPayloadFromJson(json);
 
  final  Map<String, Object?> _settings;
@@ -7027,6 +7028,13 @@ class _ContextPayload extends ContextPayload {
 @override@JsonKey() final  int state;
 @override@JsonKey() final  bool isInMultiAction;
 @override final  ActionType? controller;
+ final  Map<String, String> _resources;
+@override@JsonKey() Map<String, String> get resources {
+  if (_resources is EqualUnmodifiableMapView) return _resources;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_resources);
+}
+
 
 /// Create a copy of ContextPayload
 /// with the given fields replaced by the non-null parameter values.
@@ -7041,16 +7049,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContextPayload&&const DeepCollectionEquality().equals(other._settings, _settings)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.state, state) || other.state == state)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&(identical(other.controller, controller) || other.controller == controller));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContextPayload&&const DeepCollectionEquality().equals(other._settings, _settings)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.state, state) || other.state == state)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&(identical(other.controller, controller) || other.controller == controller)&&const DeepCollectionEquality().equals(other._resources, _resources));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_settings),coordinates,state,isInMultiAction,controller);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_settings),coordinates,state,isInMultiAction,controller,const DeepCollectionEquality().hash(_resources));
 
 @override
 String toString() {
-  return 'ContextPayload(settings: $settings, coordinates: $coordinates, state: $state, isInMultiAction: $isInMultiAction, controller: $controller)';
+  return 'ContextPayload(settings: $settings, coordinates: $coordinates, state: $state, isInMultiAction: $isInMultiAction, controller: $controller, resources: $resources)';
 }
 
 
@@ -7061,7 +7069,7 @@ abstract mixin class _$ContextPayloadCopyWith<$Res> implements $ContextPayloadCo
   factory _$ContextPayloadCopyWith(_ContextPayload value, $Res Function(_ContextPayload) _then) = __$ContextPayloadCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, Object?> settings, Coordinates coordinates, int state, bool isInMultiAction, ActionType? controller
+ Map<String, Object?> settings, Coordinates coordinates, int state, bool isInMultiAction, ActionType? controller, Map<String, String> resources
 });
 
 
@@ -7078,14 +7086,15 @@ class __$ContextPayloadCopyWithImpl<$Res>
 
 /// Create a copy of ContextPayload
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? settings = null,Object? coordinates = null,Object? state = null,Object? isInMultiAction = null,Object? controller = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? settings = null,Object? coordinates = null,Object? state = null,Object? isInMultiAction = null,Object? controller = freezed,Object? resources = null,}) {
   return _then(_ContextPayload(
 settings: null == settings ? _self._settings : settings // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,coordinates: null == coordinates ? _self.coordinates : coordinates // ignore: cast_nullable_to_non_nullable
 as Coordinates,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as int,isInMultiAction: null == isInMultiAction ? _self.isInMultiAction : isInMultiAction // ignore: cast_nullable_to_non_nullable
 as bool,controller: freezed == controller ? _self.controller : controller // ignore: cast_nullable_to_non_nullable
-as ActionType?,
+as ActionType?,resources: null == resources ? _self._resources : resources // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,
   ));
 }
 

@@ -434,6 +434,7 @@ sealed class ContextPayload with _$ContextPayload {
     @Default(0) int state,
     @Default(false) bool isInMultiAction,
     ActionType? controller,
+    @Default({}) Map<String, String> resources,
   }) = _ContextPayload;
 
   factory ContextPayload.fromJson(Map<String, dynamic> json) => _$ContextPayloadFromJson(json);

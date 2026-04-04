@@ -1,4 +1,6 @@
-part of '../../../streamdeck_flutter.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'timing.freezed.dart';
 
 @freezed
 sealed class FrameTiming with _$FrameTiming {

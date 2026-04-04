@@ -20,6 +20,7 @@ final _parser = ArgParser()
         'Build mode. Profile (default) enables DevTools '
         'with release-like performance.',
   )
+  ..addOption('log-file', abbr: 'l', help: 'File path to write build logs to.')
   ..addFlag('no-restart', negatable: false, help: 'Skip restarting the Stream Deck app.')
   ..addFlag('help', abbr: 'h', negatable: false, help: 'Show this help message.');
 
@@ -33,7 +34,12 @@ Future<void> main(List<String> args) async {
 
   final assetsDir = results['assets'] as String;
   final mode = results['mode'] as String;
+  final logFilePath = results['log-file'] as String?;
   final noRestart = results.flag('no-restart');
+
+  if (logFilePath != null) {
+    _logSink = File(logFilePath).openWrite();
+  }
 
   // Must run from the Flutter project directory.
   if (!File('pubspec.yaml').existsSync()) {
@@ -117,12 +123,10 @@ Future<void> main(List<String> args) async {
   outDir.createSync(recursive: true);
 
   // Copy assets.
-  if (Directory(assetsDir).existsSync()) {
-    _run('cp', ['-R', assetsDir, '$outputDir/assets']);
-  }
+  _run('cp', ['-R', assetsDir, '$outputDir/$assetsDir']);
 
-  // Copy library layouts.
-  _copyLibraryLayouts(outputDir);
+  // Write default canvas layout.
+  _writeDefaultLayout(outputDir, assetsDir);
 
   // Copy app.
   _run('cp', [
@@ -174,7 +178,9 @@ Future<void> main(List<String> args) async {
     }
   }
 
-  stdout.writeln('Done: $outputDir');
+  _step('Done: $outputDir');
+  await _logSink?.flush();
+  await _logSink?.close();
 }
 
 String _buildProduct(String mode) => switch (mode) {
@@ -183,46 +189,48 @@ String _buildProduct(String mode) => switch (mode) {
   _ => 'Release',
 };
 
+IOSink? _logSink;
+
 void _step(String msg) {
   stdout.writeln(msg);
+  _logSink?.writeln(msg);
 }
 
 void _run(String cmd, List<String> args) {
+  _logSink?.writeln('\$ $cmd ${args.join(' ')}');
   final result = Process.runSync(cmd, args);
+  if (result.stdout case final String out when out.isNotEmpty) {
+    _logSink?.write(out);
+  }
   if (result.exitCode != 0) {
-    stderr.writeln('Command failed: $cmd ${args.join(' ')}');
+    final errMsg = 'Command failed: $cmd ${args.join(' ')}';
+    stderr.writeln(errMsg);
     stderr.write(result.stderr);
+    _logSink?.writeln(errMsg);
+    _logSink?.write(result.stderr);
+    _logSink?.flush();
     exit(result.exitCode);
   }
 }
 
-void _copyLibraryLayouts(String outputDir) {
-  // Find the streamdeck_flutter package's assets/layouts dir.
-  final packagesFile = File('.dart_tool/package_config.json');
-  if (!packagesFile.existsSync()) return;
+void _writeDefaultLayout(String outputDir, String assetsDir) {
+  final layoutsDir = Directory('$outputDir/$assetsDir/layouts');
+  layoutsDir.createSync(recursive: true);
 
-  final content = packagesFile.readAsStringSync();
-  final match = RegExp(r'"name"\s*:\s*"streamdeck_flutter"[^}]*"rootUri"\s*:\s*"([^"]+)"').firstMatch(content);
-  if (match == null) return;
-
-  var rootUri = match.group(1)!;
-  if (rootUri.startsWith('file://')) {
-    rootUri = Uri.parse(rootUri).toFilePath();
-  } else if (rootUri.startsWith('../')) {
-    rootUri = '${Directory.current.path}/$rootUri';
-  }
-
-  final layoutsDir = Directory('$rootUri/assets/layouts');
-  if (!layoutsDir.existsSync()) return;
-
-  final targetDir = Directory('$outputDir/assets/layouts');
-  targetDir.createSync(recursive: true);
-
-  for (final file in layoutsDir.listSync().whereType<File>()) {
-    final target = File('${targetDir.path}/${file.uri.pathSegments.last}');
-    if (!target.existsSync()) {
-      file.copySync(target.path);
+  final canvasFile = File('${layoutsDir.path}/canvas.json');
+  if (!canvasFile.existsSync()) {
+    canvasFile.writeAsStringSync('''{
+  "\$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
+  "id": "canvas-layout",
+  "items": [
+    {
+      "key": "canvas",
+      "type": "pixmap",
+      "rect": [0, 0, 200, 100]
     }
+  ]
+}
+''');
   }
 }
 

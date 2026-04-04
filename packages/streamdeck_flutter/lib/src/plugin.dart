@@ -1,4 +1,19 @@
-part of '../streamdeck_flutter.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:developer' as developer;
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' hide KeyDownEvent, KeyUpEvent;
+import 'package:logging/logging.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:streamdeck_client/streamdeck_client.dart';
+import 'package:streamdeck_flutter/src/binding.dart';
+import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/raster.dart';
+
+import 'frame.dart';
 
 final _logPlugin = Logger('StreamDeckPlugin');
 
@@ -136,7 +151,8 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
         // Encoder but no Encoder config was specified.
         final controllers = action['Controllers'] as List<dynamic>?;
         if (controllers != null && controllers.contains('Encoder') && !action.containsKey('Encoder')) {
-          action['Encoder'] = {'layout': 'assets/layouts/canvas.json'};
+          final assetsDir = widget.manifest.icon.split('/').first;
+          action['Encoder'] = {'layout': '$assetsDir/layouts/canvas.json'};
         }
       }
 

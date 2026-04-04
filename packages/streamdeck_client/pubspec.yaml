@@ -27,3 +27,4 @@ dev_dependencies:
   freezed: any
   json_serializable: any
   lints: any
+  test: any

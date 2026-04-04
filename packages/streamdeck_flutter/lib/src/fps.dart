@@ -1,13 +1,17 @@
-part of '../streamdeck_flutter.dart';
+import 'dart:async';
 
-class _FpsOverlay extends StatefulWidget {
-  const _FpsOverlay();
+import 'package:flutter/material.dart';
+import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/frame.dart';
+
+class FpsOverlay extends StatefulWidget {
+  const FpsOverlay({super.key});
 
   @override
-  State<_FpsOverlay> createState() => _FpsOverlayState();
+  State<FpsOverlay> createState() => _FpsOverlayState();
 }
 
-class _FpsOverlayState extends State<_FpsOverlay> with StreamDeckMixin {
+class _FpsOverlayState extends State<FpsOverlay> with StreamDeckMixin {
   StreamSubscription<ActionFrame>? _sub;
   Timer? _timer;
   int _count = 0;

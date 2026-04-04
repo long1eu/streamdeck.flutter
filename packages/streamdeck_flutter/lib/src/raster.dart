@@ -1,4 +1,14 @@
-part of '../streamdeck_flutter.dart';
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:logging/logging.dart';
+import 'package:rxdart/rxdart.dart';
+import 'package:streamdeck_client/streamdeck_client.dart';
+import 'package:streamdeck_flutter/src/frame.dart';
+import 'package:streamdeck_flutter/src/timing.dart';
 
 final _logRaster = Logger('Raster');
 

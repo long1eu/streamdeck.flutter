@@ -11,6 +11,10 @@ import 'package:streamdeck_client/src/protocol.dart';
 
 final _logClient = Logger('Client');
 
+final _contextMissingError = ArgumentError(
+  'This method requires a context — pass one explicitly or use a scoped client',
+);
+
 /// Connection state of the Stream Deck WebSocket.
 enum Connection { disconnected, connecting, connected, reconnecting, failed }
 
@@ -101,7 +105,13 @@ class Client {
   final _eventsCache = <String, Stream<CommonReceivedEvent>>{};
 
   /// Returns received events filtered for a specific action context ID.
-  Stream<CommonReceivedEvent> eventsFor(String context) {
+  Stream<CommonReceivedEvent> eventsFor([String? context]) {
+    context ??= this.context;
+    if (context == null) {
+      _logClient.warning('eventsFor() called without context and no default context set');
+      return const Stream.empty();
+    }
+
     return _eventsCache.putIfAbsent(context, () {
       _logClient.fine('Creating event stream for context: $context');
       return _events.stream.whereType<CommonReceivedEvent>().where((event) => event.context == context).doOnDone(() {
@@ -248,10 +258,17 @@ class Client {
     _send({'event': 'setResources', 'context': context, 'payload': resources});
   }
 
-  /// Requests the current settings for an action. The response arrives
-  /// as a [DidReceiveSettingsEvent] on the [events] stream.
-  void getSettings([String? context]) {
+  /// Requests the current settings for an action and waits for the
+  /// response. Returns the [DidReceiveSettingsEvent] containing the
+  /// settings payload.
+  Future<DidReceiveSettingsEvent> getSettings([String? context]) {
+    context ??= this.context;
+    if (context == null) {
+      return Future.error(_contextMissingError);
+    }
+    final result = eventsFor(context).whereType<DidReceiveSettingsEvent>().first;
     _send({'event': 'getSettings', 'context': context});
+    return result;
   }
 
   /// Persists global [settings] shared across all actions of this plugin.
@@ -259,10 +276,38 @@ class Client {
     _send({'event': 'setGlobalSettings', 'context': context, 'payload': settings});
   }
 
-  /// Requests global settings. The response arrives as a
-  /// [DidReceiveGlobalSettingsEvent] on the [events] stream.
-  void getGlobalSettings([String? context]) {
+  /// Requests global settings and waits for the response.
+  Future<DidReceiveGlobalSettingsEvent> getGlobalSettings([String? context]) {
+    context ??= this.context;
+    if (context == null) {
+      return Future.error(_contextMissingError);
+    }
+    final result = eventsFor(context).whereType<DidReceiveGlobalSettingsEvent>().first;
     _send({'event': 'getGlobalSettings', 'context': context});
+    return result;
+  }
+
+  /// Requests the resource overrides for an action and waits for the
+  /// response.
+  Future<DidReceiveResourcesEvent> getResources([String? context]) {
+    context ??= this.context;
+    if (context == null) {
+      return Future.error(_contextMissingError);
+    }
+    final result = eventsFor(context).whereType<DidReceiveResourcesEvent>().first;
+    _send({'event': 'getResources', 'context': context});
+    return result;
+  }
+
+  /// Requests the plugin secrets and waits for the response.
+  Future<DidReceiveSecretsEvent> getSecrets([String? context]) {
+    context ??= this.context;
+    if (context == null) {
+      return Future.error(_contextMissingError);
+    }
+    final result = eventsFor(context).whereType<DidReceiveSecretsEvent>().first;
+    _send({'event': 'getSecrets', 'context': context});
+    return result;
   }
 
   /// Opens [url] in the user's default browser.
@@ -284,21 +329,22 @@ class Client {
   /// Switches the Stream Deck [device] to a pre-defined [profile].
   /// Pass `null` for [profile] to switch back to the previous profile.
   void switchToProfile({String? context, required String device, String? profile, int? page}) {
-    final payload = <String, Object?>{};
-    if (profile != null) payload['profile'] = profile;
-    if (page != null) payload['page'] = page;
-    _send({'event': 'switchToProfile', 'context': context, 'device': device, 'payload': payload});
+    _send({
+      'event': 'switchToProfile',
+      'context': context,
+      'device': device,
+      'payload': {'profile': ?profile, 'page': ?page},
+    });
   }
 
   /// Updates the encoder's trigger description labels shown in the
   /// Stream Deck UI (rotate, push, touch, longTouch).
   void setTriggerDescription({String? context, String? rotate, String? push, String? touch, String? longTouch}) {
-    final payload = <String, Object?>{};
-    if (rotate != null) payload['rotate'] = rotate;
-    if (push != null) payload['push'] = push;
-    if (touch != null) payload['touch'] = touch;
-    if (longTouch != null) payload['longTouch'] = longTouch;
-    _send({'event': 'setTriggerDescription', 'context': context, 'payload': payload});
+    _send({
+      'event': 'setTriggerDescription',
+      'context': context,
+      'payload': <String, Object?>{'rotate': ?rotate, 'push': ?push, 'touch': ?touch, 'longTouch': ?longTouch},
+    });
   }
 
   /// Sends a custom [payload] to the property inspector for the action.
@@ -314,7 +360,7 @@ class Client {
       final event = _parseEvent(data);
       if (event == null) return;
 
-      switch (data['event']) {
+      switch (event.event) {
         case 'willAppear':
           _handleWillAppear(event as ActionInfo);
         case 'willDisappear':
@@ -329,7 +375,7 @@ class Client {
           _handleDeviceDisconnect(data);
       }
 
-      _logClient.fine('event(${data['event']}): ${jsonEncode(event.toJson())}');
+      _logClient.fine('event(${event.event}): ${jsonEncode(event.toJson())}');
       _events.add(event);
     } on Object catch (error, stackTrace) {
       _logClient.warning('Failed to parse SD message: ', error, stackTrace);
@@ -447,10 +493,8 @@ class Client {
     _logClient.info('Disconnected from Stream Deck');
     _socket = null;
     _eventsCache.clear();
-    if (!_disposed) {
-      _actions.add({});
-    }
-
+    if (_disposed) return;
+    _actions.add({});
     _connection.value = Connection.disconnected;
     if (_shouldReconnect) {
       _scheduleReconnect();
@@ -510,7 +554,7 @@ class _ScopedClient extends Client {
   Map<String, DeviceData> get devicesValue => _parent.devicesValue;
 
   @override
-  Stream<CommonReceivedEvent> eventsFor(String context) => _parent.eventsFor(context);
+  Stream<CommonReceivedEvent> eventsFor([String? context]) => _parent.eventsFor(context);
 
   @override
   bool get isConnected => _parent.isConnected;

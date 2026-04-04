@@ -1,4 +1,10 @@
-part of '../../streamdeck_flutter.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:streamdeck_client/streamdeck_client.dart';
+import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/dial.dart';
+import 'package:streamdeck_flutter/src/keypad.dart';
 
 class StreamDeckAction extends StatefulWidget {
   const StreamDeckAction({
