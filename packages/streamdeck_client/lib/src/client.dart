@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/src/connection.dart';
+import 'package:streamdeck_client/src/layout.dart';
 import 'package:streamdeck_client/src/protocol.dart';
 
 final _logClient = Logger('Client');
@@ -101,6 +102,88 @@ class Client {
 
   /// Current devices map (synchronous read).
   Map<String, DeviceData> get devicesValue => _devices.value;
+
+  /// Full grid of actions per device, including empty placeholders for
+  /// unfilled slots. Emits whenever actions or devices change.
+  ///
+  /// Each device's list contains an [ActionInfo] for every key and
+  /// encoder position. Real actions (from `willAppear`) are placed at
+  /// their coordinates; empty slots get a placeholder with an empty
+  /// `action` field and a synthetic context ID.
+  Stream<Map<String, List<ActionInfo>>> get grid {
+    return Rx.combineLatest2(_actions.stream, _devices.stream, _buildGrid);
+  }
+
+  /// Current grid (synchronous read).
+  Map<String, List<ActionInfo>> get gridValue => _buildGrid(_actions.value, _devices.value);
+
+  static Map<String, List<ActionInfo>> _buildGrid(Map<String, ActionInfo> actions, Map<String, DeviceData> devices) {
+    final byDevice = <String, List<ActionInfo>>{};
+    for (final action in actions.values) {
+      byDevice.putIfAbsent(action.device, () => []).add(action);
+    }
+
+    final grid = <String, List<ActionInfo>>{};
+    for (final entry in devices.entries) {
+      final deviceId = entry.key;
+      final device = entry.value;
+      final layout = Layout.forDevice(device.type);
+      final deviceActions = byDevice[deviceId] ?? [];
+      final slots = <ActionInfo>[];
+
+      // Key slots — always use device-reported size since it reflects
+      // the actual grid the user configured (e.g. Mobile is 3x2, not 8x8).
+      final cols = device.size.columns;
+      final rows = device.size.rows;
+      for (var row = 0; row < rows; row++) {
+        for (var col = 0; col < cols; col++) {
+          final existing = deviceActions.cast<ActionInfo?>().firstWhere(
+            (a) =>
+                a!.payload.controller != ActionType.encoder &&
+                a.payload.coordinates.column == col &&
+                a.payload.coordinates.row == row,
+            orElse: () => null,
+          );
+          slots.add(
+            existing ??
+                ActionInfo(
+                  action: '',
+                  context: '_empty_${deviceId}_keypad_${col}_$row',
+                  device: deviceId,
+                  payload: ContextPayload(
+                    coordinates: Coordinates(column: col, row: row),
+                    controller: ActionType.keypad,
+                  ),
+                ),
+          );
+        }
+      }
+
+      // Encoder slots.
+      final encoderCols = layout?.encoderCols ?? 0;
+      for (var col = 0; col < encoderCols; col++) {
+        final existing = deviceActions.cast<ActionInfo?>().firstWhere(
+          (a) => a!.payload.controller == ActionType.encoder && a.payload.coordinates.column == col,
+          orElse: () => null,
+        );
+        slots.add(
+          existing ??
+              ActionInfo(
+                action: '',
+                context: '_empty_${deviceId}_encoder_${col}_0',
+                device: deviceId,
+                payload: ContextPayload(
+                  coordinates: Coordinates(column: col, row: 0),
+                  controller: ActionType.encoder,
+                ),
+              ),
+        );
+      }
+
+      grid[deviceId] = slots;
+    }
+    return grid;
+  }
 
   final _eventsCache = <String, Stream<CommonReceivedEvent>>{};
 
@@ -444,13 +527,15 @@ class Client {
   void _handleWillAppear(ActionInfo event) {
     if (_disposed) return;
     _actions.add({..._actions.value, event.context: event});
-    _logClient.info('Action appeared: ${event.action} type=${event.payload.controller?.name} context=${event.context}');
+    _logClient.info(
+      'Action appeared: ${event.action} type: ${event.payload.controller?.name} context: ${event.context}',
+    );
   }
 
   void _handleWillDisappear(WillDisappearEvent event) {
     if (_disposed) return;
     _actions.add({..._actions.value}..remove(event.context));
-    _logClient.info('Action disappeared: context=${event.context}');
+    _logClient.info('Action disappeared: context: ${event.context}');
   }
 
   void _handleStateChange(KeyUpEvent event) {
@@ -468,7 +553,7 @@ class Client {
     final action = _actions.value[event.context];
     if (action == null) return;
     _actions.add({..._actions.value, event.context: action.copyWith.payload(settings: event.payload.settings)});
-    _logClient.info('Settings updated: ${event.action} context=${event.context}');
+    _logClient.info('Settings updated: ${event.action} context: ${event.context}');
   }
 
   void _handleDeviceConnect(Map<String, dynamic> json) {
@@ -554,7 +639,7 @@ class _ScopedClient extends Client {
   Map<String, DeviceData> get devicesValue => _parent.devicesValue;
 
   @override
-  Stream<CommonReceivedEvent> eventsFor([String? context]) => _parent.eventsFor(context);
+  Stream<CommonReceivedEvent> eventsFor([String? context]) => _parent.eventsFor(context ?? this.context);
 
   @override
   bool get isConnected => _parent.isConnected;
