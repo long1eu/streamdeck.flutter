@@ -19,17 +19,25 @@ class Dial extends StatefulWidget {
 class _DialState extends State<Dial> with StreamDeckActionRegistrationMixin, StreamDeckMixin {
   final CompositeSubscription _subs = CompositeSubscription();
 
-  @override
-  void initState() {
-    super.initState();
+  bool _layoutSet = false;
 
-    client
-        .eventsFor()
-        .whereType<ActionInfo>()
-        .where((_) => mounted)
-        .take(1)
-        .listen((_) => client.setFeedbackLayout(layout: 'res/layouts/canvas.json'))
-        .addTo(_subs);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!_layoutSet) {
+      _layoutSet = true;
+      final action = StreamDeck.actionOf(context);
+      if (action != null) {
+        client
+            .eventsFor(action.context)
+            .whereType<ActionInfo>()
+            .where((_) => mounted)
+            .take(1)
+            .listen((_) => client.setFeedbackLayout(layout: 'res/layouts/canvas.json'))
+            .addTo(_subs);
+      }
+    }
   }
 
   @override
@@ -49,29 +57,20 @@ class _DialState extends State<Dial> with StreamDeckActionRegistrationMixin, Str
     final layout = StreamDeck.layoutOf(context);
     final action = StreamDeck.actionOf(context)!;
 
-    final col = action.payload.coordinates.column;
-    final keysHeight =
-        layout.keyMarginTop + layout.keyRows * layout.keySize + (layout.keyRows - 1) * layout.keyGap + layout.keyGap;
-    return Positioned(
-      left: layout.keyMarginLeft + col * layout.touchSlotWidth,
-      top: keysHeight,
-      width: layout.touchSlotWidth,
-      height: layout.touchHeight,
-      child: Container(
-        decoration: BoxDecoration(border: Border.all(color: Colors.white24, width: 2)),
-        clipBehavior: Clip.hardEdge,
-        child: MediaQuery(
-          data: MediaQuery.of(context).copyWith(size: Size(layout.touchSlotWidth, layout.touchHeight)),
-          child: RepaintBoundary(
-            key: boundaryKey,
-            child: DefaultTextStyle(
-              style: TextStyle(color: action.payload.state == 0 ? Colors.green : Colors.red),
-              child: Stack(
-                children: [
-                  Positioned.fill(child: widget.child),
-                  if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
-                ],
-              ),
+    return Container(
+      decoration: BoxDecoration(border: Border.all(color: Colors.white24, width: 2)),
+      clipBehavior: Clip.hardEdge,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(size: Size(layout.touchSlotWidth, layout.touchHeight)),
+        child: RepaintBoundary(
+          key: boundaryKey,
+          child: DefaultTextStyle(
+            style: TextStyle(color: action.payload.state == 0 ? Colors.green : Colors.red),
+            child: Stack(
+              children: [
+                Positioned.fill(child: widget.child),
+                if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
+              ],
             ),
           ),
         ),

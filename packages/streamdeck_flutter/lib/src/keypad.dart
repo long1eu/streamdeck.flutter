@@ -24,30 +24,21 @@ class _KeypadState extends State<Keypad> with StreamDeckActionRegistrationMixin 
   @override
   Widget build(BuildContext context) {
     final layout = StreamDeck.layoutOf(context);
-    final action = StreamDeck.actionOf(context)!;
-    final col = action.payload.coordinates.column;
-    final row = action.payload.coordinates.row;
-    return Positioned(
-      left: layout.keyMarginLeft + col * (layout.keySize + layout.keyGap),
-      top: layout.keyMarginTop + row * (layout.keySize + layout.keyGap),
-      width: layout.keySize,
-      height: layout.keySize,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.white24, width: 2),
-          borderRadius: BorderRadius.circular(layout.keyBorderRadius),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: MediaQuery(
-          data: MediaQuery.of(context).copyWith(size: Size(layout.keySize, layout.keySize)),
-          child: RepaintBoundary(
-            key: boundaryKey,
-            child: Stack(
-              children: [
-                Positioned.fill(child: widget.child),
-                if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
-              ],
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.white24, width: 2),
+        borderRadius: BorderRadius.circular(layout.keyBorderRadius),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(size: Size(layout.keySize, layout.keySize)),
+        child: RepaintBoundary(
+          key: boundaryKey,
+          child: Stack(
+            children: [
+              Positioned.fill(child: widget.child),
+              if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
+            ],
           ),
         ),
       ),

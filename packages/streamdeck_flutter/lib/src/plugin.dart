@@ -11,6 +11,8 @@ import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
 import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/dial.dart';
+import 'package:streamdeck_flutter/src/keypad.dart';
 import 'package:streamdeck_flutter/src/raster.dart';
 
 import 'frame.dart';
@@ -211,7 +213,6 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   WidgetBuilder? _builderFor(ActionInfo info) {
     for (final action in widget.manifest.actions) {
       if ('${widget.manifest.uuid}.${action.id}' == info.action) {
-        // Check for a state-specific builder first.
         if (info.payload.state < action.states.length) {
           final stateBuilder = action.states[info.payload.state].builder;
           if (stateBuilder != null) return stateBuilder as WidgetBuilder;
@@ -243,29 +244,21 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
         style: const TextStyle(color: Colors.white, fontSize: 14, decoration: TextDecoration.none),
         child: StreamBuilder(
           stream: Rx.combineLatest2(
-            _client.actions,
             _client.devices,
-            (Map<String, ActionInfo> a, Map<String, DeviceData> d) => (a, d),
+            _client.grid,
+            (Map<String, DeviceData> d, Map<String, List<ActionInfo>> g) => (d, g),
           ),
-          initialData: (const <String, ActionInfo>{}, const <String, DeviceData>{}),
+          initialData: (const <String, DeviceData>{}, const <String, List<ActionInfo>>{}),
           builder: (context, snapshot) {
-            final (actions, deviceTypes) = snapshot.data!;
+            final (devices, grid) = snapshot.data!;
 
-            // Group actions by device.
-            final byDevice = <String, List<ActionInfo>>{};
-            for (final action in actions.values) {
-              byDevice.putIfAbsent(action.device, () => []).add(action);
-            }
-
-            // Build a section per device in registration order.
             final sections = <Widget>[];
             double maxWidth = 0;
             double totalHeight = 0;
 
-            for (final deviceId in deviceTypes.keys) {
-              final deviceActions = byDevice[deviceId];
-              if (deviceActions == null || deviceActions.isEmpty) continue;
-              final device = deviceTypes[deviceId]!;
+            for (final entry in grid.entries) {
+              final actions = entry.value;
+              final device = devices[entry.key]!;
               final layout = _layoutFor(device);
               if (layout == null) continue;
 
@@ -294,24 +287,24 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                           style: const TextStyle(color: Colors.white54, fontSize: 11),
                         ),
                       ),
+                      const Divider(color: Colors.white54),
                       SizedBox(
                         width: layout.packedWidth,
                         height: layout.packedHeight,
                         child: ColoredBox(
                           color: Colors.black,
-                          child: Stack(
+                          child: CustomMultiChildLayout(
+                            delegate: _DeviceGridDelegate(layout, actions),
                             children: [
-                              for (final action in deviceActions)
-                                StreamDeck(
-                                  action: action,
-                                  raster: _raster,
-                                  layout: layout,
-                                  client: _client,
-                                  child: Builder(
-                                    builder: (context) {
-                                      return _builderFor(action)?.call(context) ??
-                                          SizedBox(child: Text('No builder: ${action.action}'));
-                                    },
+                              for (final action in actions)
+                                LayoutId(
+                                  id: action.context,
+                                  child: _DeviceSlot(
+                                    action: action,
+                                    raster: _raster,
+                                    layout: layout,
+                                    client: _client,
+                                    builder: _builderFor(action),
                                   ),
                                 ),
                             ],
@@ -336,6 +329,81 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _DeviceGridDelegate extends MultiChildLayoutDelegate {
+  _DeviceGridDelegate(this.layout, this.actions);
+
+  final Layout layout;
+  final List<ActionInfo> actions;
+
+  @override
+  void performLayout(Size size) {
+    for (final action in actions) {
+      final id = action.context;
+      if (!hasChild(id)) continue;
+
+      final col = action.payload.coordinates.column;
+      final row = action.payload.coordinates.row;
+
+      if (action.payload.controller == ActionType.encoder) {
+        final w = layout.touchSlotWidth;
+        final h = layout.touchHeight;
+        layoutChild(id, BoxConstraints.tight(Size(w, h)));
+        final keysH =
+            layout.keyMarginTop +
+            layout.keyRows * layout.keySize +
+            (layout.keyRows - 1) * layout.keyGap +
+            layout.keyGap;
+        positionChild(id, Offset(layout.keyMarginLeft + col * w, keysH));
+      } else {
+        final s = layout.keySize;
+        layoutChild(id, BoxConstraints.tight(Size(s, s)));
+        positionChild(
+          id,
+          Offset(layout.keyMarginLeft + col * (s + layout.keyGap), layout.keyMarginTop + row * (s + layout.keyGap)),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRelayout(_DeviceGridDelegate oldDelegate) {
+    return layout != oldDelegate.layout || actions != oldDelegate.actions;
+  }
+}
+
+class _DeviceSlot extends StatelessWidget {
+  const _DeviceSlot({
+    required this.action,
+    required this.raster,
+    required this.layout,
+    required this.client,
+    this.builder,
+  });
+
+  final ActionInfo action;
+  final Raster raster;
+  final Layout layout;
+  final Client client;
+  final WidgetBuilder? builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = builder != null
+        ? Builder(builder: builder!)
+        : const ColoredBox(color: Colors.white12, child: Center());
+
+    return StreamDeck(
+      action: action,
+      raster: raster,
+      layout: layout,
+      client: client,
+      child: action.payload.controller == ActionType.encoder
+          ? Dial(animating: builder != null, child: child)
+          : Keypad(animating: builder != null, child: child),
     );
   }
 }
