@@ -6,6 +6,22 @@ the Stream Deck are injected back into Flutter's gesture system.
 
 Target device: **Stream Deck +** (4x2 keys at 144x144px, 4 encoder slots with 200x100px touchscreen strips).
 
+## Requirements
+
+**macOS App Sandbox must be disabled.** The plugin connects to the Stream Deck app via a local WebSocket, which is blocked by the default sandbox. Disable it in your `macos/Runner/DebugProfile.entitlements` and `macos/Runner/Release.entitlements`:
+
+```xml
+<key>com.apple.security.app-sandbox</key>
+<false/>
+```
+
+Or, if you prefer to keep the sandbox enabled, add the network client entitlement:
+
+```xml
+<key>com.apple.security.network.client</key>
+<true/>
+```
+
 ## Quick Start
 
 ### 1. Add the dependency

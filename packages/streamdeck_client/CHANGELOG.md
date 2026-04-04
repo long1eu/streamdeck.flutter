@@ -1,3 +1,8 @@
+## 0.1.1
+
+- Flatten directory structure and regenerate freezed outputs.
+- Format all code to 120-char line width.
+
 ## 0.1.0
 
 - Initial release.

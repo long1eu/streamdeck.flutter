@@ -1,3 +1,10 @@
+## 0.1.1
+
+- Flatten directory structure: move action/model files into `lib/src/`.
+- Consolidate analysis_options.yaml to workspace root.
+- Regenerate freezed outputs and format all code.
+- Add macOS plugin class for Flutter plugin registration.
+
 ## 0.1.0
 
 - Initial release.
