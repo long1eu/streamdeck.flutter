@@ -45,38 +45,37 @@ class _HelloWorldActionState extends State<HelloWorldAction> with StreamDeckMixi
         setState(() => _count = 0);
         _save();
       },
-      keypadChild: Container(
-        color: Colors.black,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$_count',
-                style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              const Text('taps', style: TextStyle(color: Colors.white54, fontSize: 12)),
-            ],
+      builder: (context) {
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        return Container(
+          color: Colors.black,
+          child: Center(
+            child: isEncoder
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$_count',
+                        style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text('taps', style: TextStyle(color: Colors.white54, fontSize: 14)),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$_count',
+                        style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text('taps', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    ],
+                  ),
           ),
-        ),
-      ),
-      encoderChild: Container(
-        color: Colors.black,
-        child: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '$_count',
-                style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(width: 8),
-              const Text('taps', style: TextStyle(color: Colors.white54, fontSize: 14)),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

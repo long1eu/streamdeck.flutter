@@ -139,23 +139,6 @@ sealed class DialRotateEvent with _$DialRotateEvent implements CommonReceivedEve
 }
 
 @freezed
-sealed class DialPressEvent with _$DialPressEvent implements CommonReceivedEvent {
-  const factory DialPressEvent({
-    required String action,
-    required String context,
-    required String device,
-    required DialPressPayload payload,
-  }) = _DialPressEvent;
-
-  const DialPressEvent._();
-
-  factory DialPressEvent.fromJson(Map<String, dynamic> json) => _$DialPressEventFromJson(json);
-
-  @override
-  String get event => 'dialPress';
-}
-
-@freezed
 sealed class DialDownEvent with _$DialDownEvent implements CommonReceivedEvent {
   const factory DialDownEvent({
     required String action,

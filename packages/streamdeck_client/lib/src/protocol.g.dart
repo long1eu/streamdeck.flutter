@@ -90,20 +90,6 @@ Map<String, dynamic> _$DialRotateEventToJson(_DialRotateEvent instance) => <Stri
   'payload': instance.payload,
 };
 
-_DialPressEvent _$DialPressEventFromJson(Map<String, dynamic> json) => _DialPressEvent(
-  action: json['action'] as String,
-  context: json['context'] as String,
-  device: json['device'] as String,
-  payload: DialPressPayload.fromJson(json['payload'] as Map<String, dynamic>),
-);
-
-Map<String, dynamic> _$DialPressEventToJson(_DialPressEvent instance) => <String, dynamic>{
-  'action': instance.action,
-  'context': instance.context,
-  'device': instance.device,
-  'payload': instance.payload,
-};
-
 _DialDownEvent _$DialDownEventFromJson(Map<String, dynamic> json) => _DialDownEvent(
   action: json['action'] as String,
   context: json['context'] as String,

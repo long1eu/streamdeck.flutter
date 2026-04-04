@@ -110,8 +110,7 @@ class _AnimationKeyState extends State<AnimationKey> with StreamDeckMixin {
       onDialDown: _cycleAnimation,
       onTouchTap: (_) => _cycleAnimation(),
       onDialRotate: _onDialRotate,
-      keypadChild: anim,
-      encoderChild: anim,
+      builder: (_) => anim,
     );
   }
 }

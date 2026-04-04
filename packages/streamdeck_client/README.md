@@ -52,8 +52,11 @@ void main(List<String> args) async {
       case DialRotateEvent(:final payload):
         print('dialRotate: ${payload.ticks} ticks');
 
-      case DialPressEvent(:final payload):
-        print('dialPress: pressed=${payload.pressed}');
+      case DialDownEvent():
+        print('dialDown');
+
+      case DialUpEvent():
+        print('dialUp');
 
       case TouchTapEvent(:final payload):
         print('touchTap: pos=${payload.tapPos}');

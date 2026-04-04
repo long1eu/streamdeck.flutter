@@ -50,24 +50,24 @@ class _DialDrivenAnimationState extends State<DialDrivenAnimation> with SingleTi
   Widget build(BuildContext context) {
     return StreamDeckAction(
       animating: true,
-      keypadChild: GestureDetector(
-        onTap: _toggleAutoPlay,
-        child: _AnimationCanvas(progress: _progress, color: widget.color, autoPlay: _autoPlay),
-      ),
-      encoderChild: Listener(
-        onPointerSignal: (event) {
-          if (event is PointerScrollEvent) {
-            setState(() {
-              _progress = (_progress + event.scrollDelta.dy / 400) % 1.0;
-              if (_progress < 0) _progress += 1.0;
-            });
-          }
-        },
-        child: GestureDetector(
-          onTap: _toggleAutoPlay,
-          child: _AnimationCanvas(progress: _progress, color: widget.color, autoPlay: _autoPlay),
-        ),
-      ),
+      builder: (context) {
+        final canvas = _AnimationCanvas(progress: _progress, color: widget.color, autoPlay: _autoPlay);
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        if (isEncoder) {
+          return Listener(
+            onPointerSignal: (event) {
+              if (event is PointerScrollEvent) {
+                setState(() {
+                  _progress = (_progress + event.scrollDelta.dy / 400) % 1.0;
+                  if (_progress < 0) _progress += 1.0;
+                });
+              }
+            },
+            child: GestureDetector(onTap: _toggleAutoPlay, child: canvas),
+          );
+        }
+        return GestureDetector(onTap: _toggleAutoPlay, child: canvas);
+      },
     );
   }
 }

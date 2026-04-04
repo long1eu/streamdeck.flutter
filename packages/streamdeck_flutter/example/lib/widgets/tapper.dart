@@ -272,22 +272,27 @@ class _TapperActionState extends State<TapperAction> with StreamDeckMixin {
       onTouchTap: (_) {
         _saveSettings(_settings.copyWith(display: _settings.display.next));
       },
-      keypadChild: _TapperKeyFill(
-        settings: _settings,
-        keyDisplay: _keyDisplay,
-        hasError: _hasError,
-        isStale: _isStale,
-        isLoading: _isLoading,
-      ),
-      encoderChild: _TapperDialFill(
-        settings: _settings,
-        isLoading: _isLoading,
-        isAdjusting: _isAdjusting,
-        hasError: _hasError,
-        isStale: _isStale,
-        pendingConfirm: _pendingConfirm,
-        queuedDoses: _queuedDoses,
-      ),
+      builder: (context) {
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        if (isEncoder) {
+          return _TapperDialFill(
+            settings: _settings,
+            isLoading: _isLoading,
+            isAdjusting: _isAdjusting,
+            hasError: _hasError,
+            isStale: _isStale,
+            pendingConfirm: _pendingConfirm,
+            queuedDoses: _queuedDoses,
+          );
+        }
+        return _TapperKeyFill(
+          settings: _settings,
+          keyDisplay: _keyDisplay,
+          hasError: _hasError,
+          isStale: _isStale,
+          isLoading: _isLoading,
+        );
+      },
     );
   }
 }

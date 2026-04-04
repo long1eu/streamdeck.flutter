@@ -129,7 +129,7 @@ void main() {
           raster: raster,
           action: action,
           child: Keypad(
-            child: GestureDetector(
+            builder: (_) => GestureDetector(
               onTap: () => tapped = true,
               child: const ColoredBox(color: Colors.red),
             ),
@@ -162,7 +162,7 @@ void main() {
           action: action,
           child: Dial(
             animating: false,
-            child: GestureDetector(
+            builder: (_) => GestureDetector(
               onTap: () => tapped = true,
               child: const ColoredBox(color: Colors.blue),
             ),
@@ -189,7 +189,7 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('DialPressEvent triggers GestureDetector onTap', (tester) async {
+    testWidgets('DialDownEvent triggers GestureDetector onTap', (tester) async {
       var tapped = false;
       final action = _encoderAction('ctx_dial_tap', col: 0);
 
@@ -200,7 +200,7 @@ void main() {
           action: action,
           child: Dial(
             animating: false,
-            child: GestureDetector(
+            builder: (_) => GestureDetector(
               onTap: () => tapped = true,
               child: const ColoredBox(color: Colors.green),
             ),
@@ -210,7 +210,7 @@ void main() {
       await tester.pump();
 
       eventSubject.add(
-        DialPressEvent(
+        DialDownEvent(
           action: 'com.test',
           context: 'ctx_dial_tap',
           device: 'd1',
@@ -232,7 +232,7 @@ void main() {
           raster: raster,
           action: action,
           child: Keypad(
-            child: GestureDetector(
+            builder: (_) => GestureDetector(
               onTap: () => tapCount++,
               child: const ColoredBox(color: Colors.red),
             ),
@@ -287,7 +287,7 @@ void main() {
           action: action,
           child: Dial(
             animating: false,
-            child: Listener(
+            builder: (_) => Listener(
               onPointerSignal: (event) {
                 if (event is PointerScrollEvent) {
                   receivedScroll = event;
@@ -330,7 +330,7 @@ void main() {
           action: action,
           child: Dial(
             animating: false,
-            child: Listener(
+            builder: (_) => Listener(
               onPointerSignal: (event) {
                 if (event is PointerScrollEvent) {
                   receivedScroll = event;
@@ -373,7 +373,7 @@ void main() {
           action: action,
           child: Dial(
             animating: false,
-            child: Listener(
+            builder: (_) => Listener(
               onPointerSignal: (event) {
                 if (event is PointerScrollEvent) {
                   scrollDeltas.add(event.scrollDelta.dy);
@@ -430,7 +430,7 @@ void main() {
           action: action,
           child: Dial(
             animating: false,
-            child: ListView.builder(
+            builder: (_) => ListView.builder(
               controller: scrollController,
               itemCount: 50,
               itemExtent: 30,
@@ -492,7 +492,7 @@ void main() {
           client: client,
           raster: raster,
           action: action,
-          child: Keypad(child: const SizedBox()),
+          child: Keypad(builder: (_) => const SizedBox()),
         ),
       );
       await tester.pump();

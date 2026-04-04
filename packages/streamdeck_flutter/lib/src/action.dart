@@ -17,23 +17,18 @@ class StreamDeckAction extends StatefulWidget {
     this.onDialUp,
     this.onTouchTap,
     this.onSettings,
-    this.keypadChild,
-    this.encoderChild,
-  }) : assert(
-         keypadChild != null || encoderChild != null,
-         'At least one of keypadChild or encoderChild must be provided',
-       );
+    required this.builder,
+  });
 
   final bool animating;
   final VoidCallback? onKeyDown;
   final VoidCallback? onKeyUp;
-  final void Function(int ticks)? onDialRotate;
+  final ValueChanged<int>? onDialRotate;
   final VoidCallback? onDialDown;
   final VoidCallback? onDialUp;
-  final void Function(Offset position)? onTouchTap;
+  final ValueChanged<Offset>? onTouchTap;
   final ValueChanged<Map<String, dynamic>>? onSettings;
-  final Widget? keypadChild;
-  final Widget? encoderChild;
+  final WidgetBuilder builder;
 
   @override
   State<StreamDeckAction> createState() => _StreamDeckActionState();
@@ -58,12 +53,10 @@ class _StreamDeckActionState extends State<StreamDeckAction> with StreamDeckMixi
         widget.onKeyUp?.call();
       case DialRotateEvent():
         widget.onDialRotate?.call(event.payload.ticks);
-      case DialPressEvent():
-        if (event.payload.pressed) {
-          widget.onDialDown?.call();
-        } else {
-          widget.onDialUp?.call();
-        }
+      case DialDownEvent():
+        widget.onDialDown?.call();
+      case DialUpEvent():
+        widget.onDialUp?.call();
       case TouchTapEvent():
         widget.onTouchTap?.call(Offset(event.payload.tapPos[0].toDouble(), event.payload.tapPos[1].toDouble()));
       case ActionInfo():
@@ -86,17 +79,9 @@ class _StreamDeckActionState extends State<StreamDeckAction> with StreamDeckMixi
     final action = StreamDeck.actionOf(context)!;
 
     if (action.payload.controller == ActionType.encoder) {
-      return Dial(
-        key: ValueKey(action.context),
-        animating: widget.animating,
-        child: widget.encoderChild ?? widget.keypadChild!,
-      );
+      return Dial(key: ValueKey(action.context), animating: widget.animating, builder: widget.builder);
     }
 
-    return Keypad(
-      key: ValueKey(action.context),
-      animating: widget.animating,
-      child: widget.keypadChild ?? widget.encoderChild!,
-    );
+    return Keypad(key: ValueKey(action.context), animating: widget.animating, builder: widget.builder);
   }
 }

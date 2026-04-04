@@ -390,20 +390,26 @@ class _DeviceSlot extends StatelessWidget {
   final Client client;
   final WidgetBuilder? builder;
 
+  Widget _placeholder({required WidgetBuilder builder}) {
+    if (action.payload.controller == .encoder) {
+      return Dial(animating: false, builder: builder);
+    } else {
+      return Keypad(animating: false, builder: builder);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final child = builder != null
-        ? Builder(builder: builder!)
-        : const ColoredBox(color: Colors.white12, child: Center());
-
     return StreamDeck(
       action: action,
       raster: raster,
       layout: layout,
       client: client,
-      child: action.payload.controller == ActionType.encoder
-          ? Dial(animating: builder != null, child: child)
-          : Keypad(animating: builder != null, child: child),
+      child: builder != null
+          ? Builder(builder: builder!)
+          : _placeholder(
+              builder: (context) => ColoredBox(color: Colors.white12, child: Center()),
+            ),
     );
   }
 }

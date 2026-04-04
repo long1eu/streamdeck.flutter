@@ -45,7 +45,16 @@ enum Connection { disconnected, connecting, connected, reconnecting, failed }
 /// connected devices via [devices]. On disconnect, it reconnects with
 /// exponential backoff up to [maxReconnectAttempts].
 class Client {
-  Client(this.info, {this.maxReconnectAttempts = 10, this.context});
+  factory Client(ConnectionInfo info, {int maxReconnectAttempts = 10, String? context}) {
+    if (context != null) {
+      return Client._(info, maxReconnectAttempts: maxReconnectAttempts, context: context);
+    }
+    return _cache.putIfAbsent(info.port, () => Client._(info, maxReconnectAttempts: maxReconnectAttempts));
+  }
+
+  Client._(this.info, {this.maxReconnectAttempts = 10, this.context});
+
+  static final _cache = <int, Client>{};
 
   /// Connection parameters received from the Stream Deck app at launch.
   final ConnectionInfo info;
@@ -360,12 +369,8 @@ class Client {
   }
 
   /// Requests global settings and waits for the response.
-  Future<DidReceiveGlobalSettingsEvent> getGlobalSettings([String? context]) {
-    context ??= this.context;
-    if (context == null) {
-      return Future.error(_contextMissingError);
-    }
-    final result = eventsFor(context).whereType<DidReceiveGlobalSettingsEvent>().first;
+  Future<DidReceiveGlobalSettingsEvent> getGlobalSettings() {
+    final result = events.whereType<DidReceiveGlobalSettingsEvent>().first;
     _send({'event': 'getGlobalSettings', 'context': context});
     return result;
   }
@@ -484,7 +489,6 @@ class Client {
       'willAppear' => ActionInfo.fromJson(json),
       'willDisappear' => WillDisappearEvent.fromJson(json),
       'touchTap' => TouchTapEvent.fromJson(json),
-      'dialPress' => DialPressEvent.fromJson(json),
       'dialDown' => DialDownEvent.fromJson(json),
       'dialUp' => DialUpEvent.fromJson(json),
       'dialRotate' => DialRotateEvent.fromJson(json),
@@ -519,9 +523,16 @@ class Client {
     }
   }
 
-  /// Returns true if the given event type requires a context parameter.
+  static const _contextFreeEvents = {
+    'openUrl',
+    'logMessage',
+    'switchToProfile',
+    'setGlobalSettings',
+    'getGlobalSettings',
+  };
+
   static bool _requiresContext(String? event) {
-    return event != 'openUrl' && event != 'logMessage';
+    return event != null && !_contextFreeEvents.contains(event);
   }
 
   void _handleWillAppear(ActionInfo event) {
@@ -613,7 +624,7 @@ class Client {
 /// A lightweight wrapper around [Client] that auto-fills [context] on
 /// all send methods while sharing the parent's WebSocket and streams.
 class _ScopedClient extends Client {
-  _ScopedClient(this._parent, String actionContext) : super(_parent.info, context: actionContext);
+  _ScopedClient(this._parent, String actionContext) : super._(_parent.info, context: actionContext);
 
   final Client _parent;
 

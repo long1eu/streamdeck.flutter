@@ -7,10 +7,10 @@ import 'package:streamdeck_flutter/src/fps.dart';
 import 'package:streamdeck_flutter/src/registration.dart';
 
 class Dial extends StatefulWidget {
-  const Dial({super.key, required this.animating, required this.child});
+  const Dial({super.key, required this.animating, required this.builder});
 
   final bool animating;
-  final Widget child;
+  final WidgetBuilder builder;
 
   @override
   State<Dial> createState() => _DialState();
@@ -68,7 +68,7 @@ class _DialState extends State<Dial> with StreamDeckActionRegistrationMixin, Str
             style: TextStyle(color: action.payload.state == 0 ? Colors.green : Colors.red),
             child: Stack(
               children: [
-                Positioned.fill(child: widget.child),
+                Positioned.fill(child: Builder(builder: widget.builder)),
                 if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
               ],
             ),

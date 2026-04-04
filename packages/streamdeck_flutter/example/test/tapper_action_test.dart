@@ -183,7 +183,7 @@ void main() {
 
       // Trigger dialDown via SD event
       eventSubject.add(
-        DialPressEvent(
+        DialDownEvent(
           action: 'com.example.flutter.tapper',
           context: 'enc_0',
           device: 'FAKE',
@@ -225,7 +225,7 @@ void main() {
       when(() => client.showAlert(any())).thenReturn(null);
 
       eventSubject.add(
-        DialPressEvent(
+        DialDownEvent(
           action: 'com.example.flutter.tapper',
           context: 'enc_0',
           device: 'FAKE',
@@ -260,7 +260,7 @@ void main() {
       await pumpEncoder(tester, settings: {'lastDose': 5});
 
       eventSubject.add(
-        DialPressEvent(
+        DialDownEvent(
           action: 'com.example.flutter.tapper',
           context: 'enc_0',
           device: 'FAKE',

@@ -5,10 +5,10 @@ import 'package:streamdeck_flutter/src/fps.dart';
 import 'package:streamdeck_flutter/src/registration.dart';
 
 class Keypad extends StatefulWidget {
-  const Keypad({super.key, this.animating = false, required this.child});
+  const Keypad({super.key, this.animating = false, required this.builder});
 
   final bool animating;
-  final Widget child;
+  final WidgetBuilder builder;
 
   @override
   State<Keypad> createState() => _KeypadState();
@@ -36,7 +36,7 @@ class _KeypadState extends State<Keypad> with StreamDeckActionRegistrationMixin 
           key: boundaryKey,
           child: Stack(
             children: [
-              Positioned.fill(child: widget.child),
+              Positioned.fill(child: Builder(builder: widget.builder)),
               if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
             ],
           ),
