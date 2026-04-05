@@ -23,12 +23,6 @@ void stubStreamDeckDefaults(MockClient client, MockRaster raster) {
     ),
   ).thenReturn(null);
   when(() => client.showAlert(any())).thenReturn(null);
-  when(
-    () => client.setFeedbackLayout(
-      context: any(named: 'context'),
-      layout: any(named: 'layout'),
-    ),
-  ).thenReturn(null);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
   when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
 

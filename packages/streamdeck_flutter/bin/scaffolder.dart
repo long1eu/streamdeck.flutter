@@ -165,6 +165,7 @@ Map<String, dynamic> generateManifestEntry({
   required String uuid,
   required bool hasKeypad,
   required bool hasEncoder,
+  String assetsDir = 'assets',
 }) {
   final controllers = <String>[if (hasKeypad) 'Keypad', if (hasEncoder) 'Encoder'];
 
@@ -172,19 +173,19 @@ Map<String, dynamic> generateManifestEntry({
     'UUID': uuid,
     'Name': pascalToSpaced(pascalName),
     'Tooltip': 'A ${pascalToSpaced(pascalName)} action.',
-    'Icon': 'assets/imgs/action-icon',
+    'Icon': '$assetsDir/imgs/action-icon',
     'Controllers': controllers,
   };
 
   if (hasEncoder) {
     entry['Encoder'] = {
-      'layout': 'assets/layouts/canvas.json',
+      'layout': '$assetsDir/layouts/canvas.json',
       'TriggerDescription': {'Rotate': 'Rotate', 'Push': 'Press', 'Touch': 'Touch'},
     };
   }
 
   entry['States'] = [
-    {'Image': 'assets/imgs/action-icon'},
+    {'Image': '$assetsDir/imgs/action-icon'},
   ];
 
   return entry;

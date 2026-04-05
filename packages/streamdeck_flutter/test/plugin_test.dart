@@ -22,12 +22,6 @@ void stubDefaults(MockClient client, MockRaster capture) {
     ),
   ).thenReturn(null);
   when(() => client.showAlert(any())).thenReturn(null);
-  when(
-    () => client.setFeedbackLayout(
-      context: any(named: 'context'),
-      layout: any(named: 'layout'),
-    ),
-  ).thenReturn(null);
   when(() => capture.registerAction(any(), any())).thenReturn(null);
   when(() => capture.unregisterAction(any())).thenReturn(null);
   when(() => capture.startAnimating(any())).thenReturn(null);

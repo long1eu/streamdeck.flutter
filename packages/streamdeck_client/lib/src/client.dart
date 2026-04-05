@@ -304,15 +304,6 @@ class Client {
     });
   }
 
-  /// Sets the encoder touchscreen layout (e.g. `assets/layouts/canvas.json`).
-  void setFeedbackLayout({String? context, required String layout}) {
-    _send({
-      'event': 'setFeedbackLayout',
-      'context': context,
-      'payload': {'layout': layout},
-    });
-  }
-
   /// Persists [settings] for an action. Triggers a `didReceiveSettings`
   /// event on both the plugin and the property inspector.
   void setSettings({String? context, required Map<String, dynamic> settings}) {

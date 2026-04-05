@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:rxdart/rxdart.dart';
-import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/context.dart';
 import 'package:streamdeck_flutter/src/fps.dart';
 import 'package:streamdeck_flutter/src/registration.dart';
@@ -17,39 +15,10 @@ class Dial extends StatefulWidget {
 }
 
 class _DialState extends State<Dial> with StreamDeckActionRegistrationMixin, StreamDeckMixin {
-  final CompositeSubscription _subs = CompositeSubscription();
-
-  bool _layoutSet = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    if (!_layoutSet) {
-      _layoutSet = true;
-      final action = StreamDeck.actionOf(context);
-      if (action != null) {
-        client
-            .eventsFor(action.context)
-            .whereType<ActionInfo>()
-            .where((_) => mounted)
-            .take(1)
-            .listen((_) => client.setFeedbackLayout(layout: 'res/layouts/canvas.json'))
-            .addTo(_subs);
-      }
-    }
-  }
-
   @override
   void didUpdateWidget(Dial oldWidget) {
     super.didUpdateWidget(oldWidget);
     didUpdateActionAnimating(oldWidget.animating);
-  }
-
-  @override
-  void dispose() {
-    _subs.cancel();
-    super.dispose();
   }
 
   @override

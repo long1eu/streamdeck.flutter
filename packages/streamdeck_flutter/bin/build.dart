@@ -218,8 +218,7 @@ void _writeDefaultLayout(String outputDir, String assetsDir) {
   layoutsDir.createSync(recursive: true);
 
   final canvasFile = File('${layoutsDir.path}/canvas.json');
-  if (!canvasFile.existsSync()) {
-    canvasFile.writeAsStringSync('''{
+  canvasFile.writeAsStringSync('''{
   "\$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
   "id": "canvas-layout",
   "items": [
@@ -231,7 +230,6 @@ void _writeDefaultLayout(String outputDir, String assetsDir) {
   ]
 }
 ''');
-  }
 }
 
 void _printUsage() {

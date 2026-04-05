@@ -22,12 +22,6 @@ void _stubDefaults(MockClient client, MockRaster raster) {
     ),
   ).thenReturn(null);
   when(() => client.showAlert(any())).thenReturn(null);
-  when(
-    () => client.setFeedbackLayout(
-      context: any(named: 'context'),
-      layout: any(named: 'layout'),
-    ),
-  ).thenReturn(null);
   when(() => raster.registerAction(any(), any())).thenReturn(null);
   when(() => raster.unregisterAction(any())).thenReturn(null);
   when(() => raster.startAnimating(any())).thenReturn(null);

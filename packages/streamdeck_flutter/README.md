@@ -371,3 +371,30 @@ tiles are sent (hash comparison) to minimize WebSocket traffic. Always captures 
 The `manifest.json` is generated automatically at build time from the `PluginManifest` defined in your Dart code. Action
 UUIDs use short IDs (e.g. `'counter'`) that are auto-prefixed with the plugin UUID (e.g.
 `com.example.my-plugin.counter`).
+
+## Encoder Layout (canvas.json)
+
+The framework renders encoder touchscreen strips as pixel data. This requires a `canvas.json` layout file that defines a
+full-size pixmap region for the encoder strip. The build script automatically generates this file at
+`{assets}/layouts/canvas.json` if it doesn't already exist:
+
+```json
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
+  "id": "canvas-layout",
+  "items": [
+    {
+      "key": "canvas",
+      "type": "pixmap",
+      "rect": [0, 0, 200, 100]
+    }
+  ]
+}
+```
+
+The `manifest.json` encoder block is also generated automatically with the correct path to this file, derived from your
+plugin's assets directory. You do not need to call `setFeedbackLayout` at runtime — the Stream Deck app reads the layout
+from the manifest on action appear.
+
+The build script always writes this file, overriding any existing `canvas.json`. Do not modify it — it is a generated
+file managed by the framework.

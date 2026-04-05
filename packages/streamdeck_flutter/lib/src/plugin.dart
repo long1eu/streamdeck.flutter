@@ -149,12 +149,14 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
         if (!id.contains('.')) {
           action['UUID'] = '${widget.manifest.uuid}.$id';
         }
-        // Auto-add default Encoder block if controllers include
-        // Encoder but no Encoder config was specified.
+        // Ensure all encoder actions have the correct layout path
+        // based on the plugin's assets directory.
         final controllers = action['Controllers'] as List<dynamic>?;
-        if (controllers != null && controllers.contains('Encoder') && !action.containsKey('Encoder')) {
+        if (controllers != null && controllers.contains('Encoder')) {
           final assetsDir = widget.manifest.icon.split('/').first;
-          action['Encoder'] = {'layout': '$assetsDir/layouts/canvas.json'};
+          final encoder = (action['Encoder'] as Map<String, dynamic>?) ?? {};
+          encoder['layout'] = '$assetsDir/layouts/canvas.json';
+          action['Encoder'] = encoder;
         }
       }
 
