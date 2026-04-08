@@ -1,16 +1,13 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
 
 import 'helpers.dart';
 
-const mockManifest =
-    '{"application":{"font":"","language":"en","platform":"mac","platformVersion":"","version":""},"colors":{},"devicePixelRatio":1,"devices":[],"plugin":{"uuid":"seed","version":"0"}}';
-
 class BuildCommand extends Command<void> {
   BuildCommand() {
     argParser
+      ..addOption('uuid', abbr: 'i', help: 'Plugin UUID (e.g. com.example.my-plugin).', mandatory: true)
       ..addOption('assets', abbr: 'a', defaultsTo: 'assets', help: 'Path to assets directory.')
       ..addOption(
         'mode',
@@ -28,26 +25,9 @@ class BuildCommand extends Command<void> {
   @override
   String get description => 'Build, bundle, link, and restart the Stream Deck plugin.';
 
-  void writeDefaultLayout(String outputDir, String assetsDir) {
-    final layoutsDir = Directory('$outputDir/$assetsDir/layouts');
-    layoutsDir.createSync(recursive: true);
-
-    File('${layoutsDir.path}/canvas.json').writeAsStringSync('''{
-  "\$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
-  "id": "canvas-layout",
-  "items": [
-    {
-      "key": "canvas",
-      "type": "pixmap",
-      "rect": [0, 0, 200, 100]
-    }
-  ]
-}
-''');
-  }
-
   @override
   Future<void> run() async {
+    final pluginId = argResults!['uuid'] as String;
     final assetsDir = argResults!['assets'] as String;
     final mode = argResults!['mode'] as String;
     final noRestart = argResults!.flag('no-restart');
@@ -72,49 +52,6 @@ class BuildCommand extends Command<void> {
       exit(buildResult.exitCode);
     }
 
-    step('Seeding manifest to discover plugin ID...');
-    final tempDir = Directory('build/sd_temp')..createSync(recursive: true);
-
-    exec('cp', [
-      '-R',
-      'build/macos/Build/Products/${buildProduct(mode)}/$packageName.app',
-      '${tempDir.path}/$packageName.app',
-    ]);
-
-    final binary = '${tempDir.path}/$packageName.app/Contents/MacOS/$packageName';
-    final manifestPath = '${tempDir.path}/manifest.json';
-
-    final proc = await Process.start(binary, [
-      '-port',
-      '0',
-      '-pluginUUID',
-      'seed',
-      '-registerEvent',
-      'register',
-      '-info',
-      mockManifest,
-    ]);
-
-    for (var i = 0; i < 50; i++) {
-      if (File(manifestPath).existsSync()) break;
-      sleep(const Duration(milliseconds: 100));
-    }
-    proc.kill();
-    Process.runSync('kill', ['-9', '${proc.pid}']);
-
-    if (!File(manifestPath).existsSync()) {
-      stderr.writeln('Error: manifest.json was not generated.');
-      exit(1);
-    }
-
-    final manifestContent = File(manifestPath).readAsStringSync();
-    final manifest = jsonDecode(manifestContent);
-    final pluginId = manifest['UUID'] as String?;
-    if (pluginId == null) {
-      stderr.writeln('Error: Could not read UUID from manifest.');
-      exit(1);
-    }
-
     final outputDir = 'build/$pluginId.sdPlugin';
     step('Assembling $outputDir...');
 
@@ -122,18 +59,34 @@ class BuildCommand extends Command<void> {
     if (outDir.existsSync()) outDir.deleteSync(recursive: true);
     outDir.createSync(recursive: true);
 
+    // Copy assets and generate canvas layout.
     exec('cp', ['-R', assetsDir, '$outputDir/$assetsDir']);
-    writeDefaultLayout(outputDir, assetsDir);
+    _writeDefaultLayout(outputDir, assetsDir);
 
+    // Copy the built app.
     exec('cp', [
       '-R',
       'build/macos/Build/Products/${buildProduct(mode)}/$packageName.app',
       '$outputDir/$packageName.app',
     ]);
 
-    File(manifestPath).copySync('$outputDir/manifest.json');
-    tempDir.deleteSync(recursive: true);
+    // Write a minimal manifest so the SD app can launch the plugin.
+    // The plugin overwrites it on startup with the full manifest
+    // generated from the Manifest Dart object.
+    final manifestFile = File('$outputDir/manifest.json');
+    if (!manifestFile.existsSync()) {
+      step('Writing bootstrap manifest...');
+      manifestFile.writeAsStringSync('{"UUID":"$pluginId",'
+          '"Name":"$pluginId",'
+          '"Version":"0.0.0.0",'
+          '"CodePath":"$packageName.app/Contents/MacOS/$packageName",'
+          '"SDKVersion":2,'
+          '"OS":[{"Platform":"mac","MinimumVersion":"10.15"}],'
+          '"Software":{"MinimumVersion":"6.9"},'
+          '"Actions":[]}\n');
+    }
 
+    // Link and restart.
     step('Linking plugin...');
     final linkResult = Process.runSync('streamdeck', ['link', outputDir]);
     if (linkResult.exitCode != 0) {
@@ -152,4 +105,22 @@ class BuildCommand extends Command<void> {
 
     step('Done: ${outDir.absolute.path}');
   }
+}
+
+void _writeDefaultLayout(String outputDir, String assetsDir) {
+  final layoutsDir = Directory('$outputDir/$assetsDir/layouts');
+  layoutsDir.createSync(recursive: true);
+
+  File('${layoutsDir.path}/canvas.json').writeAsStringSync('''{
+  "\$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
+  "id": "canvas-layout",
+  "items": [
+    {
+      "key": "canvas",
+      "type": "pixmap",
+      "rect": [0, 0, 200, 100]
+    }
+  ]
+}
+''');
 }

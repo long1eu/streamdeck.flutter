@@ -7,6 +7,7 @@ import 'helpers.dart';
 class RunCommand extends Command<void> {
   RunCommand() {
     argParser
+      ..addOption('uuid', abbr: 'i', help: 'Plugin UUID.', mandatory: true)
       ..addOption('assets', abbr: 'a', defaultsTo: 'assets', help: 'Path to assets directory.')
       ..addOption(
         'mode',
@@ -26,21 +27,19 @@ class RunCommand extends Command<void> {
 
   @override
   Future<void> run() async {
+    final uuid = argResults!['uuid'] as String;
     final assetsDir = argResults!['assets'] as String;
     final mode = argResults!['mode'] as String;
 
     if (argResults!.flag('unlink')) {
-      final uuid = readPluginUuid();
-      if (uuid != null) {
-        step('Unlinking $uuid...');
-        Process.runSync('streamdeck', ['unlink', uuid]);
-      }
+      step('Unlinking $uuid...');
+      Process.runSync('streamdeck', ['unlink', uuid]);
     }
 
     // Delete stale VM service file before building.
     findVmServiceFile()?.deleteSync();
 
-    await runner!.run(['build', '-a', assetsDir, '-m', mode]);
+    await runner!.run(['build', '-i', uuid, '-a', assetsDir, '-m', mode]);
 
     // Wait for VM service URL written by the plugin.
     step('Waiting for VM service...');
