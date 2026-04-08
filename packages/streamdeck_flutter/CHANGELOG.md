@@ -1,3 +1,41 @@
+## 0.3.0
+
+### Breaking
+- Remove `builder` from `ManifestAction` and `ManifestState`. Use `actionBuilder` on `StreamDeckPlugin` instead.
+- `StreamDeckAction` takes a single `builder` (WidgetBuilder) instead of `keypadChild` / `encoderChild`.
+- `Keypad` and `Dial` take `builder` (WidgetBuilder) instead of `child` (Widget).
+- `StreamDeckAction.animating` defaults to `false`.
+- Unified CLI: `streamdeck_flutter build` / `run` subcommands replace separate `build`, `create`, `docs` executables.
+- `--uuid` / `-i` is required for build and run commands.
+- `--assets` / `-a` flag removed — assets auto-discovered from `AssetManifest.bin`.
+
+### Added
+- `actionBuilder` on `StreamDeckPlugin` — single builder for all actions, reads `StreamDeck.actionOf(context)` for routing.
+- `CaptureBoundary` — custom render object that notifies the raster only when pixels actually repaint.
+- `setupLogging()` — automatic log setup in `HeadlessBinding`, writes to `app.log` and `developer.log`.
+- `run` command: build, link, restart, attach with hot reload, tail logs.
+- `.vm_service` file written by plugin for CLI attach discovery.
+- Bootstrap manifest on first install — plugin writes full manifest on launch.
+- Manifest skip-write when content unchanged.
+- Window resizes dynamically when devices connect/disconnect.
+- `contentMinSize` set on macOS window.
+- `canvas.json` bundled as package asset.
+- Empty placeholder actions skip raster registration.
+
+### Fixed
+- Animation timestamp assertion with monotonic `Stopwatch`.
+- Skip frame pump when engine has a scheduled frame.
+- `setFeedbackLayout` removed — manifest handles encoder layout.
+- Handle already-linked gracefully in build command.
+
+## 0.2.0
+
+- Remove `DialPressEvent` handling, add `DialDownEvent` / `DialUpEvent`.
+- `Keypad` / `Dial` accept `WidgetBuilder` instead of `Widget`.
+- `StreamDeckAction` takes single `builder`.
+- `CustomMultiChildLayout` for device grid positioning.
+- Client factory caches instances by port.
+
 ## 0.1.1
 
 - Flatten directory structure: move action/model files into `lib/src/`.

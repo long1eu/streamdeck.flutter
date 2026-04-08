@@ -1,3 +1,31 @@
+## 0.3.0
+
+### Breaking
+- Remove `builder` field from `ManifestAction` and `ManifestState`.
+- Remove `DialPressEvent` — use `DialDownEvent` / `DialUpEvent` instead.
+- `getGlobalSettings` no longer takes a context parameter.
+
+### Added
+- Client factory caches instances by port — same `ConnectionInfo` returns the same client.
+- `grid` / `gridValue` stream with full device grid including empty slot placeholders.
+- `getResources` and `getSecrets` request/response commands.
+- `deviceDidChange` event handling to update device info live.
+- `Layout` equality (`==` / `hashCode`).
+- `ContextPayload.resources` field.
+
+### Fixed
+- `_ScopedClient.eventsFor()` falls back to scoped context.
+- `_handleDisconnect` no longer writes to closed subjects after dispose.
+- `setGlobalSettings` / `getGlobalSettings` use plugin UUID as context.
+- Client cache cleanup on `dispose()`.
+
+## 0.2.0
+
+- Remove `DialPressEvent`, add `DialDownEvent` / `DialUpEvent`.
+- Client factory caches instances by port.
+- `getGlobalSettings` no longer requires context.
+- Add grid stream, `getResources`, `getSecrets`.
+
 ## 0.1.1
 
 - Flatten directory structure and regenerate freezed outputs.
