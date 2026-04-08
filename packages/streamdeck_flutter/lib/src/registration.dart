@@ -62,13 +62,10 @@ mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
       case KeyDownEvent():
       case DialDownEvent():
         _injectTap();
-        markDirty();
       case TouchTapEvent():
         _injectTap(localX: event.payload.tapPos[0].toDouble(), localY: event.payload.tapPos[1].toDouble());
-        markDirty();
       case DialRotateEvent():
         _injectScroll(event.payload.ticks);
-        markDirty();
     }
   }
 

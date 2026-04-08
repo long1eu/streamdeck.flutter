@@ -164,8 +164,15 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       }
 
       final cleaned = _cleanManifest(json);
-      final output = const JsonEncoder.withIndent('  ').convert(cleaned);
-      manifestFile.writeAsStringSync('$output\n');
+      final output = '${const JsonEncoder.withIndent('  ').convert(cleaned)}\n';
+
+      // Skip write if manifest hasn't changed.
+      if (manifestFile.existsSync() && manifestFile.readAsStringSync() == output) {
+        _logPlugin.info('Manifest unchanged, skipping write');
+        return;
+      }
+
+      manifestFile.writeAsStringSync(output);
       _logPlugin.info('Wrote ${manifestFile.path}');
     } on Exception catch (e) {
       _logPlugin.warning('Could not write manifest.json: $e');

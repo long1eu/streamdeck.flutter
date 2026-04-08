@@ -36,7 +36,7 @@ Flutter macOS App (WS Client / Plugin)
 
 ```yaml
 dependencies:
-  streamdeck_flutter: ^0.1.0
+  streamdeck_flutter: ^0.3.0
 ```
 
 ### 2. Create your plugin
@@ -46,23 +46,31 @@ import 'package:flutter/material.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 const _binary = 'my_plugin';
+const _uuid = 'com.example.my-plugin';
 
 void main(List<String> args) {
-  HeadlessFlutterBinding.ensureInitialized();
-  runApp(MyPlugin(setup: PluginSetup.fromArgs(args)));
+  HeadlessBinding.ensureInitialized();
+  runApp(MyPlugin(connection: ConnectionInfo.fromArgs(args)));
 }
 
 class MyPlugin extends StatelessWidget {
-  const MyPlugin({super.key, required this.setup});
+  const MyPlugin({super.key, required this.connection});
 
-  final PluginSetup setup;
+  final ConnectionInfo connection;
 
   @override
   Widget build(BuildContext context) {
     return StreamDeckPlugin(
-      setup: setup,
-      manifest: PluginManifest(
-        uuid: 'com.example.my-plugin',
+      connection: connection,
+      actionBuilder: (context) {
+        final action = StreamDeck.actionOf(context)!;
+        return switch (action.action) {
+          '$_uuid.counter' => const CounterAction(),
+          _ => const Placeholder(),
+        };
+      },
+      manifest: Manifest(
+        uuid: _uuid,
         name: 'My Plugin',
         author: 'Your Name',
         description: 'A Stream Deck plugin built with Flutter.',
@@ -76,7 +84,6 @@ class MyPlugin extends StatelessWidget {
             tooltip: 'A simple tap counter.',
             icon: 'assets/imgs/action-icon',
             states: const [ManifestState(image: 'assets/imgs/action-icon')],
-            builder: (context, action) => CounterAction(action: action),
           ),
         ],
         os: const [ManifestOS(platform: 'mac', minimumVersion: '10.15')],
@@ -91,9 +98,7 @@ class MyPlugin extends StatelessWidget {
 
 ```dart
 class CounterAction extends StatefulWidget {
-  const CounterAction({super.key, required this.action});
-
-  final ActionInfo action;
+  const CounterAction({super.key});
 
   @override
   State<CounterAction> createState() => _CounterActionState();
@@ -108,20 +113,18 @@ class _CounterActionState extends State<CounterAction> {
       onKeyDown: () => setState(() => _count++),
       onDialRotate: (ticks) => setState(() => _count += ticks),
       onDialDown: () => setState(() => _count = 0),
-      keypadChild: Container(
-        color: Colors.black,
-        child: Center(
-          child: Text('$_count',
-            style: const TextStyle(color: Colors.white, fontSize: 32)),
-        ),
-      ),
-      encoderChild: Container(
-        color: Colors.black,
-        child: Center(
-          child: Text('$_count taps',
-            style: const TextStyle(color: Colors.white, fontSize: 20)),
-        ),
-      ),
+      builder: (context) {
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        return Container(
+          color: Colors.black,
+          child: Center(
+            child: Text(
+              isEncoder ? '$_count taps' : '$_count',
+              style: TextStyle(color: Colors.white, fontSize: isEncoder ? 20 : 32),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -130,26 +133,25 @@ class _CounterActionState extends State<CounterAction> {
 ### 4. Build and install
 
 ```bash
-cd packages/streamdeck_flutter
-flutter pub run streamdeck_flutter:build
+flutter pub run streamdeck_flutter build -i com.example.my-plugin
 ```
 
-Builds the app, generates `manifest.json`, bundles the plugin, links it into the Stream Deck plugins directory, and restarts the SD app. DevTools URL is printed automatically (profile mode by default).
+Builds the app, bundles the plugin, links it, and restarts the Stream Deck app.
 
 ## CLI Tools
 
-Run from `packages/streamdeck_flutter/`:
-
 ```bash
-# Build and install (profile mode with DevTools)
-flutter pub run streamdeck_flutter:build
+# Build and install (profile mode)
+flutter pub run streamdeck_flutter build -i com.example.my-plugin
 
 # Build in release mode
-flutter pub run streamdeck_flutter:build -m release
+flutter pub run streamdeck_flutter build -i com.example.my-plugin -m release
 
-# Scaffold a new action
-flutter pub run streamdeck_flutter:create my_action
-flutter pub run streamdeck_flutter:create my_dial --encoder-only
+# Build and attach for development (debug + hot reload)
+flutter pub run streamdeck_flutter run -i com.example.my-plugin
+
+# Unlink before building (clean install)
+flutter pub run streamdeck_flutter run -i com.example.my-plugin -u
 
 # Generate README from manifest
 flutter pub run streamdeck_flutter:docs

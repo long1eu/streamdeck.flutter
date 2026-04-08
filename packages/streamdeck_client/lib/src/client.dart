@@ -277,6 +277,7 @@ class Client {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _cache.remove(info.port);
     await disconnect();
     _events.close();
     _actions.close();

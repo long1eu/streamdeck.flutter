@@ -100,19 +100,25 @@ class BuildCommand extends Command<void> {
       }
     }
 
-    // Write a minimal manifest so the SD app can launch the plugin.
-    // The plugin overwrites it on startup with the full manifest.
+    // Write a bootstrap manifest so the SD app can launch the plugin.
+    // The plugin overwrites it on first startup with the full manifest
+    // (including all actions, encoder configs, etc). The build command
+    // detects the change and restarts automatically.
     final manifestFile = File('$outputDir/manifest.json');
     if (!manifestFile.existsSync()) {
-      step('Writing bootstrap manifest...');
-      manifestFile.writeAsStringSync('{"UUID":"$pluginId",'
-          '"Name":"$pluginId",'
-          '"Version":"0.0.0.0",'
-          '"CodePath":"$appName/Contents/MacOS/$packageName",'
-          '"SDKVersion":2,'
-          '"OS":[{"Platform":"mac","MinimumVersion":"10.15"}],'
-          '"Software":{"MinimumVersion":"6.9"},'
-          '"Actions":[]}\n');
+      step('Writing bootstrap manifest (first install)...');
+      manifestFile.writeAsStringSync(
+        '{"UUID":"$pluginId",'
+        '"Name":"$pluginId (initializing...)",'
+        '"Description":"First launch — actions will appear after restart.",'
+        '"Version":"0.0.0.0",'
+        '"Icon":"$appName/Contents/Frameworks/App.framework/Versions/A/Resources/flutter_assets/${assetPaths.where((p) => !p.startsWith('packages/')).firstOrNull ?? 'icon'}",'
+        '"CodePath":"$appName/Contents/MacOS/$packageName",'
+        '"SDKVersion":2,'
+        '"OS":[{"Platform":"mac","MinimumVersion":"10.15"}],'
+        '"Software":{"MinimumVersion":"6.9"},'
+        '"Actions":[]}\n',
+      );
     }
 
     // Link and restart.
