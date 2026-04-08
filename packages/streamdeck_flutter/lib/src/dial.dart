@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:streamdeck_flutter/src/capture_boundary.dart';
 import 'package:streamdeck_flutter/src/context.dart';
 import 'package:streamdeck_flutter/src/fps.dart';
 import 'package:streamdeck_flutter/src/registration.dart';
@@ -23,7 +24,6 @@ class _DialState extends State<Dial> with StreamDeckActionRegistrationMixin, Str
 
   @override
   Widget build(BuildContext context) {
-    markDirty();
     final layout = StreamDeck.layoutOf(context);
     final action = StreamDeck.actionOf(context)!;
 
@@ -32,8 +32,9 @@ class _DialState extends State<Dial> with StreamDeckActionRegistrationMixin, Str
       clipBehavior: Clip.hardEdge,
       child: MediaQuery(
         data: MediaQuery.of(context).copyWith(size: Size(layout.touchSlotWidth, layout.touchHeight)),
-        child: RepaintBoundary(
+        child: CaptureBoundary(
           key: boundaryKey,
+          onPaint: markDirty,
           child: DefaultTextStyle(
             style: TextStyle(color: action.payload.state == 0 ? Colors.green : Colors.red),
             child: Stack(

@@ -210,10 +210,7 @@ class Raster {
   }
 
   static RenderRepaintBoundary? _findBoundary(GlobalKey key) {
-    final context = key.currentContext;
-    if (context == null) {
-      return null;
-    }
-    return context.findRenderObject() as RenderRepaintBoundary?;
+    final renderObject = key.currentContext?.findRenderObject();
+    return renderObject is RenderRepaintBoundary ? renderObject : null;
   }
 }

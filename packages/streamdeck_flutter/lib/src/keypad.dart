@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:streamdeck_flutter/src/capture_boundary.dart';
 import 'package:streamdeck_flutter/src/context.dart';
 import 'package:streamdeck_flutter/src/fps.dart';
 import 'package:streamdeck_flutter/src/registration.dart';
@@ -23,7 +24,6 @@ class _KeypadState extends State<Keypad> with StreamDeckActionRegistrationMixin 
 
   @override
   Widget build(BuildContext context) {
-    markDirty();
     final layout = StreamDeck.layoutOf(context);
     return Container(
       decoration: BoxDecoration(
@@ -33,8 +33,9 @@ class _KeypadState extends State<Keypad> with StreamDeckActionRegistrationMixin 
       clipBehavior: Clip.antiAlias,
       child: MediaQuery(
         data: MediaQuery.of(context).copyWith(size: Size(layout.keySize, layout.keySize)),
-        child: RepaintBoundary(
+        child: CaptureBoundary(
           key: boundaryKey,
+          onPaint: markDirty,
           child: Stack(
             children: [
               Positioned.fill(child: Builder(builder: widget.builder)),
