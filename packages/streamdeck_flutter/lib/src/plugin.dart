@@ -105,7 +105,8 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   StreamSubscription<Connection>? _connectionSub;
 
   bool _disposed = false;
-  bool _initialResizeDone = false;
+  int _lastWidth = 0;
+  int _lastHeight = 0;
 
   @override
   void initState() {
@@ -126,6 +127,12 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
           'devtools/?uri=ws://${uri.host}:${uri.port}'
           '${uri.path}ws',
         );
+        // Write VM URL to a file so the CLI run command can attach.
+        try {
+          final binary = File(Platform.resolvedExecutable);
+          final pluginDir = binary.parent.parent.parent.parent;
+          File('${pluginDir.path}/.vm_service').writeAsStringSync('$uri');
+        } on Exception catch (_) {}
       }
     });
   }
@@ -319,12 +326,17 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
               );
             }
 
-            if (!_initialResizeDone && maxWidth > 0 && totalHeight > 0) {
-              _initialResizeDone = true;
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                _logPlugin.info('Requesting window resize: ${maxWidth.toInt()}x${totalHeight.toInt()}');
-                _sizeChannel.invokeMethod<void>('resize', {'width': maxWidth.toInt(), 'height': totalHeight.toInt()});
-              });
+            if (maxWidth > 0 && totalHeight > 0) {
+              final w = maxWidth.toInt();
+              final h = totalHeight.toInt();
+              if (w != _lastWidth || h != _lastHeight) {
+                _lastWidth = w;
+                _lastHeight = h;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  _logPlugin.info('Requesting window resize: ${w}x$h');
+                  _sizeChannel.invokeMethod<void>('resize', {'width': w, 'height': h});
+                });
+              }
             }
 
             return Wrap(children: sections);

@@ -324,13 +324,6 @@ class Client {
     });
   }
 
-  /// Sets the action's title text. Optionally targets a specific [state].
-  void setTitle({String? context, required String title, int? state}) {
-    final payload = <String, Object?>{'title': title};
-    if (state != null) payload['state'] = state;
-    _send({'event': 'setTitle', 'context': context, 'payload': payload});
-  }
-
   /// Flashes a checkmark icon on the action's key.
   void showOk([String? context]) {
     _send({'event': 'showOk', 'context': context});
@@ -356,13 +349,13 @@ class Client {
 
   /// Persists global [settings] shared across all actions of this plugin.
   void setGlobalSettings({String? context, required Map<String, dynamic> settings}) {
-    _send({'event': 'setGlobalSettings', 'context': context, 'payload': settings});
+    _send({'event': 'setGlobalSettings', 'context': context ?? info.uuid, 'payload': settings});
   }
 
   /// Requests global settings and waits for the response.
   Future<DidReceiveGlobalSettingsEvent> getGlobalSettings() {
     final result = events.whereType<DidReceiveGlobalSettingsEvent>().first;
-    _send({'event': 'getGlobalSettings', 'context': context});
+    _send({'event': 'getGlobalSettings', 'context': context ?? info.uuid});
     return result;
   }
 
@@ -449,6 +442,7 @@ class Client {
         case 'keyUp':
           _handleStateChange(event as KeyUpEvent);
         case 'deviceDidConnect':
+        case 'deviceDidChange':
           _handleDeviceConnect(data);
         case 'deviceDidDisconnect':
           _handleDeviceDisconnect(data);

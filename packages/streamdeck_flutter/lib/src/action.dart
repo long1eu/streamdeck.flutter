@@ -9,7 +9,7 @@ import 'package:streamdeck_flutter/src/keypad.dart';
 class StreamDeckAction extends StatefulWidget {
   const StreamDeckAction({
     super.key,
-    this.animating = true,
+    this.animating = false,
     this.onKeyDown,
     this.onKeyUp,
     this.onDialRotate,

@@ -29,7 +29,9 @@ class MainFlutterWindow: NSWindow {
       }
       NSLog("[StreamDeck] Resizing window to \(w)x\(h)")
       DispatchQueue.main.async {
-        self?.setContentSize(NSSize(width: w, height: h))
+        let size = NSSize(width: w, height: h)
+        self?.contentMinSize = size
+        self?.setContentSize(size)
         NSLog("[StreamDeck] Window resized to \(self?.frame.size ?? .zero)")
       }
       result(nil)

@@ -23,6 +23,7 @@ mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
 
   void updateRegistration() {
     final action = StreamDeck.actionOf(context)!;
+    if (action.action.isEmpty) return;
     if (_sub != null && action.context == _action?.context) return;
 
     unregister();

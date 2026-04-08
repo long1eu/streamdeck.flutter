@@ -23,6 +23,7 @@ class _KeypadState extends State<Keypad> with StreamDeckActionRegistrationMixin 
 
   @override
   Widget build(BuildContext context) {
+    markDirty();
     final layout = StreamDeck.layoutOf(context);
     return Container(
       decoration: BoxDecoration(

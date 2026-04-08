@@ -14,9 +14,7 @@ topics:
   - plugin
 
 executables:
-  build:
-  create:
-  docs:
+  streamdeck_flutter:
 
 resolution: workspace
 

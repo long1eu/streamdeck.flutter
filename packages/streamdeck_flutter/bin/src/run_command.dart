@@ -1,0 +1,80 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:args/command_runner.dart';
+
+import 'helpers.dart';
+
+class RunCommand extends Command<void> {
+  RunCommand() {
+    argParser
+      ..addOption('assets', abbr: 'a', defaultsTo: 'assets', help: 'Path to assets directory.')
+      ..addOption(
+        'mode',
+        abbr: 'm',
+        defaultsTo: 'debug',
+        allowed: ['debug', 'profile'],
+        help: 'Build mode. Debug (default) enables hot reload via attach.',
+      )
+      ..addFlag('unlink', abbr: 'u', negatable: false, help: 'Unlink the plugin before building.');
+  }
+
+  @override
+  String get name => 'run';
+
+  @override
+  String get description => 'Build, link, restart, and attach to the plugin for development.';
+
+  @override
+  Future<void> run() async {
+    final assetsDir = argResults!['assets'] as String;
+    final mode = argResults!['mode'] as String;
+
+    if (argResults!.flag('unlink')) {
+      final uuid = readPluginUuid();
+      if (uuid != null) {
+        step('Unlinking $uuid...');
+        Process.runSync('streamdeck', ['unlink', uuid]);
+      }
+    }
+
+    // Delete stale VM service file before building.
+    findVmServiceFile()?.deleteSync();
+
+    await runner!.run(['build', '-a', assetsDir, '-m', mode]);
+
+    // Wait for VM service URL written by the plugin.
+    step('Waiting for VM service...');
+    String? vmUrl;
+    for (var i = 0; i < 30; i++) {
+      sleep(const Duration(seconds: 1));
+      final vmFile = findVmServiceFile();
+      if (vmFile != null) {
+        vmUrl = vmFile.readAsStringSync().trim();
+        if (vmUrl.isNotEmpty) break;
+        vmUrl = null;
+      }
+    }
+
+    Process? attach;
+    if (mode != 'release') {
+      step('Attaching to $vmUrl');
+      attach = await Process.start('flutter', ['attach', '-d', 'macos', if (vmUrl != null) '--debug-uri=$vmUrl']);
+      stdin.listen(attach.stdin.add);
+      attach.stdout.listen(stdout.add);
+      attach.stderr.listen(stderr.add);
+    }
+
+    // Tail logs.
+    final logFile = findLogFile();
+    if (logFile != null) {
+      step('Tailing ${logFile.path}...');
+      final tail = await Process.start('tail', ['-n', '+1', '-f', logFile.path], mode: ProcessStartMode.inheritStdio);
+      await tail.exitCode;
+    }
+
+    if (attach != null) {
+      await attach.exitCode;
+    }
+  }
+}

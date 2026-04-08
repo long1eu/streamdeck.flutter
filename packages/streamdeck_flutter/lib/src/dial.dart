@@ -23,6 +23,7 @@ class _DialState extends State<Dial> with StreamDeckActionRegistrationMixin, Str
 
   @override
   Widget build(BuildContext context) {
+    markDirty();
     final layout = StreamDeck.layoutOf(context);
     final action = StreamDeck.actionOf(context)!;
 

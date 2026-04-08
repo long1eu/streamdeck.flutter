@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' hide KeyDownEvent, KeyUpEvent;
+import 'package:streamdeck_flutter/src/logging.dart';
 
 /// A custom [WidgetsFlutterBinding] that keeps the frame pipeline
 /// alive on hidden macOS windows.
@@ -21,9 +22,11 @@ class HeadlessBinding extends WidgetsFlutterBinding {
   static const _tickChannel = MethodChannel('com.example.flutter/tick');
 
   static HeadlessBinding? _instance;
+  final _stopwatch = Stopwatch()..start();
 
   static HeadlessBinding ensureInitialized() {
     if (_instance != null) return _instance!;
+    setupLogging();
     _instance = HeadlessBinding._();
     return _instance!;
   }
@@ -40,8 +43,7 @@ class HeadlessBinding extends WidgetsFlutterBinding {
     final phase = SchedulerBinding.instance.schedulerPhase;
     if (phase != SchedulerPhase.idle) return;
 
-    final now = Duration(microseconds: DateTime.now().microsecondsSinceEpoch);
-    handleBeginFrame(now);
+    handleBeginFrame(_stopwatch.elapsed);
     handleDrawFrame();
   }
 }
