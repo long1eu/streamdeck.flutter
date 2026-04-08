@@ -31,7 +31,7 @@ void setupLogging() {
     _fileSink = logFile.openWrite(mode: FileMode.append);
   } on Exception catch (_) {}
 
-  Logger.root.level = Level.ALL;
+  // Respect the level set by the app. Don't override it.
   FlutterError.onError = (details) {
     Logger.root.warning(
       'Flutter error: ${details.exception}',

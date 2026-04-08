@@ -24,7 +24,6 @@ sealed class ManifestAction with _$ManifestAction {
     @JsonKey(name: 'OS') List<ManifestOS>? os,
     @JsonKey(name: 'SupportedInKeyLogicActions') bool? supportedInKeyLogicActions,
     @JsonKey(name: 'SupportURL') String? supportUrl,
-    @JsonKey(includeFromJson: false, includeToJson: false) Function? builder,
   }) = _ManifestAction;
 
   factory ManifestAction.keypad({
@@ -34,7 +33,6 @@ sealed class ManifestAction with _$ManifestAction {
     String? icon,
     String? tooltip,
     String? propertyInspectorPath,
-    Function? builder,
   }) => ManifestAction(
     id: id,
     name: name,
@@ -43,7 +41,6 @@ sealed class ManifestAction with _$ManifestAction {
     tooltip: tooltip,
     controllers: const [ControllerType.keypad],
     propertyInspectorPath: propertyInspectorPath,
-    builder: builder,
   );
 
   factory ManifestAction.encoder({
@@ -54,7 +51,6 @@ sealed class ManifestAction with _$ManifestAction {
     String? tooltip,
     ManifestEncoder? encoder,
     String? propertyInspectorPath,
-    Function? builder,
   }) => ManifestAction(
     id: id,
     name: name,
@@ -64,7 +60,6 @@ sealed class ManifestAction with _$ManifestAction {
     controllers: const [ControllerType.encoder],
     encoder: encoder,
     propertyInspectorPath: propertyInspectorPath,
-    builder: builder,
   );
 
   factory ManifestAction.fromJson(Map<String, dynamic> json) => _$ManifestActionFromJson(json);
@@ -196,7 +191,6 @@ sealed class ManifestState with _$ManifestState {
     @JsonKey(name: 'FontStyle') String? fontStyle,
     @JsonKey(name: 'FontSize') String? fontSize,
     @JsonKey(name: 'FontUnderline') @Default(false) bool fontUnderline,
-    @JsonKey(includeFromJson: false, includeToJson: false) Function? builder,
   }) = _ManifestState;
 
   factory ManifestState.fromJson(Map<String, dynamic> json) => _$ManifestStateFromJson(json);

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
@@ -56,25 +55,31 @@ class RunCommand extends Command<void> {
       }
     }
 
-    Process? attach;
-    if (mode != 'release') {
-      step('Attaching to $vmUrl');
-      attach = await Process.start('flutter', ['attach', '-d', 'macos', if (vmUrl != null) '--debug-uri=$vmUrl']);
-      stdin.listen(attach.stdin.add);
-      attach.stdout.listen(stdout.add);
-      attach.stderr.listen(stderr.add);
-    }
-
-    // Tail logs.
+    // Tail logs concurrently with attach.
     final logFile = findLogFile();
+    Process? tail;
     if (logFile != null) {
       step('Tailing ${logFile.path}...');
-      final tail = await Process.start('tail', ['-n', '+1', '-f', logFile.path], mode: ProcessStartMode.inheritStdio);
-      await tail.exitCode;
+      tail = await Process.start('tail', ['-n', '+1', '-f', logFile.path]);
+      tail.stdout.listen(stdout.add);
     }
 
-    if (attach != null) {
+    Process? attach;
+    if (vmUrl != null && mode != 'release') {
+      step('Attaching to $vmUrl');
+      attach = await Process.start('flutter', ['attach', '-d', 'macos', '--debug-uri=$vmUrl']);
+      stdin.listen(attach.stdin.add);
+      attach.stdout.listen((data) {
+        stdout.add(data);
+        if (data.isNotEmpty && data.last != 10) stdout.writeln();
+      });
+      attach.stderr.listen((data) {
+        stderr.add(data);
+        if (data.isNotEmpty && data.last != 10) stderr.writeln();
+      });
       await attach.exitCode;
     }
+
+    if (tail != null) await tail.exitCode;
   }
 }

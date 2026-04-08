@@ -9,7 +9,7 @@ public class StreamdeckFlutterPlugin: NSObject, FlutterPlugin {
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = StreamdeckFlutterPlugin()
     let channel = FlutterMethodChannel(
-      name: "com.example.flutter/tick",
+      name: "com.example.flutter/streamdeck.tick",
       binaryMessenger: registrar.messenger
     )
     instance.channel = channel

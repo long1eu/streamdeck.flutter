@@ -8,6 +8,7 @@ import 'package:streamdeck_flutter_example/widgets/hello_world.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 
 const _binaryName = 'streamdeck_flutter_example';
+const _uuid = 'com.example.flutter';
 
 const _defaultColors = [
   Color(0xFFE53935),
@@ -49,8 +50,18 @@ class ExampleApp extends StatelessWidget {
     return StreamDeckPlugin(
       connection: connection,
       maxFps: 10,
+      actionBuilder: (context) {
+        final action = StreamDeck.actionOf(context)!;
+        return switch (action.action) {
+          '$_uuid.tapper' => TapperAction(),
+          '$_uuid.animation' => AnimationKey(defaultColor: _colorFor(context)),
+          '$_uuid.dial-driven' => DialDrivenAnimation(color: _colorFor(context)),
+          '$_uuid.hello-world' => HelloWorldAction(),
+          _ => const Placeholder(),
+        };
+      },
       manifest: Manifest(
-        uuid: 'com.example.flutter',
+        uuid: _uuid,
         author: 'streamdesk',
         name: 'streamdesk flutter',
         description: 'Flutter-powered Stream Deck plugin with live keys and encoder dials',
@@ -75,7 +86,6 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: const [ManifestState(image: 'assets/imgs/tapper-image')],
-            builder: (context) => TapperAction(),
           ),
           ManifestAction(
             id: 'animation',
@@ -90,7 +100,6 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: [ManifestState(image: 'assets/imgs/bounce', title: 'Bounce')],
-            builder: (context) => AnimationKey(defaultColor: ExampleApp._colorFor(context)),
           ),
           ManifestAction(
             id: 'dial-driven',
@@ -105,7 +114,6 @@ class ExampleApp extends StatelessWidget {
               ),
             ),
             states: const [ManifestState(title: 'Dial', image: 'assets/imgs/dial_rotate')],
-            builder: (context) => DialDrivenAnimation(color: ExampleApp._colorFor(context)),
           ),
           ManifestAction(
             id: 'hello-world',
@@ -113,7 +121,6 @@ class ExampleApp extends StatelessWidget {
             tooltip: 'A simple tap counter. Press key or rotate dial to count, press dial or touch to reset.',
             icon: 'assets/imgs/hello_world',
             states: const [ManifestState(image: 'assets/imgs/hello_world')],
-            builder: (context) => HelloWorldAction(),
           ),
         ],
         os: const [ManifestOS(platform: 'mac', minimumVersion: '10.15')],

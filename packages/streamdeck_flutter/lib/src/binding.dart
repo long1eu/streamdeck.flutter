@@ -19,7 +19,7 @@ import 'package:streamdeck_flutter/src/logging.dart';
 class HeadlessBinding extends WidgetsFlutterBinding {
   HeadlessBinding._();
 
-  static const _tickChannel = MethodChannel('com.example.flutter/tick');
+  static const _tickChannel = MethodChannel('com.example.flutter/streamdeck.tick');
 
   static HeadlessBinding? _instance;
   final _stopwatch = Stopwatch()..start();
@@ -42,6 +42,10 @@ class HeadlessBinding extends WidgetsFlutterBinding {
 
     final phase = SchedulerBinding.instance.schedulerPhase;
     if (phase != SchedulerPhase.idle) return;
+
+    // Only pump if there's pending work. scheduleFrame() is a no-op
+    // if a frame is already scheduled by the engine.
+    if (SchedulerBinding.instance.hasScheduledFrame) return;
 
     handleBeginFrame(_stopwatch.elapsed);
     handleDrawFrame();

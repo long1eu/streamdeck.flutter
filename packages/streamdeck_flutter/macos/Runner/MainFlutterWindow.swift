@@ -13,7 +13,7 @@ class MainFlutterWindow: NSWindow {
 
     // Listen for dynamic resize from Flutter.
     let sizeChannel = FlutterMethodChannel(
-      name: "com.example.flutter/size",
+      name: "com.example.flutter/streamdeck.size",
       binaryMessenger: flutterViewController.engine.binaryMessenger
     )
     sizeChannel.setMethodCallHandler { [weak self] call, result in

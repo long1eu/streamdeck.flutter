@@ -56,6 +56,7 @@ class StreamDeckPlugin extends StatefulWidget {
     super.key,
     required this.connection,
     required this.manifest,
+    required this.actionBuilder,
     this.layouts,
     this.maxReconnectAttempts = 5,
     this.maxFps = 10,
@@ -65,12 +66,6 @@ class StreamDeckPlugin extends StatefulWidget {
          final dupes = ids.where((id) => ids.indexOf(id) != ids.lastIndexOf(id)).toSet();
          if (dupes.isNotEmpty) {
            throw FlutterError('Duplicate action IDs: ${dupes.join(', ')}');
-         }
-         // Validate every action has a builder.
-         for (final action in manifest.actions) {
-           if (action.builder == null) {
-             throw FlutterError('Action "${action.id}" is missing a builder.');
-           }
          }
          // Validate HeadlessBinding is initialized.
          if (WidgetsBinding.instance is! HeadlessBinding) {
@@ -84,6 +79,7 @@ class StreamDeckPlugin extends StatefulWidget {
 
   final ConnectionInfo connection;
   final Manifest manifest;
+  final WidgetBuilder actionBuilder;
   final Map<DeviceType, Layout>? layouts;
   final int maxReconnectAttempts;
   final int maxFps;
@@ -93,7 +89,7 @@ class StreamDeckPlugin extends StatefulWidget {
 }
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
-  static const _sizeChannel = MethodChannel('com.example.flutter/size');
+  static const _sizeChannel = MethodChannel('com.example.flutter/streamdeck.size');
   late final _raster = Raster();
 
   Layout? _layoutFor(DeviceData device) {
@@ -196,7 +192,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   }
 
   void _onFrame(ActionFrame frame) {
-    _logPlugin.fine('Sending [${frame.action.payload.controller?.name}] for context ${frame.action.context}');
+    _logPlugin.finest('Sending [${frame.action.payload.controller?.name}] frame for context ${frame.action.context}');
     if (frame.action.payload.controller == .keypad) {
       _client.setImage(context: frame.action.context, data: Uint8List.fromList(frame.bytes));
     } else {
@@ -219,17 +215,8 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     }
   }
 
-  WidgetBuilder? _builderFor(ActionInfo info) {
-    for (final action in widget.manifest.actions) {
-      if ('${widget.manifest.uuid}.${action.id}' == info.action) {
-        if (info.payload.state < action.states.length) {
-          final stateBuilder = action.states[info.payload.state].builder;
-          if (stateBuilder != null) return stateBuilder as WidgetBuilder;
-        }
-        return action.builder as WidgetBuilder?;
-      }
-    }
-    return null;
+  bool _isOwnAction(ActionInfo info) {
+    return widget.manifest.actions.any((a) => '${widget.manifest.uuid}.${a.id}' == info.action);
   }
 
   @override
@@ -313,7 +300,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                                     raster: _raster,
                                     layout: layout,
                                     client: _client,
-                                    builder: _builderFor(action),
+                                    builder: _isOwnAction(action) ? widget.actionBuilder : null,
                                   ),
                                 ),
                             ],

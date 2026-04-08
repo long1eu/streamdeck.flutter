@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ManifestAction {
 
-@JsonKey(name: 'UUID') String get id;@JsonKey(name: 'Name') String get name;@JsonKey(name: 'States') List<ManifestState> get states;@JsonKey(name: 'Icon') String? get icon;@JsonKey(name: 'Tooltip') String? get tooltip;@JsonKey(name: 'Controllers') List<ControllerType> get controllers;@JsonKey(name: 'PropertyInspectorPath') String? get propertyInspectorPath;@JsonKey(name: 'SupportedInMultiActions') bool get supportedInMultiActions;@JsonKey(name: 'DisableCaching') bool get disableCaching;@JsonKey(name: 'DisableAutomaticStates') bool get disableAutomaticStates;@JsonKey(name: 'VisibleInActionsList') bool get visibleInActionsList;@JsonKey(name: 'UserTitleEnabled') bool get userTitleEnabled;@JsonKey(name: 'Encoder') ManifestEncoder? get encoder;@JsonKey(name: 'OS') List<ManifestOS>? get os;@JsonKey(name: 'SupportedInKeyLogicActions') bool? get supportedInKeyLogicActions;@JsonKey(name: 'SupportURL') String? get supportUrl;@JsonKey(includeFromJson: false, includeToJson: false) Function? get builder;
+@JsonKey(name: 'UUID') String get id;@JsonKey(name: 'Name') String get name;@JsonKey(name: 'States') List<ManifestState> get states;@JsonKey(name: 'Icon') String? get icon;@JsonKey(name: 'Tooltip') String? get tooltip;@JsonKey(name: 'Controllers') List<ControllerType> get controllers;@JsonKey(name: 'PropertyInspectorPath') String? get propertyInspectorPath;@JsonKey(name: 'SupportedInMultiActions') bool get supportedInMultiActions;@JsonKey(name: 'DisableCaching') bool get disableCaching;@JsonKey(name: 'DisableAutomaticStates') bool get disableAutomaticStates;@JsonKey(name: 'VisibleInActionsList') bool get visibleInActionsList;@JsonKey(name: 'UserTitleEnabled') bool get userTitleEnabled;@JsonKey(name: 'Encoder') ManifestEncoder? get encoder;@JsonKey(name: 'OS') List<ManifestOS>? get os;@JsonKey(name: 'SupportedInKeyLogicActions') bool? get supportedInKeyLogicActions;@JsonKey(name: 'SupportURL') String? get supportUrl;
 /// Create a copy of ManifestAction
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $ManifestActionCopyWith<ManifestAction> get copyWith => _$ManifestActionCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestAction&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.states, states)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.tooltip, tooltip) || other.tooltip == tooltip)&&const DeepCollectionEquality().equals(other.controllers, controllers)&&(identical(other.propertyInspectorPath, propertyInspectorPath) || other.propertyInspectorPath == propertyInspectorPath)&&(identical(other.supportedInMultiActions, supportedInMultiActions) || other.supportedInMultiActions == supportedInMultiActions)&&(identical(other.disableCaching, disableCaching) || other.disableCaching == disableCaching)&&(identical(other.disableAutomaticStates, disableAutomaticStates) || other.disableAutomaticStates == disableAutomaticStates)&&(identical(other.visibleInActionsList, visibleInActionsList) || other.visibleInActionsList == visibleInActionsList)&&(identical(other.userTitleEnabled, userTitleEnabled) || other.userTitleEnabled == userTitleEnabled)&&(identical(other.encoder, encoder) || other.encoder == encoder)&&const DeepCollectionEquality().equals(other.os, os)&&(identical(other.supportedInKeyLogicActions, supportedInKeyLogicActions) || other.supportedInKeyLogicActions == supportedInKeyLogicActions)&&(identical(other.supportUrl, supportUrl) || other.supportUrl == supportUrl)&&(identical(other.builder, builder) || other.builder == builder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestAction&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.states, states)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.tooltip, tooltip) || other.tooltip == tooltip)&&const DeepCollectionEquality().equals(other.controllers, controllers)&&(identical(other.propertyInspectorPath, propertyInspectorPath) || other.propertyInspectorPath == propertyInspectorPath)&&(identical(other.supportedInMultiActions, supportedInMultiActions) || other.supportedInMultiActions == supportedInMultiActions)&&(identical(other.disableCaching, disableCaching) || other.disableCaching == disableCaching)&&(identical(other.disableAutomaticStates, disableAutomaticStates) || other.disableAutomaticStates == disableAutomaticStates)&&(identical(other.visibleInActionsList, visibleInActionsList) || other.visibleInActionsList == visibleInActionsList)&&(identical(other.userTitleEnabled, userTitleEnabled) || other.userTitleEnabled == userTitleEnabled)&&(identical(other.encoder, encoder) || other.encoder == encoder)&&const DeepCollectionEquality().equals(other.os, os)&&(identical(other.supportedInKeyLogicActions, supportedInKeyLogicActions) || other.supportedInKeyLogicActions == supportedInKeyLogicActions)&&(identical(other.supportUrl, supportUrl) || other.supportUrl == supportUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(states),icon,tooltip,const DeepCollectionEquality().hash(controllers),propertyInspectorPath,supportedInMultiActions,disableCaching,disableAutomaticStates,visibleInActionsList,userTitleEnabled,encoder,const DeepCollectionEquality().hash(os),supportedInKeyLogicActions,supportUrl,builder);
+int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(states),icon,tooltip,const DeepCollectionEquality().hash(controllers),propertyInspectorPath,supportedInMultiActions,disableCaching,disableAutomaticStates,visibleInActionsList,userTitleEnabled,encoder,const DeepCollectionEquality().hash(os),supportedInKeyLogicActions,supportUrl);
 
 @override
 String toString() {
-  return 'ManifestAction(id: $id, name: $name, states: $states, icon: $icon, tooltip: $tooltip, controllers: $controllers, propertyInspectorPath: $propertyInspectorPath, supportedInMultiActions: $supportedInMultiActions, disableCaching: $disableCaching, disableAutomaticStates: $disableAutomaticStates, visibleInActionsList: $visibleInActionsList, userTitleEnabled: $userTitleEnabled, encoder: $encoder, os: $os, supportedInKeyLogicActions: $supportedInKeyLogicActions, supportUrl: $supportUrl, builder: $builder)';
+  return 'ManifestAction(id: $id, name: $name, states: $states, icon: $icon, tooltip: $tooltip, controllers: $controllers, propertyInspectorPath: $propertyInspectorPath, supportedInMultiActions: $supportedInMultiActions, disableCaching: $disableCaching, disableAutomaticStates: $disableAutomaticStates, visibleInActionsList: $visibleInActionsList, userTitleEnabled: $userTitleEnabled, encoder: $encoder, os: $os, supportedInKeyLogicActions: $supportedInKeyLogicActions, supportUrl: $supportUrl)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $ManifestActionCopyWith<$Res>  {
   factory $ManifestActionCopyWith(ManifestAction value, $Res Function(ManifestAction) _then) = _$ManifestActionCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'UUID') String id,@JsonKey(name: 'Name') String name,@JsonKey(name: 'States') List<ManifestState> states,@JsonKey(name: 'Icon') String? icon,@JsonKey(name: 'Tooltip') String? tooltip,@JsonKey(name: 'Controllers') List<ControllerType> controllers,@JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,@JsonKey(name: 'SupportedInMultiActions') bool supportedInMultiActions,@JsonKey(name: 'DisableCaching') bool disableCaching,@JsonKey(name: 'DisableAutomaticStates') bool disableAutomaticStates,@JsonKey(name: 'VisibleInActionsList') bool visibleInActionsList,@JsonKey(name: 'UserTitleEnabled') bool userTitleEnabled,@JsonKey(name: 'Encoder') ManifestEncoder? encoder,@JsonKey(name: 'OS') List<ManifestOS>? os,@JsonKey(name: 'SupportedInKeyLogicActions') bool? supportedInKeyLogicActions,@JsonKey(name: 'SupportURL') String? supportUrl,@JsonKey(includeFromJson: false, includeToJson: false) Function? builder
+@JsonKey(name: 'UUID') String id,@JsonKey(name: 'Name') String name,@JsonKey(name: 'States') List<ManifestState> states,@JsonKey(name: 'Icon') String? icon,@JsonKey(name: 'Tooltip') String? tooltip,@JsonKey(name: 'Controllers') List<ControllerType> controllers,@JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,@JsonKey(name: 'SupportedInMultiActions') bool supportedInMultiActions,@JsonKey(name: 'DisableCaching') bool disableCaching,@JsonKey(name: 'DisableAutomaticStates') bool disableAutomaticStates,@JsonKey(name: 'VisibleInActionsList') bool visibleInActionsList,@JsonKey(name: 'UserTitleEnabled') bool userTitleEnabled,@JsonKey(name: 'Encoder') ManifestEncoder? encoder,@JsonKey(name: 'OS') List<ManifestOS>? os,@JsonKey(name: 'SupportedInKeyLogicActions') bool? supportedInKeyLogicActions,@JsonKey(name: 'SupportURL') String? supportUrl
 });
 
 
@@ -65,7 +65,7 @@ class _$ManifestActionCopyWithImpl<$Res>
 
 /// Create a copy of ManifestAction
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? states = null,Object? icon = freezed,Object? tooltip = freezed,Object? controllers = null,Object? propertyInspectorPath = freezed,Object? supportedInMultiActions = null,Object? disableCaching = null,Object? disableAutomaticStates = null,Object? visibleInActionsList = null,Object? userTitleEnabled = null,Object? encoder = freezed,Object? os = freezed,Object? supportedInKeyLogicActions = freezed,Object? supportUrl = freezed,Object? builder = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? states = null,Object? icon = freezed,Object? tooltip = freezed,Object? controllers = null,Object? propertyInspectorPath = freezed,Object? supportedInMultiActions = null,Object? disableCaching = null,Object? disableAutomaticStates = null,Object? visibleInActionsList = null,Object? userTitleEnabled = null,Object? encoder = freezed,Object? os = freezed,Object? supportedInKeyLogicActions = freezed,Object? supportUrl = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -83,8 +83,7 @@ as bool,encoder: freezed == encoder ? _self.encoder : encoder // ignore: cast_nu
 as ManifestEncoder?,os: freezed == os ? _self.os : os // ignore: cast_nullable_to_non_nullable
 as List<ManifestOS>?,supportedInKeyLogicActions: freezed == supportedInKeyLogicActions ? _self.supportedInKeyLogicActions : supportedInKeyLogicActions // ignore: cast_nullable_to_non_nullable
 as bool?,supportUrl: freezed == supportUrl ? _self.supportUrl : supportUrl // ignore: cast_nullable_to_non_nullable
-as String?,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
-as Function?,
+as String?,
   ));
 }
 /// Create a copy of ManifestAction
@@ -178,10 +177,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(name: 'OS')  List<ManifestOS>? os, @JsonKey(name: 'SupportedInKeyLogicActions')  bool? supportedInKeyLogicActions, @JsonKey(name: 'SupportURL')  String? supportUrl, @JsonKey(includeFromJson: false, includeToJson: false)  Function? builder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(name: 'OS')  List<ManifestOS>? os, @JsonKey(name: 'SupportedInKeyLogicActions')  bool? supportedInKeyLogicActions, @JsonKey(name: 'SupportURL')  String? supportUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ManifestAction() when $default != null:
-return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.os,_that.supportedInKeyLogicActions,_that.supportUrl,_that.builder);case _:
+return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.os,_that.supportedInKeyLogicActions,_that.supportUrl);case _:
   return orElse();
 
 }
@@ -199,10 +198,10 @@ return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(name: 'OS')  List<ManifestOS>? os, @JsonKey(name: 'SupportedInKeyLogicActions')  bool? supportedInKeyLogicActions, @JsonKey(name: 'SupportURL')  String? supportUrl, @JsonKey(includeFromJson: false, includeToJson: false)  Function? builder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(name: 'OS')  List<ManifestOS>? os, @JsonKey(name: 'SupportedInKeyLogicActions')  bool? supportedInKeyLogicActions, @JsonKey(name: 'SupportURL')  String? supportUrl)  $default,) {final _that = this;
 switch (_that) {
 case _ManifestAction():
-return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.os,_that.supportedInKeyLogicActions,_that.supportUrl,_that.builder);}
+return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.os,_that.supportedInKeyLogicActions,_that.supportUrl);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -216,10 +215,10 @@ return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(name: 'OS')  List<ManifestOS>? os, @JsonKey(name: 'SupportedInKeyLogicActions')  bool? supportedInKeyLogicActions, @JsonKey(name: 'SupportURL')  String? supportUrl, @JsonKey(includeFromJson: false, includeToJson: false)  Function? builder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'UUID')  String id, @JsonKey(name: 'Name')  String name, @JsonKey(name: 'States')  List<ManifestState> states, @JsonKey(name: 'Icon')  String? icon, @JsonKey(name: 'Tooltip')  String? tooltip, @JsonKey(name: 'Controllers')  List<ControllerType> controllers, @JsonKey(name: 'PropertyInspectorPath')  String? propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions')  bool supportedInMultiActions, @JsonKey(name: 'DisableCaching')  bool disableCaching, @JsonKey(name: 'DisableAutomaticStates')  bool disableAutomaticStates, @JsonKey(name: 'VisibleInActionsList')  bool visibleInActionsList, @JsonKey(name: 'UserTitleEnabled')  bool userTitleEnabled, @JsonKey(name: 'Encoder')  ManifestEncoder? encoder, @JsonKey(name: 'OS')  List<ManifestOS>? os, @JsonKey(name: 'SupportedInKeyLogicActions')  bool? supportedInKeyLogicActions, @JsonKey(name: 'SupportURL')  String? supportUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _ManifestAction() when $default != null:
-return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.os,_that.supportedInKeyLogicActions,_that.supportUrl,_that.builder);case _:
+return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.controllers,_that.propertyInspectorPath,_that.supportedInMultiActions,_that.disableCaching,_that.disableAutomaticStates,_that.visibleInActionsList,_that.userTitleEnabled,_that.encoder,_that.os,_that.supportedInKeyLogicActions,_that.supportUrl);case _:
   return null;
 
 }
@@ -231,7 +230,7 @@ return $default(_that.id,_that.name,_that.states,_that.icon,_that.tooltip,_that.
 @JsonSerializable()
 
 class _ManifestAction extends ManifestAction {
-  const _ManifestAction({@JsonKey(name: 'UUID') required this.id, @JsonKey(name: 'Name') required this.name, @JsonKey(name: 'States') required final  List<ManifestState> states, @JsonKey(name: 'Icon') this.icon, @JsonKey(name: 'Tooltip') this.tooltip, @JsonKey(name: 'Controllers') final  List<ControllerType> controllers = const [ControllerType.keypad, ControllerType.encoder], @JsonKey(name: 'PropertyInspectorPath') this.propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions') this.supportedInMultiActions = true, @JsonKey(name: 'DisableCaching') this.disableCaching = false, @JsonKey(name: 'DisableAutomaticStates') this.disableAutomaticStates = false, @JsonKey(name: 'VisibleInActionsList') this.visibleInActionsList = true, @JsonKey(name: 'UserTitleEnabled') this.userTitleEnabled = true, @JsonKey(name: 'Encoder') this.encoder, @JsonKey(name: 'OS') final  List<ManifestOS>? os, @JsonKey(name: 'SupportedInKeyLogicActions') this.supportedInKeyLogicActions, @JsonKey(name: 'SupportURL') this.supportUrl, @JsonKey(includeFromJson: false, includeToJson: false) this.builder}): _states = states,_controllers = controllers,_os = os,super._();
+  const _ManifestAction({@JsonKey(name: 'UUID') required this.id, @JsonKey(name: 'Name') required this.name, @JsonKey(name: 'States') required final  List<ManifestState> states, @JsonKey(name: 'Icon') this.icon, @JsonKey(name: 'Tooltip') this.tooltip, @JsonKey(name: 'Controllers') final  List<ControllerType> controllers = const [ControllerType.keypad, ControllerType.encoder], @JsonKey(name: 'PropertyInspectorPath') this.propertyInspectorPath, @JsonKey(name: 'SupportedInMultiActions') this.supportedInMultiActions = true, @JsonKey(name: 'DisableCaching') this.disableCaching = false, @JsonKey(name: 'DisableAutomaticStates') this.disableAutomaticStates = false, @JsonKey(name: 'VisibleInActionsList') this.visibleInActionsList = true, @JsonKey(name: 'UserTitleEnabled') this.userTitleEnabled = true, @JsonKey(name: 'Encoder') this.encoder, @JsonKey(name: 'OS') final  List<ManifestOS>? os, @JsonKey(name: 'SupportedInKeyLogicActions') this.supportedInKeyLogicActions, @JsonKey(name: 'SupportURL') this.supportUrl}): _states = states,_controllers = controllers,_os = os,super._();
   factory _ManifestAction.fromJson(Map<String, dynamic> json) => _$ManifestActionFromJson(json);
 
 @override@JsonKey(name: 'UUID') final  String id;
@@ -270,7 +269,6 @@ class _ManifestAction extends ManifestAction {
 
 @override@JsonKey(name: 'SupportedInKeyLogicActions') final  bool? supportedInKeyLogicActions;
 @override@JsonKey(name: 'SupportURL') final  String? supportUrl;
-@override@JsonKey(includeFromJson: false, includeToJson: false) final  Function? builder;
 
 /// Create a copy of ManifestAction
 /// with the given fields replaced by the non-null parameter values.
@@ -285,16 +283,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestAction&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._states, _states)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.tooltip, tooltip) || other.tooltip == tooltip)&&const DeepCollectionEquality().equals(other._controllers, _controllers)&&(identical(other.propertyInspectorPath, propertyInspectorPath) || other.propertyInspectorPath == propertyInspectorPath)&&(identical(other.supportedInMultiActions, supportedInMultiActions) || other.supportedInMultiActions == supportedInMultiActions)&&(identical(other.disableCaching, disableCaching) || other.disableCaching == disableCaching)&&(identical(other.disableAutomaticStates, disableAutomaticStates) || other.disableAutomaticStates == disableAutomaticStates)&&(identical(other.visibleInActionsList, visibleInActionsList) || other.visibleInActionsList == visibleInActionsList)&&(identical(other.userTitleEnabled, userTitleEnabled) || other.userTitleEnabled == userTitleEnabled)&&(identical(other.encoder, encoder) || other.encoder == encoder)&&const DeepCollectionEquality().equals(other._os, _os)&&(identical(other.supportedInKeyLogicActions, supportedInKeyLogicActions) || other.supportedInKeyLogicActions == supportedInKeyLogicActions)&&(identical(other.supportUrl, supportUrl) || other.supportUrl == supportUrl)&&(identical(other.builder, builder) || other.builder == builder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestAction&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._states, _states)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.tooltip, tooltip) || other.tooltip == tooltip)&&const DeepCollectionEquality().equals(other._controllers, _controllers)&&(identical(other.propertyInspectorPath, propertyInspectorPath) || other.propertyInspectorPath == propertyInspectorPath)&&(identical(other.supportedInMultiActions, supportedInMultiActions) || other.supportedInMultiActions == supportedInMultiActions)&&(identical(other.disableCaching, disableCaching) || other.disableCaching == disableCaching)&&(identical(other.disableAutomaticStates, disableAutomaticStates) || other.disableAutomaticStates == disableAutomaticStates)&&(identical(other.visibleInActionsList, visibleInActionsList) || other.visibleInActionsList == visibleInActionsList)&&(identical(other.userTitleEnabled, userTitleEnabled) || other.userTitleEnabled == userTitleEnabled)&&(identical(other.encoder, encoder) || other.encoder == encoder)&&const DeepCollectionEquality().equals(other._os, _os)&&(identical(other.supportedInKeyLogicActions, supportedInKeyLogicActions) || other.supportedInKeyLogicActions == supportedInKeyLogicActions)&&(identical(other.supportUrl, supportUrl) || other.supportUrl == supportUrl));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_states),icon,tooltip,const DeepCollectionEquality().hash(_controllers),propertyInspectorPath,supportedInMultiActions,disableCaching,disableAutomaticStates,visibleInActionsList,userTitleEnabled,encoder,const DeepCollectionEquality().hash(_os),supportedInKeyLogicActions,supportUrl,builder);
+int get hashCode => Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_states),icon,tooltip,const DeepCollectionEquality().hash(_controllers),propertyInspectorPath,supportedInMultiActions,disableCaching,disableAutomaticStates,visibleInActionsList,userTitleEnabled,encoder,const DeepCollectionEquality().hash(_os),supportedInKeyLogicActions,supportUrl);
 
 @override
 String toString() {
-  return 'ManifestAction(id: $id, name: $name, states: $states, icon: $icon, tooltip: $tooltip, controllers: $controllers, propertyInspectorPath: $propertyInspectorPath, supportedInMultiActions: $supportedInMultiActions, disableCaching: $disableCaching, disableAutomaticStates: $disableAutomaticStates, visibleInActionsList: $visibleInActionsList, userTitleEnabled: $userTitleEnabled, encoder: $encoder, os: $os, supportedInKeyLogicActions: $supportedInKeyLogicActions, supportUrl: $supportUrl, builder: $builder)';
+  return 'ManifestAction(id: $id, name: $name, states: $states, icon: $icon, tooltip: $tooltip, controllers: $controllers, propertyInspectorPath: $propertyInspectorPath, supportedInMultiActions: $supportedInMultiActions, disableCaching: $disableCaching, disableAutomaticStates: $disableAutomaticStates, visibleInActionsList: $visibleInActionsList, userTitleEnabled: $userTitleEnabled, encoder: $encoder, os: $os, supportedInKeyLogicActions: $supportedInKeyLogicActions, supportUrl: $supportUrl)';
 }
 
 
@@ -305,7 +303,7 @@ abstract mixin class _$ManifestActionCopyWith<$Res> implements $ManifestActionCo
   factory _$ManifestActionCopyWith(_ManifestAction value, $Res Function(_ManifestAction) _then) = __$ManifestActionCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'UUID') String id,@JsonKey(name: 'Name') String name,@JsonKey(name: 'States') List<ManifestState> states,@JsonKey(name: 'Icon') String? icon,@JsonKey(name: 'Tooltip') String? tooltip,@JsonKey(name: 'Controllers') List<ControllerType> controllers,@JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,@JsonKey(name: 'SupportedInMultiActions') bool supportedInMultiActions,@JsonKey(name: 'DisableCaching') bool disableCaching,@JsonKey(name: 'DisableAutomaticStates') bool disableAutomaticStates,@JsonKey(name: 'VisibleInActionsList') bool visibleInActionsList,@JsonKey(name: 'UserTitleEnabled') bool userTitleEnabled,@JsonKey(name: 'Encoder') ManifestEncoder? encoder,@JsonKey(name: 'OS') List<ManifestOS>? os,@JsonKey(name: 'SupportedInKeyLogicActions') bool? supportedInKeyLogicActions,@JsonKey(name: 'SupportURL') String? supportUrl,@JsonKey(includeFromJson: false, includeToJson: false) Function? builder
+@JsonKey(name: 'UUID') String id,@JsonKey(name: 'Name') String name,@JsonKey(name: 'States') List<ManifestState> states,@JsonKey(name: 'Icon') String? icon,@JsonKey(name: 'Tooltip') String? tooltip,@JsonKey(name: 'Controllers') List<ControllerType> controllers,@JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,@JsonKey(name: 'SupportedInMultiActions') bool supportedInMultiActions,@JsonKey(name: 'DisableCaching') bool disableCaching,@JsonKey(name: 'DisableAutomaticStates') bool disableAutomaticStates,@JsonKey(name: 'VisibleInActionsList') bool visibleInActionsList,@JsonKey(name: 'UserTitleEnabled') bool userTitleEnabled,@JsonKey(name: 'Encoder') ManifestEncoder? encoder,@JsonKey(name: 'OS') List<ManifestOS>? os,@JsonKey(name: 'SupportedInKeyLogicActions') bool? supportedInKeyLogicActions,@JsonKey(name: 'SupportURL') String? supportUrl
 });
 
 
@@ -322,7 +320,7 @@ class __$ManifestActionCopyWithImpl<$Res>
 
 /// Create a copy of ManifestAction
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? states = null,Object? icon = freezed,Object? tooltip = freezed,Object? controllers = null,Object? propertyInspectorPath = freezed,Object? supportedInMultiActions = null,Object? disableCaching = null,Object? disableAutomaticStates = null,Object? visibleInActionsList = null,Object? userTitleEnabled = null,Object? encoder = freezed,Object? os = freezed,Object? supportedInKeyLogicActions = freezed,Object? supportUrl = freezed,Object? builder = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? states = null,Object? icon = freezed,Object? tooltip = freezed,Object? controllers = null,Object? propertyInspectorPath = freezed,Object? supportedInMultiActions = null,Object? disableCaching = null,Object? disableAutomaticStates = null,Object? visibleInActionsList = null,Object? userTitleEnabled = null,Object? encoder = freezed,Object? os = freezed,Object? supportedInKeyLogicActions = freezed,Object? supportUrl = freezed,}) {
   return _then(_ManifestAction(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -340,8 +338,7 @@ as bool,encoder: freezed == encoder ? _self.encoder : encoder // ignore: cast_nu
 as ManifestEncoder?,os: freezed == os ? _self._os : os // ignore: cast_nullable_to_non_nullable
 as List<ManifestOS>?,supportedInKeyLogicActions: freezed == supportedInKeyLogicActions ? _self.supportedInKeyLogicActions : supportedInKeyLogicActions // ignore: cast_nullable_to_non_nullable
 as bool?,supportUrl: freezed == supportUrl ? _self.supportUrl : supportUrl // ignore: cast_nullable_to_non_nullable
-as String?,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
-as Function?,
+as String?,
   ));
 }
 
@@ -2369,7 +2366,7 @@ as String?,
 /// @nodoc
 mixin _$ManifestState {
 
-@JsonKey(name: 'Image') String get image;@JsonKey(name: 'MultiActionImage') String? get multiActionImage;@JsonKey(name: 'Name') String? get name;@JsonKey(name: 'Title') String? get title;@JsonKey(name: 'ShowTitle') String? get showTitle;@JsonKey(name: 'TitleColor') String? get titleColor;@JsonKey(name: 'TitleAlignment') String? get titleAlignment;@JsonKey(name: 'FontFamily') String? get fontFamily;@JsonKey(name: 'FontStyle') String? get fontStyle;@JsonKey(name: 'FontSize') String? get fontSize;@JsonKey(name: 'FontUnderline') bool get fontUnderline;@JsonKey(includeFromJson: false, includeToJson: false) Function? get builder;
+@JsonKey(name: 'Image') String get image;@JsonKey(name: 'MultiActionImage') String? get multiActionImage;@JsonKey(name: 'Name') String? get name;@JsonKey(name: 'Title') String? get title;@JsonKey(name: 'ShowTitle') String? get showTitle;@JsonKey(name: 'TitleColor') String? get titleColor;@JsonKey(name: 'TitleAlignment') String? get titleAlignment;@JsonKey(name: 'FontFamily') String? get fontFamily;@JsonKey(name: 'FontStyle') String? get fontStyle;@JsonKey(name: 'FontSize') String? get fontSize;@JsonKey(name: 'FontUnderline') bool get fontUnderline;
 /// Create a copy of ManifestState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2382,16 +2379,16 @@ $ManifestStateCopyWith<ManifestState> get copyWith => _$ManifestStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestState&&(identical(other.image, image) || other.image == image)&&(identical(other.multiActionImage, multiActionImage) || other.multiActionImage == multiActionImage)&&(identical(other.name, name) || other.name == name)&&(identical(other.title, title) || other.title == title)&&(identical(other.showTitle, showTitle) || other.showTitle == showTitle)&&(identical(other.titleColor, titleColor) || other.titleColor == titleColor)&&(identical(other.titleAlignment, titleAlignment) || other.titleAlignment == titleAlignment)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontUnderline, fontUnderline) || other.fontUnderline == fontUnderline)&&(identical(other.builder, builder) || other.builder == builder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ManifestState&&(identical(other.image, image) || other.image == image)&&(identical(other.multiActionImage, multiActionImage) || other.multiActionImage == multiActionImage)&&(identical(other.name, name) || other.name == name)&&(identical(other.title, title) || other.title == title)&&(identical(other.showTitle, showTitle) || other.showTitle == showTitle)&&(identical(other.titleColor, titleColor) || other.titleColor == titleColor)&&(identical(other.titleAlignment, titleAlignment) || other.titleAlignment == titleAlignment)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontUnderline, fontUnderline) || other.fontUnderline == fontUnderline));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,image,multiActionImage,name,title,showTitle,titleColor,titleAlignment,fontFamily,fontStyle,fontSize,fontUnderline,builder);
+int get hashCode => Object.hash(runtimeType,image,multiActionImage,name,title,showTitle,titleColor,titleAlignment,fontFamily,fontStyle,fontSize,fontUnderline);
 
 @override
 String toString() {
-  return 'ManifestState(image: $image, multiActionImage: $multiActionImage, name: $name, title: $title, showTitle: $showTitle, titleColor: $titleColor, titleAlignment: $titleAlignment, fontFamily: $fontFamily, fontStyle: $fontStyle, fontSize: $fontSize, fontUnderline: $fontUnderline, builder: $builder)';
+  return 'ManifestState(image: $image, multiActionImage: $multiActionImage, name: $name, title: $title, showTitle: $showTitle, titleColor: $titleColor, titleAlignment: $titleAlignment, fontFamily: $fontFamily, fontStyle: $fontStyle, fontSize: $fontSize, fontUnderline: $fontUnderline)';
 }
 
 
@@ -2402,7 +2399,7 @@ abstract mixin class $ManifestStateCopyWith<$Res>  {
   factory $ManifestStateCopyWith(ManifestState value, $Res Function(ManifestState) _then) = _$ManifestStateCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'Image') String image,@JsonKey(name: 'MultiActionImage') String? multiActionImage,@JsonKey(name: 'Name') String? name,@JsonKey(name: 'Title') String? title,@JsonKey(name: 'ShowTitle') String? showTitle,@JsonKey(name: 'TitleColor') String? titleColor,@JsonKey(name: 'TitleAlignment') String? titleAlignment,@JsonKey(name: 'FontFamily') String? fontFamily,@JsonKey(name: 'FontStyle') String? fontStyle,@JsonKey(name: 'FontSize') String? fontSize,@JsonKey(name: 'FontUnderline') bool fontUnderline,@JsonKey(includeFromJson: false, includeToJson: false) Function? builder
+@JsonKey(name: 'Image') String image,@JsonKey(name: 'MultiActionImage') String? multiActionImage,@JsonKey(name: 'Name') String? name,@JsonKey(name: 'Title') String? title,@JsonKey(name: 'ShowTitle') String? showTitle,@JsonKey(name: 'TitleColor') String? titleColor,@JsonKey(name: 'TitleAlignment') String? titleAlignment,@JsonKey(name: 'FontFamily') String? fontFamily,@JsonKey(name: 'FontStyle') String? fontStyle,@JsonKey(name: 'FontSize') String? fontSize,@JsonKey(name: 'FontUnderline') bool fontUnderline
 });
 
 
@@ -2419,7 +2416,7 @@ class _$ManifestStateCopyWithImpl<$Res>
 
 /// Create a copy of ManifestState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? image = null,Object? multiActionImage = freezed,Object? name = freezed,Object? title = freezed,Object? showTitle = freezed,Object? titleColor = freezed,Object? titleAlignment = freezed,Object? fontFamily = freezed,Object? fontStyle = freezed,Object? fontSize = freezed,Object? fontUnderline = null,Object? builder = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? image = null,Object? multiActionImage = freezed,Object? name = freezed,Object? title = freezed,Object? showTitle = freezed,Object? titleColor = freezed,Object? titleAlignment = freezed,Object? fontFamily = freezed,Object? fontStyle = freezed,Object? fontSize = freezed,Object? fontUnderline = null,}) {
   return _then(_self.copyWith(
 image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String,multiActionImage: freezed == multiActionImage ? _self.multiActionImage : multiActionImage // ignore: cast_nullable_to_non_nullable
@@ -2432,8 +2429,7 @@ as String?,fontFamily: freezed == fontFamily ? _self.fontFamily : fontFamily // 
 as String?,fontStyle: freezed == fontStyle ? _self.fontStyle : fontStyle // ignore: cast_nullable_to_non_nullable
 as String?,fontSize: freezed == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
 as String?,fontUnderline: null == fontUnderline ? _self.fontUnderline : fontUnderline // ignore: cast_nullable_to_non_nullable
-as bool,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
-as Function?,
+as bool,
   ));
 }
 
@@ -2515,10 +2511,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  Function? builder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ManifestState() when $default != null:
-return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);case _:
+return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline);case _:
   return orElse();
 
 }
@@ -2536,10 +2532,10 @@ return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  Function? builder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline)  $default,) {final _that = this;
 switch (_that) {
 case _ManifestState():
-return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);}
+return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2553,10 +2549,10 @@ return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline, @JsonKey(includeFromJson: false, includeToJson: false)  Function? builder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'Image')  String image, @JsonKey(name: 'MultiActionImage')  String? multiActionImage, @JsonKey(name: 'Name')  String? name, @JsonKey(name: 'Title')  String? title, @JsonKey(name: 'ShowTitle')  String? showTitle, @JsonKey(name: 'TitleColor')  String? titleColor, @JsonKey(name: 'TitleAlignment')  String? titleAlignment, @JsonKey(name: 'FontFamily')  String? fontFamily, @JsonKey(name: 'FontStyle')  String? fontStyle, @JsonKey(name: 'FontSize')  String? fontSize, @JsonKey(name: 'FontUnderline')  bool fontUnderline)?  $default,) {final _that = this;
 switch (_that) {
 case _ManifestState() when $default != null:
-return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline,_that.builder);case _:
+return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.showTitle,_that.titleColor,_that.titleAlignment,_that.fontFamily,_that.fontStyle,_that.fontSize,_that.fontUnderline);case _:
   return null;
 
 }
@@ -2568,7 +2564,7 @@ return $default(_that.image,_that.multiActionImage,_that.name,_that.title,_that.
 @JsonSerializable()
 
 class _ManifestState implements ManifestState {
-  const _ManifestState({@JsonKey(name: 'Image') required this.image, @JsonKey(name: 'MultiActionImage') this.multiActionImage, @JsonKey(name: 'Name') this.name, @JsonKey(name: 'Title') this.title, @JsonKey(name: 'ShowTitle') this.showTitle, @JsonKey(name: 'TitleColor') this.titleColor, @JsonKey(name: 'TitleAlignment') this.titleAlignment, @JsonKey(name: 'FontFamily') this.fontFamily, @JsonKey(name: 'FontStyle') this.fontStyle, @JsonKey(name: 'FontSize') this.fontSize, @JsonKey(name: 'FontUnderline') this.fontUnderline = false, @JsonKey(includeFromJson: false, includeToJson: false) this.builder});
+  const _ManifestState({@JsonKey(name: 'Image') required this.image, @JsonKey(name: 'MultiActionImage') this.multiActionImage, @JsonKey(name: 'Name') this.name, @JsonKey(name: 'Title') this.title, @JsonKey(name: 'ShowTitle') this.showTitle, @JsonKey(name: 'TitleColor') this.titleColor, @JsonKey(name: 'TitleAlignment') this.titleAlignment, @JsonKey(name: 'FontFamily') this.fontFamily, @JsonKey(name: 'FontStyle') this.fontStyle, @JsonKey(name: 'FontSize') this.fontSize, @JsonKey(name: 'FontUnderline') this.fontUnderline = false});
   factory _ManifestState.fromJson(Map<String, dynamic> json) => _$ManifestStateFromJson(json);
 
 @override@JsonKey(name: 'Image') final  String image;
@@ -2582,7 +2578,6 @@ class _ManifestState implements ManifestState {
 @override@JsonKey(name: 'FontStyle') final  String? fontStyle;
 @override@JsonKey(name: 'FontSize') final  String? fontSize;
 @override@JsonKey(name: 'FontUnderline') final  bool fontUnderline;
-@override@JsonKey(includeFromJson: false, includeToJson: false) final  Function? builder;
 
 /// Create a copy of ManifestState
 /// with the given fields replaced by the non-null parameter values.
@@ -2597,16 +2592,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestState&&(identical(other.image, image) || other.image == image)&&(identical(other.multiActionImage, multiActionImage) || other.multiActionImage == multiActionImage)&&(identical(other.name, name) || other.name == name)&&(identical(other.title, title) || other.title == title)&&(identical(other.showTitle, showTitle) || other.showTitle == showTitle)&&(identical(other.titleColor, titleColor) || other.titleColor == titleColor)&&(identical(other.titleAlignment, titleAlignment) || other.titleAlignment == titleAlignment)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontUnderline, fontUnderline) || other.fontUnderline == fontUnderline)&&(identical(other.builder, builder) || other.builder == builder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ManifestState&&(identical(other.image, image) || other.image == image)&&(identical(other.multiActionImage, multiActionImage) || other.multiActionImage == multiActionImage)&&(identical(other.name, name) || other.name == name)&&(identical(other.title, title) || other.title == title)&&(identical(other.showTitle, showTitle) || other.showTitle == showTitle)&&(identical(other.titleColor, titleColor) || other.titleColor == titleColor)&&(identical(other.titleAlignment, titleAlignment) || other.titleAlignment == titleAlignment)&&(identical(other.fontFamily, fontFamily) || other.fontFamily == fontFamily)&&(identical(other.fontStyle, fontStyle) || other.fontStyle == fontStyle)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.fontUnderline, fontUnderline) || other.fontUnderline == fontUnderline));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,image,multiActionImage,name,title,showTitle,titleColor,titleAlignment,fontFamily,fontStyle,fontSize,fontUnderline,builder);
+int get hashCode => Object.hash(runtimeType,image,multiActionImage,name,title,showTitle,titleColor,titleAlignment,fontFamily,fontStyle,fontSize,fontUnderline);
 
 @override
 String toString() {
-  return 'ManifestState(image: $image, multiActionImage: $multiActionImage, name: $name, title: $title, showTitle: $showTitle, titleColor: $titleColor, titleAlignment: $titleAlignment, fontFamily: $fontFamily, fontStyle: $fontStyle, fontSize: $fontSize, fontUnderline: $fontUnderline, builder: $builder)';
+  return 'ManifestState(image: $image, multiActionImage: $multiActionImage, name: $name, title: $title, showTitle: $showTitle, titleColor: $titleColor, titleAlignment: $titleAlignment, fontFamily: $fontFamily, fontStyle: $fontStyle, fontSize: $fontSize, fontUnderline: $fontUnderline)';
 }
 
 
@@ -2617,7 +2612,7 @@ abstract mixin class _$ManifestStateCopyWith<$Res> implements $ManifestStateCopy
   factory _$ManifestStateCopyWith(_ManifestState value, $Res Function(_ManifestState) _then) = __$ManifestStateCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'Image') String image,@JsonKey(name: 'MultiActionImage') String? multiActionImage,@JsonKey(name: 'Name') String? name,@JsonKey(name: 'Title') String? title,@JsonKey(name: 'ShowTitle') String? showTitle,@JsonKey(name: 'TitleColor') String? titleColor,@JsonKey(name: 'TitleAlignment') String? titleAlignment,@JsonKey(name: 'FontFamily') String? fontFamily,@JsonKey(name: 'FontStyle') String? fontStyle,@JsonKey(name: 'FontSize') String? fontSize,@JsonKey(name: 'FontUnderline') bool fontUnderline,@JsonKey(includeFromJson: false, includeToJson: false) Function? builder
+@JsonKey(name: 'Image') String image,@JsonKey(name: 'MultiActionImage') String? multiActionImage,@JsonKey(name: 'Name') String? name,@JsonKey(name: 'Title') String? title,@JsonKey(name: 'ShowTitle') String? showTitle,@JsonKey(name: 'TitleColor') String? titleColor,@JsonKey(name: 'TitleAlignment') String? titleAlignment,@JsonKey(name: 'FontFamily') String? fontFamily,@JsonKey(name: 'FontStyle') String? fontStyle,@JsonKey(name: 'FontSize') String? fontSize,@JsonKey(name: 'FontUnderline') bool fontUnderline
 });
 
 
@@ -2634,7 +2629,7 @@ class __$ManifestStateCopyWithImpl<$Res>
 
 /// Create a copy of ManifestState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? image = null,Object? multiActionImage = freezed,Object? name = freezed,Object? title = freezed,Object? showTitle = freezed,Object? titleColor = freezed,Object? titleAlignment = freezed,Object? fontFamily = freezed,Object? fontStyle = freezed,Object? fontSize = freezed,Object? fontUnderline = null,Object? builder = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? image = null,Object? multiActionImage = freezed,Object? name = freezed,Object? title = freezed,Object? showTitle = freezed,Object? titleColor = freezed,Object? titleAlignment = freezed,Object? fontFamily = freezed,Object? fontStyle = freezed,Object? fontSize = freezed,Object? fontUnderline = null,}) {
   return _then(_ManifestState(
 image: null == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String,multiActionImage: freezed == multiActionImage ? _self.multiActionImage : multiActionImage // ignore: cast_nullable_to_non_nullable
@@ -2647,8 +2642,7 @@ as String?,fontFamily: freezed == fontFamily ? _self.fontFamily : fontFamily // 
 as String?,fontStyle: freezed == fontStyle ? _self.fontStyle : fontStyle // ignore: cast_nullable_to_non_nullable
 as String?,fontSize: freezed == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
 as String?,fontUnderline: null == fontUnderline ? _self.fontUnderline : fontUnderline // ignore: cast_nullable_to_non_nullable
-as bool,builder: freezed == builder ? _self.builder : builder // ignore: cast_nullable_to_non_nullable
-as Function?,
+as bool,
   ));
 }
 
