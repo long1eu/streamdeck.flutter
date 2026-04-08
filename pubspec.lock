@@ -632,6 +632,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.12.1"
+  standard_message_codec:
+    dependency: transitive
+    description:
+      name: standard_message_codec
+      sha256: fc7dd712d191b7e33196a0ecf354c4573492bb95995e7166cb6f73b047f9cae0
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.0.1+4"
   stream_channel:
     dependency: transitive
     description:

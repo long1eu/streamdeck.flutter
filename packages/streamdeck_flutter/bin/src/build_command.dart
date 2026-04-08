@@ -1,6 +1,8 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:args/command_runner.dart';
+import 'package:standard_message_codec/standard_message_codec.dart';
 
 import 'helpers.dart';
 
@@ -8,7 +10,6 @@ class BuildCommand extends Command<void> {
   BuildCommand() {
     argParser
       ..addOption('uuid', abbr: 'i', help: 'Plugin UUID (e.g. com.example.my-plugin).', mandatory: true)
-      ..addOption('assets', abbr: 'a', defaultsTo: 'assets', help: 'Path to assets directory.')
       ..addOption(
         'mode',
         abbr: 'm',
@@ -28,7 +29,6 @@ class BuildCommand extends Command<void> {
   @override
   Future<void> run() async {
     final pluginId = argResults!['uuid'] as String;
-    final assetsDir = argResults!['assets'] as String;
     final mode = argResults!['mode'] as String;
     final noRestart = argResults!.flag('no-restart');
 
@@ -52,6 +52,8 @@ class BuildCommand extends Command<void> {
       exit(buildResult.exitCode);
     }
 
+    final appName = '$packageName.app';
+    final appBuildPath = 'build/macos/Build/Products/${buildProduct(mode)}/$appName';
     final outputDir = 'build/$pluginId.sdPlugin';
     step('Assembling $outputDir...');
 
@@ -59,27 +61,54 @@ class BuildCommand extends Command<void> {
     if (outDir.existsSync()) outDir.deleteSync(recursive: true);
     outDir.createSync(recursive: true);
 
-    // Copy assets and generate canvas layout.
-    exec('cp', ['-R', assetsDir, '$outputDir/$assetsDir']);
-    _writeDefaultLayout(outputDir, assetsDir);
-
     // Copy the built app.
-    exec('cp', [
-      '-R',
-      'build/macos/Build/Products/${buildProduct(mode)}/$packageName.app',
-      '$outputDir/$packageName.app',
-    ]);
+    exec('cp', ['-R', appBuildPath, '$outputDir/$appName']);
+
+    // Read asset manifest to discover asset paths.
+    final flutterAssets = '$outputDir/$appName/Contents/Frameworks'
+        '/App.framework/Versions/A/Resources/flutter_assets';
+    final assetPaths = _readAssetManifest('$flutterAssets/AssetManifest.bin');
+
+    // Symlink user assets from flutter_assets to the plugin root.
+    // The SD app reads icons/layouts relative to the .sdPlugin root.
+    for (final assetPath in assetPaths) {
+      // Skip package assets — they use a different prefix.
+      if (assetPath.startsWith('packages/')) continue;
+
+      final source = File('$flutterAssets/$assetPath');
+      if (!source.existsSync()) continue;
+
+      final target = File('$outputDir/$assetPath');
+      target.parent.createSync(recursive: true);
+      Link(target.path).createSync(source.absolute.path);
+    }
+
+    // Symlink canvas.json from the package asset.
+    final canvasSource = File('$flutterAssets/packages/streamdeck_flutter/assets/canvas.json');
+    if (canvasSource.existsSync()) {
+      // Discover the assets dir from user assets (first dir segment).
+      final assetsDir = assetPaths
+          .where((p) => !p.startsWith('packages/'))
+          .map((p) => p.split('/').first)
+          .firstOrNull ?? 'assets';
+
+      final layoutsDir = Directory('$outputDir/$assetsDir/layouts');
+      layoutsDir.createSync(recursive: true);
+      final canvasTarget = File('${layoutsDir.path}/canvas.json');
+      if (!canvasTarget.existsSync()) {
+        Link(canvasTarget.path).createSync(canvasSource.absolute.path);
+      }
+    }
 
     // Write a minimal manifest so the SD app can launch the plugin.
-    // The plugin overwrites it on startup with the full manifest
-    // generated from the Manifest Dart object.
+    // The plugin overwrites it on startup with the full manifest.
     final manifestFile = File('$outputDir/manifest.json');
     if (!manifestFile.existsSync()) {
       step('Writing bootstrap manifest...');
       manifestFile.writeAsStringSync('{"UUID":"$pluginId",'
           '"Name":"$pluginId",'
           '"Version":"0.0.0.0",'
-          '"CodePath":"$packageName.app/Contents/MacOS/$packageName",'
+          '"CodePath":"$appName/Contents/MacOS/$packageName",'
           '"SDKVersion":2,'
           '"OS":[{"Platform":"mac","MinimumVersion":"10.15"}],'
           '"Software":{"MinimumVersion":"6.9"},'
@@ -99,28 +128,38 @@ class BuildCommand extends Command<void> {
     }
 
     if (!noRestart) {
+      // Save manifest hash before restart. The plugin overwrites the
+      // manifest on launch — if it changes, restart again so the SD
+      // app picks up the new actions/settings.
+      final manifestFile = File('$outputDir/manifest.json');
+      final hashBefore = manifestFile.existsSync() ? manifestFile.readAsStringSync().hashCode : 0;
+
       step('Restarting Stream Deck...');
       exec('streamdeck', ['restart', pluginId]);
+
+      // Wait for the plugin to write the manifest (up to 5s).
+      for (var i = 0; i < 50; i++) {
+        sleep(const Duration(milliseconds: 100));
+        if (manifestFile.existsSync() && manifestFile.readAsStringSync().hashCode != hashBefore) break;
+      }
+
+      if (manifestFile.existsSync() && manifestFile.readAsStringSync().hashCode != hashBefore) {
+        step('Manifest changed — restarting again...');
+        exec('streamdeck', ['restart', pluginId]);
+      }
     }
 
     step('Done: ${outDir.absolute.path}');
   }
 }
 
-void _writeDefaultLayout(String outputDir, String assetsDir) {
-  final layoutsDir = Directory('$outputDir/$assetsDir/layouts');
-  layoutsDir.createSync(recursive: true);
-
-  File('${layoutsDir.path}/canvas.json').writeAsStringSync('''{
-  "\$schema": "https://schemas.elgato.com/streamdeck/plugins/layout.json",
-  "id": "canvas-layout",
-  "items": [
-    {
-      "key": "canvas",
-      "type": "pixmap",
-      "rect": [0, 0, 200, 100]
-    }
-  ]
-}
-''');
+List<String> _readAssetManifest(String path) {
+  final file = File(path);
+  if (!file.existsSync()) return [];
+  final bytes = file.readAsBytesSync();
+  final decoded = const StandardMessageCodec().decodeMessage(ByteData.sublistView(bytes));
+  if (decoded is Map) {
+    return decoded.keys.cast<String>().toList();
+  }
+  return [];
 }
