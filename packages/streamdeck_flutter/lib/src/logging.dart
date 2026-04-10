@@ -33,11 +33,7 @@ void setupLogging() {
 
   // Respect the level set by the app. Don't override it.
   FlutterError.onError = (details) {
-    Logger.root.warning(
-      'Flutter error: ${details.exception}',
-      details.exception,
-      details.stack,
-    );
+    Logger.root.warning('Flutter error: ${details.exception}', details.exception, details.stack);
   };
 
   debugPrint = (String? message, {int? wrapWidth}) {

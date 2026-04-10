@@ -13,13 +13,13 @@ Tracks daily intake from a REST endpoint with remaining/used display and dose lo
 
 **Controllers:** Keypad, Encoder
 
-| Input | Action |
-|-------|--------|
-| Key press | Toggle remaining/used display |
-| Key long press | Log default dose |
-| Rotate | Adjust dose amount |
-| Push | Log dose |
-| Touch | Toggle display mode |
+| Input          | Action                        |
+|----------------|-------------------------------|
+| Key press      | Toggle remaining/used display |
+| Key long press | Log default dose              |
+| Rotate         | Adjust dose amount            |
+| Push           | Log dose                      |
+| Touch          | Toggle display mode           |
 
 ### Animation
 
@@ -27,12 +27,12 @@ Animated key/dial with 8 styles: pulse, wave, bounce, spiral, ripple, meteor, pe
 
 **Controllers:** Keypad, Encoder
 
-| Input | Action |
-|-------|--------|
+| Input     | Action         |
+|-----------|----------------|
 | Key press | Next animation |
-| Rotate | Adjust speed |
-| Push | Next animation |
-| Touch | Next animation |
+| Rotate    | Adjust speed   |
+| Push      | Next animation |
+| Touch     | Next animation |
 
 ### Dial Driven
 
@@ -40,11 +40,11 @@ Animation driven by dial rotation instead of time.
 
 **Controllers:** Keypad, Encoder
 
-| Input | Action |
-|-------|--------|
+| Input  | Action                   |
+|--------|--------------------------|
 | Rotate | Scrub animation position |
-| Push | Play / Pause auto-play |
-| Touch | Play / Pause auto-play |
+| Push   | Play / Pause auto-play   |
+| Touch  | Play / Pause auto-play   |
 
 ### Hello World
 
@@ -52,13 +52,12 @@ A minimal tap counter demonstrating basic key and dial interaction.
 
 **Controllers:** Keypad, Encoder
 
-| Input | Action |
-|-------|--------|
-| Key press | Increment counter |
-| Rotate | Adjust counter by ticks |
-| Push | Reset counter |
-| Touch | Reset counter |
-
+| Input     | Action                  |
+|-----------|-------------------------|
+| Key press | Increment counter       |
+| Rotate    | Adjust counter by ticks |
+| Push      | Reset counter           |
+| Touch     | Reset counter           |
 
 ## Build
 

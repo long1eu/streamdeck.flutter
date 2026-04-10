@@ -3,10 +3,10 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper_settings.dart';
 
