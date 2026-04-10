@@ -307,8 +307,8 @@ class Client {
 
   /// Persists [settings] for an action. Triggers a `didReceiveSettings`
   /// event on both the plugin and the property inspector.
-  void setSettings({String? context, required Map<String, dynamic> settings}) {
-    _send({'event': 'setSettings', 'context': context, 'payload': settings});
+  void setSettings({String? context, required dynamic settings}) {
+    _send({'event': 'setSettings', 'context': context, 'payload': settings is Map ? settings : settings.toJson()});
   }
 
   /// Flashes an alert icon on the action's key.
@@ -349,8 +349,12 @@ class Client {
   }
 
   /// Persists global [settings] shared across all actions of this plugin.
-  void setGlobalSettings({String? context, required Map<String, dynamic> settings}) {
-    _send({'event': 'setGlobalSettings', 'context': context ?? info.uuid, 'payload': settings});
+  void setGlobalSettings({String? context, required dynamic settings}) {
+    _send({
+      'event': 'setGlobalSettings',
+      'context': context ?? info.uuid,
+      'payload': settings is Map ? settings : settings.toJson(),
+    });
   }
 
   /// Requests global settings and waits for the response.

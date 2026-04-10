@@ -199,7 +199,8 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   }
 
   void _onFrame(ActionFrame frame) {
-    _logPlugin.finest('Sending [${frame.action.payload.controller?.name}] frame for context ${frame.action.context}');
+    // to loud but have a look later
+    // _logPlugin.finest('Sending [${frame.action.payload.controller?.name}] frame for context ${frame.action.context}');
     if (frame.action.payload.controller == .keypad) {
       _client.setImage(context: frame.action.context, data: Uint8List.fromList(frame.bytes));
     } else {

@@ -1,3 +1,8 @@
+## 0.3.1
+
+### Fixed
+- Build command preserves `manifest.json` across rebuilds, avoiding unnecessary double restart.
+
 ## 0.3.0
 
 ### Breaking

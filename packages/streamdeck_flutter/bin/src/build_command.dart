@@ -58,8 +58,18 @@ class BuildCommand extends Command<void> {
     step('Assembling $outputDir...');
 
     final outDir = Directory(outputDir);
+    // Preserve manifest.json across rebuilds so we don't re-write the
+    // bootstrap manifest every time (which triggers a double restart).
+    String? existingManifest;
+    final manifestPath = '$outputDir/manifest.json';
+    if (File(manifestPath).existsSync()) {
+      existingManifest = File(manifestPath).readAsStringSync();
+    }
     if (outDir.existsSync()) outDir.deleteSync(recursive: true);
     outDir.createSync(recursive: true);
+    if (existingManifest != null) {
+      File(manifestPath).writeAsStringSync(existingManifest);
+    }
 
     // Copy the built app.
     exec('cp', ['-R', appBuildPath, '$outputDir/$appName']);

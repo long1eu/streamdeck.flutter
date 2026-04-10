@@ -1,3 +1,8 @@
+## 0.3.1
+
+### Changed
+- `setSettings` and `setGlobalSettings` accept any object with `toJson()` in addition to `Map<String, dynamic>`.
+
 ## 0.3.0
 
 ### Breaking
