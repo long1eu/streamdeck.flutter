@@ -48,10 +48,6 @@ void main() {
       service.markDirty('nonexistent');
     });
 
-    test('markAllDirty does not throw when empty', () {
-      service.markAllDirty();
-    });
-
     test('startAnimating and stopAnimating', () {
       final key = GlobalKey();
       service.registerAction(_fakeContext('ctx1'), key);

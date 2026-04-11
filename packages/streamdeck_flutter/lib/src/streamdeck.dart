@@ -12,8 +12,7 @@ import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
 import 'package:streamdeck_flutter/src/context.dart';
 import 'package:streamdeck_flutter/src/raster.dart';
-
-import 'frame.dart';
+import 'package:streamdeck_flutter/src/task.dart';
 
 final _logPlugin = Logger('StreamDeckPlugin');
 
@@ -219,10 +218,6 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       case Connection.connecting:
         break;
     }
-  }
-
-  bool _isOwnAction(ActionInfo info) {
-    return widget.manifest.actions.any((a) => '${widget.manifest.uuid}.${a.id}' == info.action);
   }
 
   @override

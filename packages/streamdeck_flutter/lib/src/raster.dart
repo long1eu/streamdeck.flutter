@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
-import 'package:streamdeck_flutter/src/frame.dart';
+import 'package:streamdeck_flutter/src/task.dart';
 import 'package:streamdeck_flutter/src/timing.dart';
 
 final _logRaster = Logger('Raster');
@@ -47,10 +47,6 @@ class Raster {
     }
 
     _tasks.update(context, (frame) => frame.copyWith(dirty: true));
-  }
-
-  void markAllDirty() {
-    _tasks.updateAll((_, frame) => frame.copyWith(dirty: true));
   }
 
   StreamSubscription<void>? _captureSub;

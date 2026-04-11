@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:streamdeck_flutter/src/context.dart';
-import 'package:streamdeck_flutter/src/frame.dart';
+import 'package:streamdeck_flutter/src/task.dart';
 
 class FpsOverlay extends StatefulWidget {
   const FpsOverlay({super.key});

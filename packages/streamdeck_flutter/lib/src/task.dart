@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 
-part 'frame.freezed.dart';
+part 'task.freezed.dart';
 
 @freezed
 sealed class RenderTask with _$RenderTask {
