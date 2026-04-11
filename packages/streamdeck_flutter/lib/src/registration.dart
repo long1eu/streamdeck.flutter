@@ -34,6 +34,7 @@ mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
 
     _raster = StreamDeck.rasterOf(context);
     _raster!.registerAction(action, boundaryKey);
+    markDirty();
     if (_animating) {
       _raster!.startAnimating(action.context);
     }

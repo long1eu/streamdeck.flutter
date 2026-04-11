@@ -36,13 +36,18 @@ class StreamDeckAction extends StatefulWidget {
 
 class _StreamDeckActionState extends State<StreamDeckAction> with StreamDeckMixin {
   StreamSubscription<CommonReceivedEvent>? _eventSub;
+  String? _lastContext;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (action == null) return;
-    _eventSub?.cancel();
-    _eventSub = client.eventsFor(action!.context).listen(_handleEvent);
+    final ctx = action!.context;
+    if (_lastContext != ctx) {
+      _lastContext = ctx;
+      _eventSub?.cancel();
+      _eventSub = client.eventsFor(ctx).listen(_handleEvent);
+    }
   }
 
   void _handleEvent(CommonReceivedEvent event) {

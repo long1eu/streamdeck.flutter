@@ -304,6 +304,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                                 LayoutId(
                                   id: action.context,
                                   child: _DeviceSlot(
+                                    key: ValueKey(action.context),
                                     action: action,
                                     raster: _raster,
                                     layout: layout,
@@ -386,6 +387,7 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
 
 class _DeviceSlot extends StatelessWidget {
   const _DeviceSlot({
+    super.key,
     required this.action,
     required this.raster,
     required this.layout,

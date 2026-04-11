@@ -194,7 +194,6 @@ class Client {
     return grid;
   }
 
-  final _eventsCache = <String, Stream<CommonReceivedEvent>>{};
 
   /// Returns received events filtered for a specific action context ID.
   Stream<CommonReceivedEvent> eventsFor([String? context]) {
@@ -204,13 +203,9 @@ class Client {
       return const Stream.empty();
     }
 
-    return _eventsCache.putIfAbsent(context, () {
-      _logClient.fine('Creating event stream for context: $context');
-      return _events.stream.whereType<CommonReceivedEvent>().where((event) => event.context == context).doOnDone(() {
-        _eventsCache.remove(context);
-        _logClient.fine('Closed event stream for context: $context');
-      }).share();
-    });
+    return _events.stream
+        .whereType<CommonReceivedEvent>()
+        .where((event) => event.context == context);
   }
 
   /// Whether the WebSocket is open and the plugin is registered.
@@ -264,7 +259,6 @@ class Client {
     _shouldReconnect = false;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
-    _eventsCache.clear();
     await _socket?.close();
     _socket = null;
     if (!_disposed) {
@@ -578,7 +572,6 @@ class Client {
   void _handleDisconnect() {
     _logClient.info('Disconnected from Stream Deck');
     _socket = null;
-    _eventsCache.clear();
     if (_disposed) return;
     _actions.add({});
     _connection.value = Connection.disconnected;
