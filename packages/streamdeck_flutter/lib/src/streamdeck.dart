@@ -296,9 +296,9 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                             child: ColoredBox(
                               color: Colors.black,
                               child: CustomMultiChildLayout(
-                                delegate: _DeviceGridDelegate(layout, actions.where(_isOwnAction).toList()),
+                                delegate: _DeviceGridDelegate(layout, actions.toList()),
                                 children: [
-                                  for (final action in actions.where(_isOwnAction))
+                                  for (final action in actions)
                                     LayoutId(
                                       id: action.context,
                                       child: StreamDeck(

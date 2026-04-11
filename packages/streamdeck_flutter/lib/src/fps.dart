@@ -27,7 +27,8 @@ class _FpsOverlayState extends State<FpsOverlay> with StreamDeckMixin {
     super.didChangeDependencies();
 
     if (_sub == null) {
-      _sub = raster.tasks.listen((_) => _count++);
+      final ctx = action?.context;
+      _sub = raster.tasks.where((t) => t.action.context == ctx).listen((_) => _count++);
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
         setState(() {
