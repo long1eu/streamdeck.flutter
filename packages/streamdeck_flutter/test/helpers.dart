@@ -97,10 +97,11 @@ Widget streamDeckHarness({
   required Widget child,
   MockClient? client,
   MockRaster? raster,
-  Layout layout = const Layout.sdPlus(),
+  Layout? layout,
 }) {
   final c = client ?? MockClient();
   final r = raster ?? MockRaster();
+  final l = layout ?? Layout.sdPlus();
 
   if (client == null || raster == null) {
     stubStreamDeckDefaults(c, r);
@@ -110,7 +111,7 @@ Widget streamDeckHarness({
     home: StreamDeck(
       client: c,
       raster: r,
-      layout: layout,
+      layout: l,
       action: action,
       child: SizedBox(width: 800, height: 480, child: Stack(children: [child])),
     ),

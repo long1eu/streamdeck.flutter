@@ -54,7 +54,7 @@ class BuildCommand extends Command<void> {
 
     final appName = '$packageName.app';
     final appBuildPath = 'build/macos/Build/Products/${buildProduct(mode)}/$appName';
-    final outputDir = 'build/$pluginId.sdPlugin';
+    final outputDir = 'build/streamdeck/$pluginId.sdPlugin';
     step('Assembling $outputDir...');
 
     final outDir = Directory(outputDir);

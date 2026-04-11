@@ -9,7 +9,7 @@ class MockClient extends Mock implements Client {}
 
 class MockRaster extends Mock implements Raster {}
 
-const _layout = Layout.sdPlus();
+final _layout = Layout.sdPlus();
 
 void stubDefaults(MockClient client, MockRaster capture) {
   when(() => client.scoped(any())).thenReturn(client);
@@ -33,23 +33,24 @@ void stubDefaults(MockClient client, MockRaster capture) {
 Widget harness({
   required MockClient client,
   required MockRaster capture,
-  Layout layout = _layout,
+  Layout? layout,
   required ActionInfo action,
   required List<Widget> children,
 }) {
+  final l = layout ?? _layout;
   return MaterialApp(
     home: StreamDeck(
       client: client,
       raster: capture,
-      layout: layout,
+      layout: l,
       child: StreamDeck(
         action: action,
         raster: capture,
-        layout: layout,
+        layout: l,
         client: client,
         child: SizedBox(
-          width: layout.packedWidth,
-          height: layout.packedHeight,
+          width: l.width,
+          height: l.height,
           child: Stack(children: children),
         ),
       ),
@@ -155,7 +156,7 @@ void main() {
     });
 
     test('updateShouldNotify returns true when layout changes', () {
-      const layout2 = Layout(keyCols: 5, keyRows: 3, keySize: 100);
+      final layout2 = Layout(cols: 5, rows: 3, key: const Size.square(100));
       final oldWidget = StreamDeck(client: client, raster: capture, layout: _layout, child: const SizedBox());
       final newWidget = StreamDeck(client: client, raster: capture, layout: layout2, child: const SizedBox());
 

@@ -169,7 +169,7 @@ class Client {
       }
 
       // Encoder slots.
-      final encoderCols = layout?.encoderCols ?? 0;
+      final encoderCols = layout?.encoders ?? 0;
       for (var col = 0; col < encoderCols; col++) {
         final existing = deviceActions.cast<ActionInfo?>().firstWhere(
           (a) => a!.payload.controller == ActionType.encoder && a.payload.coordinates.column == col,

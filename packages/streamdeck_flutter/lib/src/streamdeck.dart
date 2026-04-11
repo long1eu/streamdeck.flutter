@@ -258,7 +258,6 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
 
             final sections = <Widget>[];
             double maxWidth = 0;
-            double totalHeight = 0;
 
             for (final entry in grid.entries) {
               final actions = entry.value;
@@ -266,16 +265,14 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
               final layout = _layoutFor(device);
               if (layout == null) continue;
 
-              if (layout.packedWidth > maxWidth) {
-                maxWidth = layout.packedWidth;
+              if (layout.width > maxWidth) {
+                maxWidth = layout.width;
               }
-              const titleHeight = 27.0;
-              const sectionPadding = 12.0;
-              totalHeight += layout.packedHeight + titleHeight + sectionPadding * 2;
 
               sections.add(
                 Container(
-                  margin: const EdgeInsets.all(sectionPadding),
+                  width: layout.width,
+                  margin: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.white12),
                     borderRadius: BorderRadius.circular(8),
@@ -288,31 +285,36 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                         padding: const EdgeInsets.all(8),
                         child: Text(
                           '${device.name} (${device.type.label})',
-                          style: const TextStyle(color: Colors.white54, fontSize: 11),
+                          style: const TextStyle(color: Colors.white54, fontSize: 14),
                         ),
                       ),
                       const Divider(color: Colors.white54),
-                      SizedBox(
-                        width: layout.packedWidth,
-                        height: layout.packedHeight,
-                        child: ColoredBox(
-                          color: Colors.black,
-                          child: CustomMultiChildLayout(
-                            delegate: _DeviceGridDelegate(layout, actions),
-                            children: [
-                              for (final action in actions)
-                                LayoutId(
-                                  id: action.context,
-                                  child: _DeviceSlot(
-                                    key: ValueKey(action.context),
-                                    action: action,
-                                    raster: _raster,
-                                    layout: layout,
-                                    client: _client,
-                                    builder: _isOwnAction(action) ? widget.actionBuilder : null,
-                                  ),
-                                ),
-                            ],
+                      Flexible(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: SizedBox(
+                            width: layout.width,
+                            height: layout.height,
+                            child: ColoredBox(
+                              color: Colors.black,
+                              child: CustomMultiChildLayout(
+                                delegate: _DeviceGridDelegate(layout, actions),
+                                children: [
+                                  for (final action in actions)
+                                    LayoutId(
+                                      id: action.context,
+                                      child: _DeviceSlot(
+                                        key: ValueKey(action.context),
+                                        action: action,
+                                        raster: _raster,
+                                        layout: layout,
+                                        client: _client,
+                                        builder: _isOwnAction(action) ? widget.actionBuilder : null,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -322,9 +324,9 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
               );
             }
 
-            if (maxWidth > 0 && totalHeight > 0) {
+            if (maxWidth > 0) {
               final w = maxWidth.toInt();
-              final h = totalHeight.toInt();
+              final h = 600.toInt();
               if (w != _lastWidth || h != _lastHeight) {
                 _lastWidth = w;
                 _lastHeight = h;
@@ -358,23 +360,15 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
       final col = action.payload.coordinates.column;
       final row = action.payload.coordinates.row;
 
-      if (action.payload.controller == ActionType.encoder) {
-        final w = layout.touchSlotWidth;
-        final h = layout.touchHeight;
-        layoutChild(id, BoxConstraints.tight(Size(w, h)));
-        final keysH =
-            layout.keyMarginTop +
-            layout.keyRows * layout.keySize +
-            (layout.keyRows - 1) * layout.keyGap +
-            layout.keyGap;
-        positionChild(id, Offset(layout.keyMarginLeft + col * w, keysH));
+      final touchSize = EdgeInsets.symmetric(vertical: layout.margin.vertical).inflateSize(layout.touch);
+      final keySize = layout.margin.inflateSize(layout.key);
+
+      if (action.payload.controller == .encoder) {
+        layoutChild(id, BoxConstraints.tight(layout.touch));
+        positionChild(id, Offset(touchSize.width * col, keySize.height * layout.rows));
       } else {
-        final s = layout.keySize;
-        layoutChild(id, BoxConstraints.tight(Size(s, s)));
-        positionChild(
-          id,
-          Offset(layout.keyMarginLeft + col * (s + layout.keyGap), layout.keyMarginTop + row * (s + layout.keyGap)),
-        );
+        layoutChild(id, BoxConstraints.tight(layout.key));
+        positionChild(id, Offset(keySize.width * col, keySize.height * row));
       }
     }
   }

@@ -9,7 +9,7 @@ class MockClient extends Mock implements Client {}
 
 class MockRaster extends Mock implements Raster {}
 
-const _layout = Layout.sdPlus();
+final _layout = Layout.sdPlus();
 
 void _stubDefaults(MockClient client, MockRaster raster) {
   when(() => client.scoped(any())).thenReturn(client);
@@ -72,8 +72,8 @@ Widget _harness({
         layout: _layout,
         client: client,
         child: SizedBox(
-          width: _layout.packedWidth,
-          height: _layout.packedHeight,
+          width: _layout.width,
+          height: _layout.height,
           child: Stack(children: [child]),
         ),
       ),

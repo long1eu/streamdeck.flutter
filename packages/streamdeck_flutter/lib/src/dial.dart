@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:streamdeck_flutter/src/action_registration_widget.dart';
-import 'package:streamdeck_flutter/src/capture_boundary.dart';
+import 'package:streamdeck_flutter/src/boundary.dart';
+import 'package:streamdeck_flutter/src/registration.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 class Dial extends StatefulWidget {
@@ -27,14 +27,9 @@ class _DialState extends State<Dial> with StreamDeckMixin {
           decoration: BoxDecoration(border: Border.all(color: Colors.white24, width: 2)),
           clipBehavior: Clip.hardEdge,
           child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(size: Size(layout.touchSlotWidth, layout.touchHeight)),
+            data: MediaQuery.of(context).copyWith(size: layout.touch),
             child: CaptureBoundary(
               key: boundaryKey,
-              onPaint: () {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) raster.markDirty(action!.context);
-                });
-              },
               child: DefaultTextStyle(
                 style: TextStyle(color: action!.payload.state == 0 ? Colors.green : Colors.red),
                 child: Stack(
