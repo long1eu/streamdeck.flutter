@@ -6,9 +6,23 @@ import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/context.dart';
 import 'package:streamdeck_flutter/src/raster.dart';
 
-@protected
-mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
-  final GlobalKey boundaryKey = GlobalKey();
+class ActionRegistrationWidget extends StatefulWidget {
+  const ActionRegistrationWidget({
+    super.key, //
+    required this.builder,
+    required this.animating,
+    required this.boundaryKey,
+  });
+
+  final bool animating;
+  final WidgetBuilder builder;
+  final GlobalKey boundaryKey;
+
+  @override
+  State<ActionRegistrationWidget> createState() => _ActionRegistrationWidgetState();
+}
+
+class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
   StreamSubscription<CommonReceivedEvent>? _sub;
   ActionInfo? _action;
   final bool _animating = true;
@@ -19,6 +33,12 @@ mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     updateRegistration();
+  }
+
+  @override
+  void didUpdateWidget(ActionRegistrationWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    didUpdateActionAnimating(oldWidget.animating);
   }
 
   void updateRegistration() {
@@ -33,7 +53,7 @@ mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
     _sub = client.eventsFor(action.context).listen(onActionEvent);
 
     _raster = StreamDeck.rasterOf(context);
-    _raster!.registerAction(action, boundaryKey);
+    _raster!.registerAction(action, widget.boundaryKey);
     markDirty();
     if (_animating) {
       _raster!.startAnimating(action.context);
@@ -71,7 +91,7 @@ mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
   }
 
   void _injectTap({double? localX, double? localY}) {
-    final renderObject = boundaryKey.currentContext?.findRenderObject();
+    final renderObject = widget.boundaryKey.currentContext?.findRenderObject();
     if (renderObject is! RenderBox) return;
 
     final size = renderObject.size;
@@ -102,7 +122,7 @@ mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
   }
 
   void _injectScroll(int ticks) {
-    final renderObject = boundaryKey.currentContext?.findRenderObject();
+    final renderObject = widget.boundaryKey.currentContext?.findRenderObject();
     if (renderObject is! RenderBox) return;
 
     final center = renderObject.size.center(Offset.zero);
@@ -124,5 +144,10 @@ mixin StreamDeckActionRegistrationMixin<T extends StatefulWidget> on State<T> {
     _action = null;
     _raster = null;
     super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return widget.builder(context);
   }
 }

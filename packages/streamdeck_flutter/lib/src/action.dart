@@ -82,11 +82,18 @@ class _StreamDeckActionState extends State<StreamDeckAction> with StreamDeckMixi
   @override
   Widget build(BuildContext context) {
     final action = StreamDeck.actionOf(context)!;
-
     if (action.payload.controller == ActionType.encoder) {
-      return Dial(key: ValueKey(action.context), animating: widget.animating, builder: widget.builder);
+      return Dial(
+        key: ValueKey(action.context), //
+        animating: widget.animating,
+        builder: widget.builder,
+      );
+    } else {
+      return Keypad(
+        key: ValueKey(action.context), //
+        animating: widget.animating,
+        builder: widget.builder,
+      );
     }
-
-    return Keypad(key: ValueKey(action.context), animating: widget.animating, builder: widget.builder);
   }
 }

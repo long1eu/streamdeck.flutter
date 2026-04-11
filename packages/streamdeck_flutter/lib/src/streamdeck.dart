@@ -403,9 +403,9 @@ class _DeviceSlot extends StatelessWidget {
 
   Widget _placeholder({required WidgetBuilder builder}) {
     if (action.payload.controller == .encoder) {
-      return Dial(animating: false, builder: builder);
+      return Dial(builder: builder);
     } else {
-      return Keypad(animating: false, builder: builder);
+      return Keypad(builder: builder);
     }
   }
 

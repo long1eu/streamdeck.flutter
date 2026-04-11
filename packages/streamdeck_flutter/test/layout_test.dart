@@ -8,7 +8,7 @@ void main() {
     test('has correct key grid dimensions', () {
       expect(layout.keyCols, 4);
       expect(layout.keyRows, 2);
-      expect(layout.keySize, 122);
+      expect(layout.keySize, 118);
     });
 
     test('has correct encoder dimensions', () {
@@ -19,10 +19,10 @@ void main() {
     });
 
     test('packed dimensions are correct', () {
-      // keysW = 12*2 + 4*122 + 3*12 = 548, dialsW = 12*2 + 4*200 = 824
+      // keysW = 12*2 + 4*118 + 3*12 = 532, dialsW = 12*2 + 4*200 = 824
       expect(layout.packedWidth, 824);
-      // keysH = 12*2 + 2*122 + 1*12 = 280, dialsH = 12 + 100 = 112
-      expect(layout.packedHeight, 392);
+      // keysH = 12*2 + 2*118 + 1*12 = 272, dialsH = 12 + 100 = 112
+      expect(layout.packedHeight, 384);
     });
   });
 
@@ -61,7 +61,7 @@ void main() {
       final layout = Layout.forDevice(DeviceType.streamDeckPlusXL)!;
       expect(layout.keyCols, 9);
       expect(layout.keyRows, 4);
-      expect(layout.keySize, 96);
+      expect(layout.keySize, 92);
       expect(layout.encoderCols, 6);
       expect(layout.touchSlotWidth, 200);
       expect(layout.touchHeight, 100);
