@@ -64,7 +64,7 @@ class Layout {
       DeviceType.streamDeckPlusXL => const Layout(
         keyCols: 9,
         keyRows: 4,
-        keySize: 96,
+        keySize: 92,
         encoderCols: 6,
         touchSlotWidth: 200,
         touchHeight: 100,
@@ -73,11 +73,11 @@ class Layout {
     };
   }
 
-  /// Stream Deck + layout: 4×2 keys at 122px, 4 encoder strips.
+  /// Stream Deck + layout: 4×2 keys at 118px, 4 encoder strips.
   const Layout.sdPlus()
     : keyCols = 4,
       keyRows = 2,
-      keySize = 122,
+      keySize = 118,
       encoderCols = 4,
       touchSlotWidth = 200,
       touchHeight = 100,
