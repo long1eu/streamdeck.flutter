@@ -75,7 +75,8 @@ class BuildCommand extends Command<void> {
     exec('cp', ['-R', appBuildPath, '$outputDir/$appName']);
 
     // Read asset manifest to discover asset paths.
-    final flutterAssets = '$outputDir/$appName/Contents/Frameworks'
+    final flutterAssets =
+        '$outputDir/$appName/Contents/Frameworks'
         '/App.framework/Versions/A/Resources/flutter_assets';
     final assetPaths = _readAssetManifest('$flutterAssets/AssetManifest.bin');
 
@@ -97,10 +98,8 @@ class BuildCommand extends Command<void> {
     final canvasSource = File('$flutterAssets/packages/streamdeck_flutter/assets/canvas.json');
     if (canvasSource.existsSync()) {
       // Discover the assets dir from user assets (first dir segment).
-      final assetsDir = assetPaths
-          .where((p) => !p.startsWith('packages/'))
-          .map((p) => p.split('/').first)
-          .firstOrNull ?? 'assets';
+      final assetsDir =
+          assetPaths.where((p) => !p.startsWith('packages/')).map((p) => p.split('/').first).firstOrNull ?? 'assets';
 
       final layoutsDir = Directory('$outputDir/$assetsDir/layouts');
       layoutsDir.createSync(recursive: true);

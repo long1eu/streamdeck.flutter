@@ -194,7 +194,6 @@ class Client {
     return grid;
   }
 
-
   /// Returns received events filtered for a specific action context ID.
   Stream<CommonReceivedEvent> eventsFor([String? context]) {
     context ??= this.context;
@@ -203,9 +202,7 @@ class Client {
       return const Stream.empty();
     }
 
-    return _events.stream
-        .whereType<CommonReceivedEvent>()
-        .where((event) => event.context == context);
+    return _events.stream.whereType<CommonReceivedEvent>().where((event) => event.context == context);
   }
 
   /// Whether the WebSocket is open and the plugin is registered.
@@ -425,7 +422,6 @@ class Client {
 
   void _handleMessage(dynamic raw) {
     if (raw is! String) return;
-    _logClient.fine('SD recv: $raw');
     try {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final event = _parseEvent(data);

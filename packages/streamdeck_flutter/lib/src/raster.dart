@@ -17,86 +17,79 @@ class Raster {
 
   final int maxFps;
 
-  final _frames = <String, ActionFrame>{};
-  final _framesSubject = PublishSubject<ActionFrame>();
+  final _tasks = <String, RenderTask>{};
+  final _tasksSubject = PublishSubject<RenderTask>();
 
-  bool _capturing = false;
   bool _disposed = false;
 
   // Periodic summary counters.
   int _frameCount = 0;
-  int _totalSent = 0;
   int _totalFrameUs = 0;
   DateTime _lastSummary = DateTime.now();
 
   // frames are always for the right context since the action registers/unregisters itself on init/dispose.
-  Stream<ActionFrame> get frames => _framesSubject.stream;
+  Stream<RenderTask> get tasks => _tasksSubject.stream;
 
   void registerAction(ActionInfo action, GlobalKey boundary) {
-    _frames[action.context] = ActionFrame(action: action, boundary: boundary);
-    _logRaster.fine('registerAction: ${action.context} (${_frames.length} total)');
+    _tasks[action.context] = RenderTask(action: action, boundary: boundary);
+    _logRaster.fine('registerAction: ${action.context} (${_tasks.length} total)');
   }
 
   void unregisterAction(String context) {
-    _frames.remove(context);
+    _tasks.remove(context);
     _logRaster.fine('unregisterAction: $context');
   }
 
   void markDirty(String context) {
-    final ActionFrame? task = _frames[context];
+    final RenderTask? task = _tasks[context];
     if (task == null) {
       return;
     }
 
-    _frames.update(context, (frame) => frame.copyWith(dirty: true));
+    _tasks.update(context, (frame) => frame.copyWith(dirty: true));
   }
 
   void markAllDirty() {
-    _frames.updateAll((_, frame) => frame.copyWith(dirty: true));
+    _tasks.updateAll((_, frame) => frame.copyWith(dirty: true));
   }
 
+  StreamSubscription<void>? _captureSub;
+
   void start() {
-    if (_capturing) {
+    if (_captureSub != null) {
       _logRaster.info('start() called but already capturing');
       return;
     }
-    _capturing = true;
     _logRaster.fine('Starting capture loop: maxFps=$maxFps');
-    _runCaptureLoop();
+    final interval = Duration(milliseconds: 1000 ~/ maxFps);
+    _captureSub = Stream.periodic(interval).exhaustMap((_) => Stream.fromFuture(_captureFrame())).listen(null);
   }
 
   void stop() {
-    _capturing = false;
-  }
-
-  Future<void> _runCaptureLoop() async {
-    final interval = Duration(milliseconds: 1000 ~/ maxFps);
-    while (_capturing && !_disposed) {
-      await _captureFrame();
-      await Future<void>.delayed(interval);
-    }
+    _captureSub?.cancel();
+    _captureSub = null;
   }
 
   void startAnimating(String context) {
-    if (_frames.containsKey(context)) {
-      _frames.update(context, (value) => value.copyWith(animating: true));
+    if (_tasks.containsKey(context)) {
+      _tasks.update(context, (value) => value.copyWith(animating: true));
     }
   }
 
   void stopAnimating(String context) {
-    if (_frames.containsKey(context)) {
-      _frames.update(context, (value) => value.copyWith(animating: false));
+    if (_tasks.containsKey(context)) {
+      _tasks.update(context, (value) => value.copyWith(animating: false));
     }
   }
 
   void dispose() {
     stop();
     _disposed = true;
-    _framesSubject.close();
+    _tasksSubject.close();
   }
 
   Future<void> _captureFrame() async {
-    if (!_capturing) return;
+    if (_captureSub == null) return;
     final timeout = Duration(milliseconds: 1000 ~/ maxFps * 3);
     await _doCaptureFrame().timeout(
       timeout,
@@ -108,24 +101,23 @@ class Raster {
 
   Future<void> _doCaptureFrame() async {
     // Mark animating actions as dirty so they're always captured.
-    for (final entry in _frames.entries) {
+    for (final entry in _tasks.entries) {
       if (entry.value.animating) {
-        _frames[entry.key] = entry.value.copyWith(dirty: true);
+        _tasks[entry.key] = entry.value.copyWith(dirty: true);
       }
     }
 
-    final frames = _frames.values.where((task) => task.dirty).toList();
+    final frames = _tasks.values.where((task) => task.dirty).toList();
     if (frames.isEmpty) {
       return;
     }
 
     final now = DateTime.now();
     final sw = Stopwatch()..start();
-    _frameCount++;
 
     // Clear dirty flag before capture.
     for (final frame in frames) {
-      _frames.update(frame.action.context, (frame) => frame.copyWith(dirty: false));
+      _tasks.update(frame.action.context, (frame) => frame.copyWith(dirty: false));
     }
 
     await Future.wait(frames.map(_captureAction));
@@ -135,16 +127,15 @@ class Raster {
 
     if (now.difference(_lastSummary).inSeconds >= 60) {
       final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
-      _logRaster.config('capture summary: $_frameCount frames: $_totalSent actions sent, avg=${avgMs}ms/frame');
+      _logRaster.config('capture summary: $_frameCount actions sent, avg=${avgMs}ms/frame');
       _frameCount = 0;
-      _totalSent = 0;
       _totalFrameUs = 0;
       _lastSummary = now;
     }
   }
 
-  Future<FrameTiming?> _captureAction(ActionFrame frame) async {
-    final task = _frames[frame.action.context];
+  Future<FrameTiming?> _captureAction(RenderTask frame) async {
+    final task = _tasks[frame.action.context];
     if (task == null) {
       return null;
     }
@@ -170,12 +161,12 @@ class Raster {
     final hash = hashBytes(rawBytes);
     final hash$ = sw.elapsedMicroseconds;
 
-    if (_frames[frame.action.context]?.hash == hash) {
+    if (_tasks[frame.action.context]?.hash == hash) {
       image.dispose();
       return null;
     }
 
-    _frames.update(frame.action.context, (frame) => frame.copyWith(hash: hash));
+    _tasks.update(frame.action.context, (frame) => frame.copyWith(hash: hash));
 
     // Only PNG-encode actions that actually changed.
     sw.reset();
@@ -189,9 +180,9 @@ class Raster {
 
     if (!_disposed) {
       final asUint8List = data.buffer.asUint8List();
-      _frames.update(frame.action.context, (frame) => frame.copyWith(bytes: asUint8List));
-      _totalSent++;
-      _framesSubject.add(_frames[frame.action.context]!);
+      _tasks.update(frame.action.context, (frame) => frame.copyWith(bytes: asUint8List));
+      _frameCount++;
+      _tasksSubject.add(_tasks[frame.action.context]!);
     }
     return FrameTiming(capture: capture$, hash: hash$, png: png$);
   }

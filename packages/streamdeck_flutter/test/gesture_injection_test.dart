@@ -27,7 +27,7 @@ void _stubDefaults(MockClient client, MockRaster raster) {
   when(() => raster.startAnimating(any())).thenReturn(null);
   when(() => raster.stopAnimating(any())).thenReturn(null);
   when(() => raster.markDirty(any())).thenReturn(null);
-  when(() => raster.frames).thenAnswer((_) => const Stream.empty());
+  when(() => raster.tasks).thenAnswer((_) => const Stream.empty());
 }
 
 ActionInfo _keyAction(String contextId, {int col = 0, int row = 0}) {

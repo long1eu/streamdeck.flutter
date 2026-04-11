@@ -11,8 +11,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
 import 'package:streamdeck_flutter/src/context.dart';
-import 'package:streamdeck_flutter/src/dial.dart';
-import 'package:streamdeck_flutter/src/keypad.dart';
 import 'package:streamdeck_flutter/src/raster.dart';
 
 import 'frame.dart';
@@ -90,14 +88,14 @@ class StreamDeckPlugin extends StatefulWidget {
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   static const _sizeChannel = MethodChannel('com.example.flutter/streamdeck.size');
-  late final _raster = Raster();
+  late final _raster = Raster(maxFps: widget.maxFps);
 
   Layout? _layoutFor(DeviceData device) {
     return widget.layouts?[device.type] ?? Layout.fromDevice(device);
   }
 
   late final _client = Client(widget.connection, maxReconnectAttempts: widget.maxReconnectAttempts);
-  StreamSubscription<ActionFrame>? _frames;
+  StreamSubscription<RenderTask>? _frames;
   StreamSubscription<Connection>? _connectionSub;
 
   bool _disposed = false;
@@ -192,19 +190,19 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       return;
     }
     _logPlugin.info('Connected: ${_client.info.info}');
-    _frames = _raster.frames.listen(_onFrame);
+    _frames = _raster.tasks.listen(_onFrame);
     _logPlugin.info('Starting frame capture');
 
     _raster.start();
   }
 
-  void _onFrame(ActionFrame frame) {
+  void _onFrame(RenderTask event) {
     // to loud but have a look later
     // _logPlugin.finest('Sending [${frame.action.payload.controller?.name}] frame for context ${frame.action.context}');
-    if (frame.action.payload.controller == .keypad) {
-      _client.setImage(context: frame.action.context, data: Uint8List.fromList(frame.bytes));
+    if (event.action.payload.controller == .keypad) {
+      _client.setImage(context: event.action.context, data: Uint8List.fromList(event.bytes));
     } else {
-      _client.setFeedback(context: frame.action.context, data: Uint8List.fromList(frame.bytes));
+      _client.setFeedback(context: event.action.context, data: Uint8List.fromList(event.bytes));
     }
   }
 
@@ -298,18 +296,18 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                             child: ColoredBox(
                               color: Colors.black,
                               child: CustomMultiChildLayout(
-                                delegate: _DeviceGridDelegate(layout, actions),
+                                delegate: _DeviceGridDelegate(layout, actions.where(_isOwnAction).toList()),
                                 children: [
-                                  for (final action in actions)
+                                  for (final action in actions.where(_isOwnAction))
                                     LayoutId(
                                       id: action.context,
-                                      child: _DeviceSlot(
+                                      child: StreamDeck(
                                         key: ValueKey(action.context),
                                         action: action,
                                         raster: _raster,
                                         layout: layout,
                                         client: _client,
-                                        builder: _isOwnAction(action) ? widget.actionBuilder : null,
+                                        child: Builder(builder: widget.actionBuilder),
                                       ),
                                     ),
                                 ],
@@ -376,45 +374,5 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
   @override
   bool shouldRelayout(_DeviceGridDelegate oldDelegate) {
     return layout != oldDelegate.layout || actions != oldDelegate.actions;
-  }
-}
-
-class _DeviceSlot extends StatelessWidget {
-  const _DeviceSlot({
-    super.key,
-    required this.action,
-    required this.raster,
-    required this.layout,
-    required this.client,
-    this.builder,
-  });
-
-  final ActionInfo action;
-  final Raster raster;
-  final Layout layout;
-  final Client client;
-  final WidgetBuilder? builder;
-
-  Widget _placeholder({required WidgetBuilder builder}) {
-    if (action.payload.controller == .encoder) {
-      return Dial(builder: builder);
-    } else {
-      return Keypad(builder: builder);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamDeck(
-      action: action,
-      raster: raster,
-      layout: layout,
-      client: client,
-      child: builder != null
-          ? Builder(builder: builder!)
-          : _placeholder(
-              builder: (context) => ColoredBox(color: Colors.white12, child: Center()),
-            ),
-    );
   }
 }

@@ -70,12 +70,12 @@ void main() {
     });
 
     test('dispose prevents further frame emission', () async {
-      final frames = <ActionFrame>[];
-      service.frames.listen(frames.add);
+      final frames = <RenderTask>[];
+      service.tasks.listen(frames.add);
       service.dispose();
 
       // Stream should be closed after dispose.
-      await expectLater(service.frames, emitsDone);
+      await expectLater(service.tasks, emitsDone);
     });
 
     test('double dispose is safe', () {

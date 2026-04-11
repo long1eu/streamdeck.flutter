@@ -27,7 +27,7 @@ void stubDefaults(MockClient client, MockRaster capture) {
   when(() => capture.startAnimating(any())).thenReturn(null);
   when(() => capture.stopAnimating(any())).thenReturn(null);
   when(() => capture.markDirty(any())).thenReturn(null);
-  when(() => capture.frames).thenAnswer((_) => const Stream.empty());
+  when(() => capture.tasks).thenAnswer((_) => const Stream.empty());
 }
 
 Widget harness({

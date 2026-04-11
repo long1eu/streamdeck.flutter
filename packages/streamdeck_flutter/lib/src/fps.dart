@@ -12,7 +12,7 @@ class FpsOverlay extends StatefulWidget {
 }
 
 class _FpsOverlayState extends State<FpsOverlay> with StreamDeckMixin {
-  StreamSubscription<ActionFrame>? _sub;
+  StreamSubscription<RenderTask>? _sub;
   Timer? _timer;
   int _count = 0;
   int _fps = 0;
@@ -27,7 +27,7 @@ class _FpsOverlayState extends State<FpsOverlay> with StreamDeckMixin {
     super.didChangeDependencies();
 
     if (_sub == null) {
-      _sub = raster.frames.listen((_) => _count++);
+      _sub = raster.tasks.listen((_) => _count++);
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
         setState(() {
