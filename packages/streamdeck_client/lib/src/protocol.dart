@@ -38,16 +38,18 @@ enum ActionType {
 
 @freezed
 sealed class ActionInfo with _$ActionInfo implements CommonReceivedEvent {
-  const factory ActionInfo({
+  factory ActionInfo({
     required String action,
     required String context,
     required String device,
     required ContextPayload payload,
   }) = _ActionInfo;
 
-  const ActionInfo._();
+  ActionInfo._();
 
   factory ActionInfo.fromJson(Map<String, dynamic> json) => _$ActionInfoFromJson(json);
+
+  late final String id = action.split('.').last;
 
   @override
   String get event => 'willAppear';
