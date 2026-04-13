@@ -25,8 +25,9 @@ void setupLogging() {
   // Write logs to app.log next to the plugin bundle.
   try {
     final binary = File(Platform.resolvedExecutable);
-    final pluginDir = binary.parent.parent.parent.parent;
-    final logFile = File('${pluginDir.path}/app.log');
+    // .sdPlugin dir → parent is build/streamdeck/
+    final sdDir = binary.parent.parent.parent.parent.parent;
+    final logFile = File('${sdDir.path}/app.log');
     if (logFile.existsSync()) logFile.deleteSync();
     _fileSink = logFile.openWrite(mode: FileMode.append);
   } on Exception catch (_) {}

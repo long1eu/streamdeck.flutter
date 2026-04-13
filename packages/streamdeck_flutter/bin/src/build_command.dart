@@ -75,9 +75,7 @@ class BuildCommand extends Command<void> {
     exec('cp', ['-R', appBuildPath, '$outputDir/$appName']);
 
     // Read asset manifest to discover asset paths.
-    final flutterAssets =
-        '$outputDir/$appName/Contents/Frameworks'
-        '/App.framework/Versions/A/Resources/flutter_assets';
+    final flutterAssets = '$outputDir/$appName/Contents/Frameworks/App.framework/Versions/A/Resources/flutter_assets';
     final assetPaths = _readAssetManifest('$flutterAssets/AssetManifest.bin');
 
     // Symlink user assets from flutter_assets to the plugin root.

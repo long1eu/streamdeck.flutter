@@ -30,7 +30,7 @@ void exec(String cmd, List<String> args) {
 Iterable<Directory> pluginDirs() sync* {
   final buildDir = Directory('build');
   if (!buildDir.existsSync()) return;
-  for (final entity in buildDir.listSync()) {
+  for (final entity in buildDir.listSync(recursive: true)) {
     if (entity is Directory && entity.path.endsWith('.sdPlugin')) {
       yield entity;
     }
@@ -51,19 +51,11 @@ String? readPluginUuid() {
 }
 
 File? findVmServiceFile() {
-  for (final dir in pluginDirs()) {
-    final file = File('${dir.path}/.vm_service');
-    if (file.existsSync()) return file;
-  }
-  return null;
+  final file = File('build/streamdeck/.vm_service');
+  return file.existsSync() ? file : null;
 }
 
 File? findLogFile() {
-  final local = File('app.log');
-  if (local.existsSync()) return local;
-  for (final dir in pluginDirs()) {
-    final file = File('${dir.path}/app.log');
-    if (file.existsSync()) return file;
-  }
-  return null;
+  final file = File('build/streamdeck/app.log');
+  return file.existsSync() ? file : null;
 }

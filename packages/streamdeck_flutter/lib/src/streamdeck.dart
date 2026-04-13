@@ -123,8 +123,9 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
         // Write VM URL to a file so the CLI run command can attach.
         try {
           final binary = File(Platform.resolvedExecutable);
-          final pluginDir = binary.parent.parent.parent.parent;
-          File('${pluginDir.path}/.vm_service').writeAsStringSync('$uri');
+          // .sdPlugin dir → parent is build/streamdeck/
+          final sdDir = binary.parent.parent.parent.parent.parent;
+          File('${sdDir.path}/.vm_service').writeAsStringSync('$uri');
         } on Exception catch (_) {}
       }
     });
