@@ -264,56 +264,13 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
               }
 
               sections.add(
-                Container(
-                  width: layout.width,
-                  margin: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.white12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Text(
-                          '${device.name} (${device.type.label})',
-                          style: const TextStyle(color: Colors.white54, fontSize: 14),
-                        ),
-                      ),
-                      const Divider(color: Colors.white54),
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: SizedBox(
-                            width: layout.width,
-                            height: layout.height,
-                            child: ColoredBox(
-                              color: Colors.black,
-                              child: CustomMultiChildLayout(
-                                delegate: _DeviceGridDelegate(layout, actions.toList()),
-                                children: [
-                                  for (final action in actions)
-                                    LayoutId(
-                                      id: action.context,
-                                      child: StreamDeck(
-                                        key: ValueKey(action.context),
-                                        action: action,
-                                        raster: _raster,
-                                        layout: layout,
-                                        client: _client,
-                                        child: Builder(builder: widget.actionBuilder),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                StreamDeckDeviceWidget(
+                  device: device,
+                  layout: layout,
+                  actions: actions,
+                  raster: _raster,
+                  client: _client,
+                  builder: widget.actionBuilder,
                 ),
               );
             }
@@ -339,6 +296,89 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   }
 }
 
+class StreamDeckDeviceWidget extends StatelessWidget {
+  const StreamDeckDeviceWidget({
+    super.key,
+    required this.device,
+    required this.layout,
+    required this.actions,
+    required this.raster,
+    required this.client,
+    required this.builder,
+  });
+
+  final DeviceData device;
+  final Layout layout;
+  final List<ActionInfo> actions;
+  final Raster raster;
+  final Client client;
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: layout.width,
+      margin: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.white12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              '${device.name} (${device.type.label})',
+              style: const TextStyle(color: Colors.white54, fontSize: 14),
+            ),
+          ),
+          const Divider(color: Colors.white54),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: layout.width,
+                height: layout.height,
+                child: ColoredBox(
+                  color: Colors.black,
+                  child: CustomMultiChildLayout(
+                    delegate: _DeviceGridDelegate(layout, actions.toList()),
+                    children: [
+                      for (final action in actions)
+                        LayoutId(
+                          id: action.context,
+                          child: StreamDeck(
+                            key: ValueKey(action.context),
+                            action: action,
+                            raster: raster,
+                            layout: layout,
+                            client: client,
+                            child: action.context.contains('empty')
+                                ? DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white12,
+                                      borderRadius: action.payload.controller == .encoder
+                                          ? null
+                                          : BorderRadius.circular(8),
+                                    ),
+                                  )
+                                : Builder(builder: builder),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DeviceGridDelegate extends MultiChildLayoutDelegate {
   _DeviceGridDelegate(this.layout, this.actions);
 
@@ -347,6 +387,23 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
 
   @override
   void performLayout(Size size) {
+    final totalW = size.width;
+    final touchW = layout.touch.width;
+    final keyW = layout.key.width;
+
+    // Encoder gap: distribute encoders evenly across the full width.
+    final encoderGap = layout.hasEncoders && layout.encoders > 0
+        ? (totalW - touchW * layout.encoders) / (layout.encoders + 1)
+        : 0.0;
+
+    // Key gap: distribute keys evenly across the full width.
+    final keyGap = layout.cols > 0 ? (totalW - keyW * layout.cols) / (layout.cols + 1) : 0.0;
+
+    // Total height of keys area, encoder strip sits below.
+    final encoderH = layout.hasEncoders ? layout.touch.height : 0.0;
+    final keysAreaH = size.height - encoderH;
+    final keyRowGap = layout.rows > 0 ? (keysAreaH - layout.key.height * layout.rows) / (layout.rows + 1) : 0.0;
+
     for (final action in actions) {
       final id = action.context;
       if (!hasChild(id)) continue;
@@ -354,15 +411,16 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
       final col = action.payload.coordinates.column;
       final row = action.payload.coordinates.row;
 
-      final touchSize = EdgeInsets.symmetric(vertical: layout.margin.vertical).inflateSize(layout.touch);
-      final keySize = layout.margin.inflateSize(layout.key);
-
       if (action.payload.controller == .encoder) {
         layoutChild(id, BoxConstraints.tight(layout.touch));
-        positionChild(id, Offset(touchSize.width * col, keySize.height * layout.rows));
+        final x = encoderGap + col * (touchW + encoderGap);
+        final y = keysAreaH;
+        positionChild(id, Offset(x, y));
       } else {
         layoutChild(id, BoxConstraints.tight(layout.key));
-        positionChild(id, Offset(keySize.width * col, keySize.height * row));
+        final x = keyGap + col * (keyW + keyGap);
+        final y = keyRowGap + row * (layout.key.height + keyRowGap);
+        positionChild(id, Offset(x, y));
       }
     }
   }
