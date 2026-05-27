@@ -7,6 +7,9 @@
 
 The client is now strictly the Stream Deck protocol — connection, events, commands, and raw action/device state — with no Flutter dependency.
 
+### Added
+- `setImage` / `setFeedback` take a `mimeType` parameter (default `image/png`) so callers can send JPEG (`image/jpeg`) or other formats.
+
 ## 0.3.1
 
 ### Changed

@@ -102,7 +102,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   /// surface, so a fixed height is enough while the width tracks the layout.
   static const _windowHeight = 600;
 
-  late final _raster = Raster(maxFps: widget.maxFps);
+  late final _raster = Raster(maxFps: widget.maxFps, pixelRatio: widget.connection.info.devicePixelRatio);
   late final Map<String, ManifestAction> _actionsById = {
     for (final action in widget.manifest.actions) action.id: action,
   };
@@ -218,9 +218,13 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     // to loud but have a look later
     // _logPlugin.finest('Sending [${frame.action.payload.controller?.name}] frame for context ${frame.action.context}');
     if (event.action.payload.controller == .keypad) {
-      _client.setImage(context: event.action.context, data: Uint8List.fromList(event.bytes));
+      _client.setImage(context: event.action.context, data: Uint8List.fromList(event.bytes), mimeType: _raster.mimeType);
     } else {
-      _client.setFeedback(context: event.action.context, data: Uint8List.fromList(event.bytes));
+      _client.setFeedback(
+        context: event.action.context,
+        data: Uint8List.fromList(event.bytes),
+        mimeType: _raster.mimeType,
+      );
     }
   }
 

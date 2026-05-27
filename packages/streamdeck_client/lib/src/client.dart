@@ -193,9 +193,10 @@ class Client {
     _connection.close();
   }
 
-  /// Updates the key image for a keypad action. [data] must be PNG bytes.
-  void setImage({String? context, required Uint8List data}) {
-    final image = UriData.fromBytes(data, mimeType: 'image/png');
+  /// Updates the key image for a keypad action. [data] is encoded image
+  /// bytes of [mimeType] (e.g. `image/png` or `image/jpeg`).
+  void setImage({String? context, required Uint8List data, String mimeType = 'image/png'}) {
+    final image = UriData.fromBytes(data, mimeType: mimeType);
     _send({
       'event': 'setImage',
       'context': context,
@@ -203,9 +204,10 @@ class Client {
     });
   }
 
-  /// Updates the encoder touchscreen canvas. [data] must be PNG bytes.
-  void setFeedback({String? context, required Uint8List data}) {
-    final image = UriData.fromBytes(data, mimeType: 'image/png');
+  /// Updates the encoder touchscreen canvas. [data] is encoded image
+  /// bytes of [mimeType] (e.g. `image/png` or `image/jpeg`).
+  void setFeedback({String? context, required Uint8List data, String mimeType = 'image/png'}) {
+    final image = UriData.fromBytes(data, mimeType: mimeType);
     _send({
       'event': 'setFeedback',
       'context': context,

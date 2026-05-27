@@ -9,6 +9,9 @@
 - `Layout` moved here from `streamdeck_client` (render geometry is a rendering concern) and is re-exported.
 - `buildGrid(actions, devices)` — builds the per-device grid with empty-slot placeholders, moved here from the client's `grid` getter.
 
+### Changed
+- Tiles are captured at the device's reported `devicePixelRatio` (`Raster.pixelRatio`) instead of a hardcoded `2.0`, and encoded as JPEG (`Raster.jpegQuality`, default 85) via `package:image` reusing the change-detection RGBA. Together ~14× smaller payloads on Stream Deck + (which reports `1.0`). `Raster.mimeType` is sent to `setImage`/`setFeedback`.
+
 ## 0.3.1
 
 ### Fixed

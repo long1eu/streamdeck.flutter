@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
@@ -13,9 +14,20 @@ import 'package:streamdeck_flutter/src/timing.dart';
 final _logRaster = Logger('Raster');
 
 class Raster {
-  Raster({this.maxFps = 10});
+  Raster({this.maxFps = 10, this.pixelRatio = 1.0, this.jpegQuality = 85});
 
   final int maxFps;
+
+  /// Capture resolution multiplier. Should match the device's reported
+  /// `devicePixelRatio`; capturing above it just inflates payload size with
+  /// no visible gain since the panel can't display beyond its native res.
+  final double pixelRatio;
+
+  /// JPEG quality (0–100) for the tiles sent to the device.
+  final int jpegQuality;
+
+  /// MIME type of the bytes produced for each tile.
+  String get mimeType => 'image/jpeg';
 
   final _tasks = <String, RenderTask>{};
   final _tasksSubject = PublishSubject<RenderTask>();
@@ -25,6 +37,7 @@ class Raster {
   // Periodic summary counters.
   int _frameCount = 0;
   int _totalFrameUs = 0;
+  int _totalBytes = 0;
   DateTime _lastSummary = DateTime.now();
 
   // frames are always for the right context since the action registers/unregisters itself on init/dispose.
@@ -123,9 +136,11 @@ class Raster {
 
     if (now.difference(_lastSummary).inSeconds >= 60) {
       final avgMs = _frameCount > 0 ? (_totalFrameUs / _frameCount / 1000).toStringAsFixed(1) : '0.0';
-      _logRaster.config('capture summary: $_frameCount actions sent, avg=${avgMs}ms/frame');
+      final avgKb = _frameCount > 0 ? (_totalBytes / _frameCount / 1024).toStringAsFixed(1) : '0.0';
+      _logRaster.config('capture summary: $_frameCount actions sent, avg=${avgMs}ms/frame, avg=${avgKb}KB/image');
       _frameCount = 0;
       _totalFrameUs = 0;
+      _totalBytes = 0;
       _lastSummary = now;
     }
   }
@@ -142,7 +157,7 @@ class Raster {
     }
 
     final sw = Stopwatch()..start();
-    final image = await boundary.toImage(pixelRatio: 2.0);
+    final image = await boundary.toImage(pixelRatio: pixelRatio);
     final capture$ = sw.elapsedMicroseconds;
 
     // Hash raw RGBA to detect changes cheaply.
@@ -164,20 +179,21 @@ class Raster {
 
     _tasks.update(frame.action.context, (frame) => frame.copyWith(hash: hash));
 
-    // Only PNG-encode actions that actually changed.
-    sw.reset();
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    // Encode from the raw RGBA we already read (avoids a second GPU readback).
+    // JPEG is much smaller than PNG for gradient-heavy tiles. Only changed
+    // actions reach here.
+    final width = image.width;
+    final height = image.height;
     image.dispose();
+
+    sw.reset();
+    final asUint8List = _encodeJpeg(rawBytes, width, height, jpegQuality);
     final png$ = sw.elapsedMicroseconds;
 
-    if (data == null) {
-      return null;
-    }
-
     if (!_disposed) {
-      final asUint8List = data.buffer.asUint8List();
       _tasks.update(frame.action.context, (frame) => frame.copyWith(bytes: asUint8List));
       _frameCount++;
+      _totalBytes += asUint8List.length;
       _tasksSubject.add(_tasks[frame.action.context]!);
     }
     return FrameTiming(capture: capture$, hash: hash$, png: png$);
@@ -194,6 +210,18 @@ class Raster {
       hash = (hash * fnvPrime) & 0xFFFFFFFF;
     }
     return hash;
+  }
+
+  /// Encodes RGBA pixels to a JPEG via package:image.
+  static Uint8List _encodeJpeg(Uint8List rgba, int width, int height, int quality) {
+    final image = img.Image.fromBytes(
+      width: width,
+      height: height,
+      bytes: rgba.buffer,
+      numChannels: 4,
+      order: img.ChannelOrder.rgba,
+    );
+    return img.encodeJpg(image, quality: quality);
   }
 
   static RenderRepaintBoundary? _findBoundary(GlobalKey key) {
