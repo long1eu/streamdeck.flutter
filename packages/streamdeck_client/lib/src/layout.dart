@@ -1,22 +1,27 @@
 import 'dart:math';
 
-import 'package:flutter/painting.dart';
 import 'package:streamdeck_client/src/connection.dart';
 
 /// Physical layout for a Stream Deck device.
 ///
-/// Use [Layout.forDevice] to get the layout for a specific
-/// device type, or create a custom layout manually.
+/// Pure data (logical pixels), with no Flutter/`dart:ui` dependency so the
+/// client stays usable outside Flutter. The rendering layer maps these
+/// numbers onto `Size`/`EdgeInsets`/`BorderRadius`.
+///
+/// Use [Layout.forDevice] to get the layout for a specific device type, or
+/// create a custom layout manually.
 class Layout {
   const Layout({
     required this.cols,
     required this.rows,
-    required this.key,
+    required this.keyWidth,
+    required this.keyHeight,
     this.encoders = 0,
-    this.touch = Size.zero,
-    this.margin = const EdgeInsets.all(16),
-    BorderRadius? borderRadius,
-  }) : borderRadius = const BorderRadius.all(Radius.circular(8));
+    this.touchWidth = 0,
+    this.touchHeight = 0,
+    this.margin = 16,
+    this.cornerRadius = 8,
+  });
 
   /// Creates a layout from a connected device's reported data.
   ///
@@ -26,80 +31,88 @@ class Layout {
     final defaults = Layout.forDevice(device.type);
     if (defaults == null) return null;
     return Layout(
-      key: defaults.key,
       cols: device.size.columns,
       rows: device.size.rows,
+      keyWidth: defaults.keyWidth,
+      keyHeight: defaults.keyHeight,
       margin: defaults.margin,
-      borderRadius: defaults.borderRadius,
+      cornerRadius: defaults.cornerRadius,
       encoders: defaults.encoders,
-      touch: defaults.touch,
+      touchWidth: defaults.touchWidth,
+      touchHeight: defaults.touchHeight,
     );
   }
 
   /// Creates a layout for the given [DeviceType].
   ///
-  /// Throws [UnsupportedError] for unsupported devices (Corsair GKeys,
-  /// Corsair Voyager, SCUF Controller, Stream Deck Pedal).
+  /// Returns `null` for unsupported devices (Corsair GKeys, Corsair
+  /// Voyager, SCUF Controller, Stream Deck Pedal).
   static Layout? forDevice(DeviceType type) {
     return switch (type) {
-      DeviceType.streamDeck => const Layout(cols: 5, rows: 3, key: Size.square(72)),
-      DeviceType.streamDeckMini => const Layout(cols: 3, rows: 2, key: Size.square(80)),
-      DeviceType.streamDeckXL => const Layout(cols: 8, rows: 4, key: Size.square(96)),
-      DeviceType.streamDeckMobile => const Layout(cols: 8, rows: 8, key: Size.square(72)),
+      DeviceType.streamDeck => const Layout(cols: 5, rows: 3, keyWidth: 72, keyHeight: 72),
+      DeviceType.streamDeckMini => const Layout(cols: 3, rows: 2, keyWidth: 80, keyHeight: 80),
+      DeviceType.streamDeckXL => const Layout(cols: 8, rows: 4, keyWidth: 96, keyHeight: 96),
+      DeviceType.streamDeckMobile => const Layout(cols: 8, rows: 8, keyWidth: 72, keyHeight: 72),
       DeviceType.streamDeckPlus => Layout.sdPlus(),
-      DeviceType.streamDeckNeo => const Layout(cols: 4, rows: 2, key: Size.square(72)),
-      DeviceType.streamDeckStudio => const Layout(cols: 8, rows: 4, key: Size.square(96), encoders: 2),
-      DeviceType.virtualStreamDeck => const Layout(cols: 5, rows: 3, key: Size.square(72)),
+      DeviceType.streamDeckNeo => const Layout(cols: 4, rows: 2, keyWidth: 72, keyHeight: 72),
+      DeviceType.streamDeckStudio => const Layout(cols: 8, rows: 4, keyWidth: 96, keyHeight: 96, encoders: 2),
+      DeviceType.virtualStreamDeck => const Layout(cols: 5, rows: 3, keyWidth: 72, keyHeight: 72),
       DeviceType.galleon100SD => const Layout(
         cols: 3,
         rows: 4,
-        key: Size.square(72),
+        keyWidth: 72,
+        keyHeight: 72,
         encoders: 2,
-        touch: Size(200, 100),
+        touchWidth: 200,
+        touchHeight: 100,
       ),
       DeviceType.streamDeckPlusXL => const Layout(
         cols: 9,
         rows: 4,
-        key: Size(92, 92),
+        keyWidth: 92,
+        keyHeight: 92,
         encoders: 6,
-        touch: Size(200, 100),
+        touchWidth: 200,
+        touchHeight: 100,
       ),
       _ => null,
     };
   }
 
   /// Stream Deck + layout: 4×2 keys at 118px, 4 encoder strips.
-  Layout.sdPlus()
+  const Layout.sdPlus()
     : cols = 4,
       rows = 2,
-      key = Size.square(118),
+      keyWidth = 118,
+      keyHeight = 118,
       encoders = 4,
-      touch = Size(200, 100),
-      margin = EdgeInsets.all(16),
-      borderRadius = BorderRadius.circular(8);
+      touchWidth = 200,
+      touchHeight = 100,
+      margin = 16,
+      cornerRadius = 8;
 
   final int cols;
   final int rows;
-  final Size key;
-  final EdgeInsets margin;
-  final BorderRadius borderRadius;
-  final Size touch;
+  final double keyWidth;
+  final double keyHeight;
+  final double margin;
+  final double cornerRadius;
+  final double touchWidth;
+  final double touchHeight;
   final int encoders;
 
   bool get hasEncoders => encoders > 0;
 
   /// Packed canvas width including margins and gaps.
   double get width {
-    final keySize = margin.inflateSize(key);
-    final keyWidth = cols * keySize.width;
-    final encodersSize = margin.inflateSize(Size.fromWidth(touch.width * encoders));
-    return max(keyWidth, encodersSize.width);
+    final keyTotal = cols * (keyWidth + 2 * margin);
+    final encodersTotal = touchWidth * encoders + 2 * margin;
+    return max(keyTotal, encodersTotal);
   }
 
   /// Packed canvas height including margins and gaps, with dials below.
   double get height {
-    final keySize = margin.inflateSize(key);
-    return keySize.height * rows + (hasEncoders ? touch.height : -margin.vertical);
+    return (keyHeight + 2 * margin) * rows + (hasEncoders ? touchHeight : -2 * margin);
   }
 
   @override
@@ -107,12 +120,15 @@ class Layout {
       other is Layout &&
       cols == other.cols &&
       rows == other.rows &&
-      key == other.key &&
+      keyWidth == other.keyWidth &&
+      keyHeight == other.keyHeight &&
       encoders == other.encoders &&
-      touch == other.touch &&
+      touchWidth == other.touchWidth &&
+      touchHeight == other.touchHeight &&
       margin == other.margin &&
-      borderRadius == other.borderRadius;
+      cornerRadius == other.cornerRadius;
 
   @override
-  int get hashCode => Object.hash(cols, rows, key, encoders, touch, margin, borderRadius);
+  int get hashCode =>
+      Object.hash(cols, rows, keyWidth, keyHeight, encoders, touchWidth, touchHeight, margin, cornerRadius);
 }

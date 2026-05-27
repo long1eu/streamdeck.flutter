@@ -11,6 +11,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
 import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/manifest.dart';
 import 'package:streamdeck_flutter/src/raster.dart';
 import 'package:streamdeck_flutter/src/task.dart';
 
@@ -53,7 +54,6 @@ class StreamDeckPlugin extends StatefulWidget {
     super.key,
     required this.connection,
     required this.manifest,
-    required this.actionBuilder,
     this.layouts,
     this.maxReconnectAttempts = 5,
     this.maxFps = 10,
@@ -63,6 +63,11 @@ class StreamDeckPlugin extends StatefulWidget {
          final dupes = ids.where((id) => ids.indexOf(id) != ids.lastIndexOf(id)).toSet();
          if (dupes.isNotEmpty) {
            throw FlutterError('Duplicate action IDs: ${dupes.join(', ')}');
+         }
+         // Validate every action has a builder.
+         final missing = manifest.actions.where((a) => a.build == null).map((a) => a.id);
+         if (missing.isNotEmpty) {
+           throw FlutterError('Actions missing a build callback: ${missing.join(', ')}');
          }
          // Validate HeadlessBinding is initialized.
          if (WidgetsBinding.instance is! HeadlessBinding) {
@@ -75,8 +80,10 @@ class StreamDeckPlugin extends StatefulWidget {
        }());
 
   final ConnectionInfo connection;
+
+  /// The plugin manifest. Each [ManifestAction.build] renders that action, and
+  /// the same action list drives both `manifest.json` and event dispatch.
   final Manifest manifest;
-  final WidgetBuilder actionBuilder;
   final Map<DeviceType, Layout>? layouts;
   final int maxReconnectAttempts;
   final int maxFps;
@@ -88,6 +95,9 @@ class StreamDeckPlugin extends StatefulWidget {
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   static const _sizeChannel = MethodChannel('com.example.flutter/streamdeck.size');
   late final _raster = Raster(maxFps: widget.maxFps);
+  late final Map<String, ManifestAction> _actionsById = {
+    for (final action in widget.manifest.actions) action.id: action,
+  };
 
   Layout? _layoutFor(DeviceData device) {
     return widget.layouts?[device.type] ?? Layout.fromDevice(device);
@@ -270,7 +280,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
                   actions: actions,
                   raster: _raster,
                   client: _client,
-                  builder: widget.actionBuilder,
+                  actionsById: _actionsById,
                 ),
               );
             }
@@ -304,7 +314,7 @@ class StreamDeckDeviceWidget extends StatelessWidget {
     required this.actions,
     required this.raster,
     required this.client,
-    required this.builder,
+    required this.actionsById,
   });
 
   final DeviceData device;
@@ -312,7 +322,7 @@ class StreamDeckDeviceWidget extends StatelessWidget {
   final List<ActionInfo> actions;
   final Raster raster;
   final Client client;
-  final WidgetBuilder builder;
+  final Map<String, ManifestAction> actionsById;
 
   @override
   Widget build(BuildContext context) {
@@ -364,7 +374,10 @@ class StreamDeckDeviceWidget extends StatelessWidget {
                                           : BorderRadius.circular(8),
                                     ),
                                   )
-                                : Builder(builder: builder),
+                                : Builder(
+                                    builder: (context) =>
+                                        actionsById[action.id]?.build?.call(context) ?? const SizedBox.shrink(),
+                                  ),
                           ),
                         ),
                     ],
@@ -388,8 +401,8 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
   @override
   void performLayout(Size size) {
     final totalW = size.width;
-    final touchW = layout.touch.width;
-    final keyW = layout.key.width;
+    final touchW = layout.touchWidth;
+    final keyW = layout.keyWidth;
 
     // Encoder gap: distribute encoders evenly across the full width.
     final encoderGap = layout.hasEncoders && layout.encoders > 0
@@ -400,9 +413,9 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
     final keyGap = layout.cols > 0 ? (totalW - keyW * layout.cols) / (layout.cols + 1) : 0.0;
 
     // Total height of keys area, encoder strip sits below.
-    final encoderH = layout.hasEncoders ? layout.touch.height : 0.0;
+    final encoderH = layout.hasEncoders ? layout.touchHeight : 0.0;
     final keysAreaH = size.height - encoderH;
-    final keyRowGap = layout.rows > 0 ? (keysAreaH - layout.key.height * layout.rows) / (layout.rows + 1) : 0.0;
+    final keyRowGap = layout.rows > 0 ? (keysAreaH - layout.keyHeight * layout.rows) / (layout.rows + 1) : 0.0;
 
     for (final action in actions) {
       final id = action.context;
@@ -412,14 +425,14 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
       final row = action.payload.coordinates.row;
 
       if (action.payload.controller == .encoder) {
-        layoutChild(id, BoxConstraints.tight(layout.touch));
+        layoutChild(id, BoxConstraints.tight(Size(layout.touchWidth, layout.touchHeight)));
         final x = encoderGap + col * (touchW + encoderGap);
         final y = keysAreaH;
         positionChild(id, Offset(x, y));
       } else {
-        layoutChild(id, BoxConstraints.tight(layout.key));
+        layoutChild(id, BoxConstraints.tight(Size(layout.keyWidth, layout.keyHeight)));
         final x = keyGap + col * (keyW + keyGap);
-        final y = keyRowGap + row * (layout.key.height + keyRowGap);
+        final y = keyRowGap + row * (layout.keyHeight + keyRowGap);
         positionChild(id, Offset(x, y));
       }
     }

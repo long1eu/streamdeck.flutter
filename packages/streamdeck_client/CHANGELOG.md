@@ -1,3 +1,9 @@
+## 0.4.0
+
+### Breaking
+- Remove the manifest models (`Manifest`, `ManifestAction`, `ManifestState`, `ManifestEncoder`, `ControllerType`, etc.). They moved to `streamdeck_flutter`, where the plugin layer is their only consumer.
+- `Layout` is now pure Dart with no Flutter dependency. `key`/`touch` (`Size`), `margin` (`EdgeInsets`), and `borderRadius` are replaced by plain numbers: `keyWidth`/`keyHeight`, `touchWidth`/`touchHeight`, `margin` (double), and `cornerRadius`.
+
 ## 0.3.1
 
 ### Changed

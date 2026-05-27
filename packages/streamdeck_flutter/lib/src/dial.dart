@@ -27,7 +27,7 @@ class _DialState extends State<Dial> with StreamDeckMixin {
           decoration: BoxDecoration(border: Border.all(color: Colors.white24, width: 2)),
           clipBehavior: Clip.hardEdge,
           child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(size: layout.touch),
+            data: MediaQuery.of(context).copyWith(size: Size(layout.touchWidth, layout.touchHeight)),
             child: CaptureBoundary(
               key: boundaryKey,
               child: DefaultTextStyle(

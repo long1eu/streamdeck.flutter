@@ -156,7 +156,7 @@ void main() {
     });
 
     test('updateShouldNotify returns true when layout changes', () {
-      final layout2 = Layout(cols: 5, rows: 3, key: const Size.square(100));
+      final layout2 = Layout(cols: 5, rows: 3, keyWidth: 100, keyHeight: 100);
       final oldWidget = StreamDeck(client: client, raster: capture, layout: _layout, child: const SizedBox());
       final newWidget = StreamDeck(client: client, raster: capture, layout: layout2, child: const SizedBox());
 

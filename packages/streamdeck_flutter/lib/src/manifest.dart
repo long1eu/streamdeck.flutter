@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'manifest.freezed.dart';
@@ -9,6 +10,7 @@ sealed class ManifestAction with _$ManifestAction {
     @JsonKey(name: 'UUID') required String id,
     @JsonKey(name: 'Name') required String name,
     @JsonKey(name: 'States') required List<ManifestState> states,
+    @JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? build,
     @JsonKey(name: 'Icon') String? icon,
     @JsonKey(name: 'Tooltip') String? tooltip,
     @JsonKey(name: 'Controllers')
@@ -30,6 +32,7 @@ sealed class ManifestAction with _$ManifestAction {
     required String id,
     required String name,
     required List<ManifestState> states,
+    WidgetBuilder? build,
     String? icon,
     String? tooltip,
     String? propertyInspectorPath,
@@ -37,6 +40,7 @@ sealed class ManifestAction with _$ManifestAction {
     id: id,
     name: name,
     states: states,
+    build: build,
     icon: icon,
     tooltip: tooltip,
     controllers: const [ControllerType.keypad],
@@ -47,6 +51,7 @@ sealed class ManifestAction with _$ManifestAction {
     required String id,
     required String name,
     required List<ManifestState> states,
+    WidgetBuilder? build,
     String? icon,
     String? tooltip,
     ManifestEncoder? encoder,
@@ -55,6 +60,7 @@ sealed class ManifestAction with _$ManifestAction {
     id: id,
     name: name,
     states: states,
+    build: build,
     icon: icon,
     tooltip: tooltip,
     controllers: const [ControllerType.encoder],
