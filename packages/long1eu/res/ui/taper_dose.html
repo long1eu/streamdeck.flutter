@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>Taper Dose Settings</title>
+    <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+    <style>
+        .divider {
+            border-top: 1px solid var(--border-color, #3b3b3b);
+            margin: 16px 0;
+        }
+
+        .status-title {
+            color: var(--font-color-secondary, #9b9b9b);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            padding: 0 16px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 0 16px;
+        }
+
+        .stat {
+            background: var(--input-bg-color, #3b3b3b);
+            border-radius: 6px;
+            padding: 8px 10px;
+        }
+
+        .stat-label {
+            color: var(--font-color-secondary, #6b6b6b);
+            font-size: 10px;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .stat-value.green {
+            color: #4cd964;
+        }
+
+        .stat-value.orange {
+            color: #ff9500;
+        }
+
+        .stat-value.blue {
+            color: #007aff;
+        }
+
+        .stat-value.purple {
+            color: #af52de;
+        }
+
+        .loading {
+            color: var(--font-color-secondary, #6b6b6b);
+            text-align: center;
+            padding: 20px 16px;
+        }
+    </style>
+</head>
+<body>
+<sdpi-item label="Dose">
+    <sdpi-range id="doseRange" default="25" setting="dose" showlabels="true" min="0" max="200" step="5"></sdpi-range>
+    <span id="doseValue">25 mg</span>
+</sdpi-item>
+
+<sdpi-item label="Route">
+	<select class="sdpi-item-value" id="routeSelect" setting="route">
+		<option value="oral">Oral</option>
+		<option value="iv">IV</option>
+		<option value="im">IM</option>
+		<option value="buf">Buf</option>
+	</select>
+</sdpi-item>
+
+<div class="divider"></div>
+<div class="status-title">Live Status</div>
+<div id="status-container">
+    <div class="loading">Waiting for data...</div>
+</div>
+
+<script>
+    function stat(label, value, color) {
+        return `<div class="stat">` +
+            `<div class="stat-label">${label}</div>` +
+            `<div class="stat-value ${color}">${value}</div>` +
+            `</div>`;
+    }
+
+    function fmt(summary) {
+        return summary.remaining.toFixed(0) + " " + summary.unit;
+    }
+
+    function renderStatus(s) {
+        if (!s) {
+            return;
+        }
+
+        const usedMg = s.total.today;
+        const container = document.getElementById("status-container");
+        container.innerHTML =
+            '<div class="status-grid">' +
+            stat("Used Today", usedMg.toFixed(0) + " " + s.total.unit, usedMg === 0 ? "green" : "orange") +
+            stat("Diluted", fmt(s.diluted), "orange") +
+            stat("Stock", fmt(s.stock), "green") +
+            stat("Solid", fmt(s.solid), "blue") +
+            '</div>';
+    }
+
+
+    function updateDoseLabel(value) {
+        document.getElementById("doseValue").textContent = value + " mg";
+    }
+
+    document.getElementById("doseRange").addEventListener("input", function (e) {
+        updateDoseLabel(e.target.value || this.value);
+    });
+
+    SDPIComponents.streamDeckClient.sendToPropertyInspector.subscribe(function (event) {
+        const data = event.payload || event;
+        if (data && data.type === "taperStatus") {
+            renderStatus(data.status);
+        }
+    });
+
+    SDPIComponents.streamDeckClient.didReceiveSettings.subscribe(function (event) {
+        const settings = (event.payload || event).settings || {};
+        if (settings.dose !== undefined) {
+            updateDoseLabel(settings.dose);
+        }
+		if (settings.route !== undefined) {
+			document.getElementById("routeSelect").value = settings.route;
+		}
+    });
+
+</script>
+</body>
+</html>
