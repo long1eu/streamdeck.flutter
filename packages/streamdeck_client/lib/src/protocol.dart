@@ -49,6 +49,7 @@ sealed class ActionInfo with _$ActionInfo implements CommonReceivedEvent {
 
   factory ActionInfo.fromJson(Map<String, dynamic> json) => _$ActionInfoFromJson(json);
 
+  @override
   late final String id = action.split('.').last;
 
   @override

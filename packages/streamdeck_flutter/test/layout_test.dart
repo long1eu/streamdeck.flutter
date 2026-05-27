@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
@@ -10,13 +8,13 @@ void main() {
     test('has correct key grid dimensions', () {
       expect(layout.cols, 4);
       expect(layout.rows, 2);
-      expect(layout.key, const Size.square(118));
+      expect(layout.keyWidth, 118);
     });
 
     test('has correct encoder dimensions', () {
       expect(layout.encoders, 4);
-      expect(layout.touch.width, 200);
-      expect(layout.touch.height, 100);
+      expect(layout.touchWidth, 200);
+      expect(layout.touchHeight, 100);
       expect(layout.hasEncoders, isTrue);
     });
 
@@ -31,7 +29,7 @@ void main() {
       final layout = Layout.forDevice(DeviceType.streamDeck)!;
       expect(layout.cols, 5);
       expect(layout.rows, 3);
-      expect(layout.key, const Size.square(72));
+      expect(layout.keyWidth, 72);
       expect(layout.hasEncoders, isFalse);
     });
 
@@ -39,14 +37,14 @@ void main() {
       final layout = Layout.forDevice(DeviceType.streamDeckMini)!;
       expect(layout.cols, 3);
       expect(layout.rows, 2);
-      expect(layout.key, const Size.square(80));
+      expect(layout.keyWidth, 80);
     });
 
     test('Stream Deck XL has 8x4 grid', () {
       final layout = Layout.forDevice(DeviceType.streamDeckXL)!;
       expect(layout.cols, 8);
       expect(layout.rows, 4);
-      expect(layout.key, const Size.square(96));
+      expect(layout.keyWidth, 96);
     });
 
     test('Stream Deck + has 4 encoders', () {
@@ -61,10 +59,10 @@ void main() {
       final layout = Layout.forDevice(DeviceType.streamDeckPlusXL)!;
       expect(layout.cols, 9);
       expect(layout.rows, 4);
-      expect(layout.key, const Size.square(92));
+      expect(layout.keyWidth, 92);
       expect(layout.encoders, 6);
-      expect(layout.touch.width, 200);
-      expect(layout.touch.height, 100);
+      expect(layout.touchWidth, 200);
+      expect(layout.touchHeight, 100);
     });
 
     test('Stream Deck Studio has 8x4 grid and 2 encoders', () {
@@ -78,7 +76,7 @@ void main() {
       final layout = Layout.forDevice(DeviceType.streamDeckNeo)!;
       expect(layout.cols, 4);
       expect(layout.rows, 2);
-      expect(layout.key, const Size.square(72));
+      expect(layout.keyWidth, 72);
       expect(layout.hasEncoders, isFalse);
     });
 
@@ -86,7 +84,7 @@ void main() {
       final layout = Layout.forDevice(DeviceType.galleon100SD)!;
       expect(layout.cols, 3);
       expect(layout.rows, 4);
-      expect(layout.key, const Size.square(72));
+      expect(layout.keyWidth, 72);
       expect(layout.encoders, 2);
     });
 
@@ -94,7 +92,7 @@ void main() {
       final layout = Layout.forDevice(DeviceType.virtualStreamDeck)!;
       expect(layout.cols, 5);
       expect(layout.rows, 3);
-      expect(layout.key, const Size.square(72));
+      expect(layout.keyWidth, 72);
     });
 
     test('unsupported devices return null', () {

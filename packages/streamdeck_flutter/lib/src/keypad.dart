@@ -27,11 +27,11 @@ class _KeypadState extends State<Keypad> {
         return Container(
           decoration: BoxDecoration(
             border: Border.all(color: Colors.white24, width: 2),
-            borderRadius: layout.borderRadius,
+            borderRadius: BorderRadius.circular(layout.cornerRadius),
           ),
           clipBehavior: Clip.antiAlias,
           child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(size: layout.key),
+            data: MediaQuery.of(context).copyWith(size: Size(layout.keyWidth, layout.keyHeight)),
             child: CaptureBoundary(
               key: boundaryKey,
               child: Stack(

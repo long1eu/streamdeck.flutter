@@ -1,3 +1,12 @@
+## 0.4.0
+
+### Breaking
+- `StreamDeckPlugin` no longer takes `actionBuilder`. Each `ManifestAction` carries its own `build` (`WidgetBuilder`), and `Manifest.actions` is the single source for both `manifest.json` and event dispatch.
+
+### Added
+- `ManifestAction.build` — the `WidgetBuilder` that renders the action (excluded from JSON).
+- Manifest models (`Manifest`, `ManifestAction`, …) moved here from `streamdeck_client` and are re-exported from the package barrel.
+
 ## 0.3.1
 
 ### Fixed

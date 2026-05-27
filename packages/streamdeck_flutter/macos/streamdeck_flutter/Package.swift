@@ -16,6 +16,7 @@ let package = Package(
     .target(
       name: "streamdeck_flutter",
       dependencies: [],
+      path: ".",
       resources: []
     ),
   ]

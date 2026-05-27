@@ -11,26 +11,6 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
-    // Listen for dynamic resize from Flutter.
-    let sizeChannel = FlutterMethodChannel(
-      name: "com.example.flutter/size",
-      binaryMessenger: flutterViewController.engine.binaryMessenger
-    )
-    sizeChannel.setMethodCallHandler { [weak self] call, result in
-      guard call.method == "resize",
-            let args = call.arguments as? [String: Any],
-            let w = args["width"] as? Int,
-            let h = args["height"] as? Int
-      else {
-        result(FlutterMethodNotImplemented)
-        return
-      }
-      DispatchQueue.main.async {
-        self?.setContentSize(NSSize(width: w, height: h))
-      }
-      result(nil)
-    }
-
     super.awakeFromNib()
 
     // Keep the window "visible" to the rendering pipeline (orderOut

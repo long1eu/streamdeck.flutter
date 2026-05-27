@@ -2,7 +2,7 @@
 
 A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI offscreen, slices frames into key-sized tiles and touchscreen strips, and pushes them as base64 PNG via the Stream Deck WebSocket protocol. Input events from the Stream Deck are injected back into Flutter's gesture system.
 
-Target device: **Stream Deck +** (4x2 keys at 144x144px @2x, 4 encoder slots with 200x100px touchscreen strips at 400x200px @2x).
+Target device: **Stream Deck +** (4×2 keys at 118px logical / 236px @2x, 4 encoder slots with 200×100px logical touchscreen strips / 400×200px @2x). Other Stream Deck devices are described in `Layout.forDevice`.
 
 ## Architecture
 
@@ -10,9 +10,10 @@ Target device: **Stream Deck +** (4x2 keys at 144x144px @2x, 4 encoder slots wit
 Stream Deck App (WS Server)
     ↕ WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
-    ├── streamdeck_client      → pure Dart: connects, registers, sends commands
+    ├── streamdeck_client      → mostly pure Dart: connects, registers, sends commands
     ├── streamdeck_flutter     → Flutter: offscreen render, tile slicing, gesture injection
-    └── example/               → demo plugin with 4 actions
+    ├── streamdeck_flutter/example/  → demo plugin with 4 actions
+    └── long1eu/               → personal plugin (counter, taper, desk) — not in the workspace
 ```
 
 ## Monorepo Structure
@@ -24,27 +25,30 @@ packages/
       client.dart              # WebSocket client, reconnection, scoped API
       connection.dart          # ConnectionInfo, Connection state (freezed)
       protocol.dart            # Typed event/command models (freezed)
-      manifest.dart            # Manifest models for manifest.json generation
-      layout.dart              # Device layout constants (key sizes, gaps, margins)
+      layout.dart              # Layout — per-device grid/key/encoder geometry
 
   streamdeck_flutter/          # Flutter — offscreen rendering framework
-    lib/src/
-      actions/
-        action.dart            # StreamDeckAction — dispatches SD events to callbacks
-        dial.dart              # Dial — positions encoder touchscreen strip
-        keypad.dart            # Keypad — positions key in grid
-      binding.dart             # HeadlessFlutterBinding for hidden macOS windows
+    lib/src/                   # flat layout, exported via lib/streamdeck_flutter.dart
+      action.dart              # StreamDeckAction — dispatches SD events to callbacks
+      binding.dart             # HeadlessBinding for hidden macOS windows
+      boundary.dart            # RepaintBoundary widget wrapping each action
       context.dart             # StreamDeck InheritedWidget (context access)
+      dial.dart                # Dial — positions encoder touchscreen strip
       fps.dart                 # FPS counter overlay (debug only)
-      models.dart              # ActionInfo frame/timing models (freezed)
-      plugin.dart              # StreamDeckPlugin — top-level app widget
+      keypad.dart              # Keypad — positions key in grid
+      logging.dart             # Plugin logging setup
+      manifest.dart            # Manifest models for manifest.json generation (freezed); ManifestAction.build renders the action
       raster.dart              # Raster — RepaintBoundary capture, change detection
       registration.dart        # Action registration mixin + gesture injection
+      streamdeck.dart          # StreamDeckPlugin top-level widget + StreamDeck access
+      task.dart                # RenderTask model (freezed)
+      timing.dart              # Frame timing / fps models (freezed)
     bin/
-      build.dart               # Build, bundle, and install SD plugin
-      create.dart              # Scaffold new action (widget + settings + manifest)
-      docs.dart                # Generate README from manifest
-      scaffolder.dart          # Template generation helpers
+      streamdeck_flutter.dart  # CLI entrypoint: `build` and `run` subcommands
+      src/
+        build_command.dart     # Build, bundle, link, restart the plugin
+        run_command.dart       # Build, link, restart, attach for hot reload
+        helpers.dart           # Shared bundle/link helpers
     test/
       client_test.dart         # CLI arg parsing, JSON model tests
       plugin_test.dart         # StreamDeck, Keypad, Dial widget tests
@@ -52,28 +56,50 @@ packages/
       raster_test.dart         # FNV hash tests
       raster_dirty_test.dart   # Registration and dirty tracking tests
       gesture_injection_test.dart  # Tap and scroll injection from SD events
-      scaffolder_test.dart     # Scaffolder template tests
       helpers.dart             # Test harness utilities
-    example/                   # Demo plugin (Flutter macOS app)
+    example/                   # Demo plugin (Flutter macOS app, workspace member)
       lib/
-        main.dart              # Plugin entry point with manifest + action builders
+        main.dart              # Plugin entry: manifest + 4 actions
         widgets/
-          tapper.dart          # REST polling, dose logging
-          animation_key.dart   # 8 animation styles, dial speed control
+          tapper.dart          # REST polling, dose logging (+ tapper_settings.dart)
+          animation_key.dart   # animation styles, dial speed control
+          animations/          # bounce, meteor, pendulum, pulse, ripple, spiral, wave
           dial_driven_animation.dart  # Dial-scrubbed animation
           hello_world.dart     # Minimal tap counter
       assets/
-        imgs/                  # Plugin/action icons (SVG)
-        layouts/               # Encoder touchscreen layouts
+        imgs/                  # Plugin/action icons (SVG/PNG)
+        layouts/canvas.json    # Encoder touchscreen layout
         ui/tapper.html         # Property inspector UI
+
+  long1eu/                     # Personal plugin (UUID eu.long1.streamdeck.flutter)
+    lib/
+      main.dart                # Plugin entry: 5 actions, maxFps 16
+      src/                     # one folder per category; action file(s) at the folder root,
+        counter/               #   with data/ (models, clients) and widgets/ beneath
+          counter_action.dart  # CounterAction — simple tap counter
+        taper/                 # Taper category
+          info.dart            #   TaperInfoAction
+          dose.dart            #   TaperDoseAction
+          history.dart         #   TaperHistoryAction
+          provider.dart        #   shared Taper state
+          data/                #   api.dart + models
+          widgets/             #   gauge, displays, badges
+        desk/                  # Desk category
+          desk_height.dart     #   DeskHeightAction — standing-desk control
+          data/client.dart     #   HaosClient: Home Assistant WebSocket client (+ models)
+          widgets/             #   display / editing / mode / saved
+    res/{images,ui}/           # Icons + property inspector HTML
 ```
 
 ## Package Dependency Graph
 
 ```
-streamdeck_flutter → streamdeck_client (path dependency)
-example/           → streamdeck_flutter (parent package)
+streamdeck_flutter → streamdeck_client          (workspace path dependency)
+example/           → streamdeck_flutter          (workspace member)
+long1eu/           → streamdeck_flutter + client (dependency_overrides paths; NOT a workspace member)
 ```
+
+The root `pubspec.yaml` is a Dart workspace (`streamdeck_workspace`) managed with melos. Its members are `streamdeck_client`, `streamdeck_flutter`, and `streamdeck_flutter/example`. `long1eu` resolves the two packages via `dependency_overrides` path entries instead.
 
 ## Stream Deck Protocol
 
@@ -83,69 +109,60 @@ The SD app launches the plugin with CLI args: `-port`, `-pluginUUID`, `-register
 - **Inbound events**: `willAppear`, `willDisappear`, `keyDown`, `keyUp`, `touchTap`, `dialRotate`, `dialDown`, `dialUp`, `didReceiveSettings`
 - **Outbound commands**: `setImage` (base64 PNG for keys), `setFeedback` (base64 PNG for encoder touchscreen via `canvas` key), `setTitle`, `setFeedbackLayout`, `setSettings`, `showAlert`, `showOk`, `setState`
 
-## Layout Constants (StreamDeckLayout)
+## Layout (`Layout` in `layout.dart`)
 
-| Property | Value | Description |
-|---|---|---|
-| keyCols | 4 | Key columns |
-| keyRows | 2 | Key rows |
-| keySize | 122 | Key side (px) |
-| keyMarginLeft | 12 | Left margin to first key |
-| keyMarginTop | 11 | Top margin to first key |
-| keyGapH | 97 | Horizontal gap between keys |
-| keyGapV | 38 | Vertical gap between key rows |
-| touchSlotWidth | 200 | Touchscreen slot width (800 / 4) |
-| touchHeight | 100 | Touchscreen strip height |
-| touchTop | 380 | Y offset where touchscreen starts |
+`Layout` is a per-device model, not a fixed constant set. Get one with `Layout.forDevice(DeviceType)` or `Layout.fromDevice(DeviceData)` (uses the connected device's reported grid size). Fields: `cols`, `rows`, `key` (Size), `margin` (EdgeInsets, default 16), `borderRadius`, `touch` (Size), `encoders` (count). `width`/`height` are computed (keys laid out with margins; encoder strip added below when `encoders > 0`).
 
-Total canvas: **800 x 480** logical pixels (1600 x 960 @2x).
+`Layout` is pure Dart (logical-pixel numbers: `keyWidth`/`keyHeight`, `touchWidth`/`touchHeight`, `margin`, `cornerRadius`) with no Flutter/`dart:ui` dependency, so the client stays usable outside Flutter. The rendering layer maps these onto `Size`/`EdgeInsets`/`BorderRadius`.
+
+Stream Deck + (`Layout.sdPlus()`): 4×2 keys at 118×118, `margin` = 16, `touch` = 200×100, `encoders` = 4.
+
+Other devices via `Layout.forDevice` include classic SD (5×3, 72px), Mini (3×2, 80px), XL (8×4, 96px), Neo (4×2, 72px), Studio (8×4, 96px, 2 encoders), and SD+ XL (9×4, 92px, 6 encoders). Unsupported devices return `null`.
 
 ## Commands
 
 ```bash
-# Run tests (from each package)
-cd packages/streamdeck_client && dart test
-cd packages/streamdeck_flutter && flutter test
+# Across the workspace (melos)
+melos run analyze        # dart analyze --fatal-infos in every package with lib/
+melos run test           # flutter test in every package with test/
+melos run build_runner   # build_runner where it's a dependency
+melos run format         # dart format .
 
-# Analyze
-cd packages/streamdeck_client && dart analyze
-cd packages/streamdeck_flutter && flutter analyze
+# Per package
+cd packages/streamdeck_client && dart test && dart analyze
+cd packages/streamdeck_flutter && flutter test && flutter analyze
 
-# Build the example plugin
-cd packages/streamdeck_flutter && flutter pub run streamdeck_flutter:build
+# Build + install a plugin (run from the plugin package dir, e.g. example/ or long1eu/)
+#   -i / --uuid   plugin UUID (mandatory)
+#   -m / --mode   debug | profile | release
+flutter pub run streamdeck_flutter build -i eu.long1.streamdeck.flutter -m release
+flutter pub run streamdeck_flutter build -i com.example.streamdesk-flutter --no-restart
 
-# Scaffold a new action
-cd packages/streamdeck_flutter && flutter pub run streamdeck_flutter:create my_action
-
-# Generate README from manifest
-cd packages/streamdeck_flutter && flutter pub run streamdeck_flutter:docs
+# Dev loop: build, link, restart, and attach for hot reload
+flutter pub run streamdeck_flutter run -i eu.long1.streamdeck.flutter        # -m debug default
+flutter pub run streamdeck_flutter run -i eu.long1.streamdeck.flutter -u     # --unlink first
 
 # Code generation (freezed/json_serializable)
-cd packages/streamdeck_client && dart run build_runner build --delete-conflicting-outputs
-cd packages/streamdeck_flutter && dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build --delete-conflicting-outputs
 ```
 
 ## Key Design Decisions
 
-- **Two-package split**: `streamdeck_client` is pure Dart (no Flutter dependency) so it can be used in CLI tools, servers, or non-Flutter plugins. `streamdeck_flutter` adds the rendering layer.
+- **Two-package split**: `streamdeck_client` is pure Dart with no Flutter dependency (usable in CLI tools, servers, non-Flutter plugins); `streamdeck_flutter` adds the rendering layer and the manifest models (the manifest is only consumed by the plugin layer). `Layout` lives in the client as plain numbers; the rendering layer maps them onto Flutter geometry types.
 - **Tile-based rendering**: Full frame captured once, sliced per action context. Only changed tiles sent (FNV hash comparison) to minimize WebSocket traffic.
 - **Pixel ratio**: Always captures at 2.0x for Retina Stream Deck displays. Tile slicing multiplies logical rects by 2.0 for pixel-space cropping.
 - **Headless**: macOS window is always hidden. The app exists only to render offscreen and push frames.
 - **Action context tracking**: `willAppear`/`willDisappear` events maintain a map of active action contexts with their controller type and grid position. Tile regions are rebuilt when contexts change.
 - **Input mapping**: Key press coordinates map to the center of the corresponding key tile. Touch taps use `tapPos` relative to the encoder strip. Dial rotation maps to `PointerScrollEvent`.
-- **Manifest from code**: `manifest.json` is generated at build time from the `PluginManifest` Dart object. Action UUIDs use short IDs that are auto-prefixed with the plugin UUID.
+- **Manifest from code**: `StreamDeckPlugin` takes a single `Manifest`. Each `ManifestAction.build` is the `WidgetBuilder` that renders it (excluded from JSON), so `Manifest.actions` is the one source for both the serialized `manifest.json` and the event→widget dispatch. At startup the running plugin generates the full `manifest.json` from the `Manifest`; the `build` command only writes a minimal *bootstrap* manifest on first install so the SD app can launch the plugin, then the plugin overwrites it and the SD app restarts on the change. Action UUIDs use short IDs auto-prefixed with the plugin UUID; dispatch matches `ActionInfo.id` (the short id) against `ManifestAction.id`.
 
 ## SD Plugin Bundle
 
-```bash
-# Build and install
-cd packages/streamdeck_flutter
-flutter pub run streamdeck_flutter:build
+The `build` subcommand runs `flutter build macos`, assembles `build/streamdeck/<uuid>.sdPlugin`, symlinks the bundle into the Stream Deck plugins directory and the plugin's assets (icons, `canvas.json`) into the bundle root, writes a bootstrap `manifest.json` on first install, and restarts the Stream Deck app:
 
-# Or manually: build, assemble, symlink
-flutter build macos
-ln -sf "$(pwd)/build/com.example.flutter.sdPlugin" \
-  ~/Library/Application\ Support/com.elgato.StreamDeck/Plugins/com.example.flutter.sdPlugin
+```bash
+cd packages/long1eu   # or packages/streamdeck_flutter/example
+flutter pub run streamdeck_flutter build -i eu.long1.streamdeck.flutter -m release
 ```
 
-Then restart the Stream Deck app.
+Pass `--no-restart` to skip the app restart. Use the `run` subcommand for an iterative debug loop with hot reload (attaches to the running plugin process).
