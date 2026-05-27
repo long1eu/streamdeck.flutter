@@ -29,6 +29,10 @@ class Raster {
   /// MIME type of the bytes produced for each tile.
   String get mimeType => 'image/jpeg';
 
+  /// Reused across tiles — building a [img.JpegEncoder] recomputes the
+  /// quantization/Huffman tables, which is wasteful to do per encode.
+  late final img.JpegEncoder _jpeg = img.JpegEncoder(quality: jpegQuality);
+
   final _tasks = <String, RenderTask>{};
   final _tasksSubject = PublishSubject<RenderTask>();
 
@@ -187,7 +191,7 @@ class Raster {
     image.dispose();
 
     sw.reset();
-    final asUint8List = _encodeJpeg(rawBytes, width, height, jpegQuality);
+    final asUint8List = _encodeJpeg(rawBytes, width, height);
     final png$ = sw.elapsedMicroseconds;
 
     if (!_disposed) {
@@ -199,21 +203,31 @@ class Raster {
     return FrameTiming(capture: capture$, hash: hash$, png: png$);
   }
 
-  /// FNV-1a hash for change detection.
+  /// FNV-1a–style hash for change detection. Folds 4 bytes per step (the
+  /// pixel data is RGBA, always a multiple of 4) for ~4× fewer iterations
+  /// than a byte-wise loop; trailing bytes are folded one at a time.
   @visibleForTesting
   static int hashBytes(Uint8List bytes) {
     const fnvOffset = 0x811c9dc5;
     const fnvPrime = 0x01000193;
     var hash = fnvOffset;
-    for (var i = 0; i < bytes.length; i++) {
-      hash ^= bytes[i];
+
+    final wordCount = bytes.length >> 2;
+    final words = bytes.buffer.asUint32List(bytes.offsetInBytes, wordCount);
+    for (var i = 0; i < wordCount; i++) {
+      hash = (hash ^ words[i]) & 0xFFFFFFFF;
+      hash = (hash * fnvPrime) & 0xFFFFFFFF;
+    }
+
+    for (var i = wordCount << 2; i < bytes.length; i++) {
+      hash = (hash ^ bytes[i]) & 0xFFFFFFFF;
       hash = (hash * fnvPrime) & 0xFFFFFFFF;
     }
     return hash;
   }
 
-  /// Encodes RGBA pixels to a JPEG via package:image.
-  static Uint8List _encodeJpeg(Uint8List rgba, int width, int height, int quality) {
+  /// Encodes RGBA pixels to a JPEG via the reused [_jpeg] encoder.
+  Uint8List _encodeJpeg(Uint8List rgba, int width, int height) {
     final image = img.Image.fromBytes(
       width: width,
       height: height,
@@ -221,7 +235,7 @@ class Raster {
       numChannels: 4,
       order: img.ChannelOrder.rgba,
     );
-    return img.encodeJpg(image, quality: quality);
+    return _jpeg.encode(image);
   }
 
   static RenderRepaintBoundary? _findBoundary(GlobalKey key) {
