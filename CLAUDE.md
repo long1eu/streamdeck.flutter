@@ -1,6 +1,6 @@
 # Stream Deck Flutter Monorepo
 
-A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI offscreen, slices frames into key-sized tiles and touchscreen strips, and pushes them as base64 PNG via the Stream Deck WebSocket protocol. Input events from the Stream Deck are injected back into Flutter's gesture system.
+A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI offscreen, slices frames into key-sized tiles and touchscreen strips, and pushes them as base64 JPEG via the Stream Deck WebSocket protocol. Input events from the Stream Deck are injected back into Flutter's gesture system.
 
 Target device: **Stream Deck +** (4×2 keys at 118px logical / 236px @2x, 4 encoder slots with 200×100px logical touchscreen strips / 400×200px @2x). Other Stream Deck devices are described in `Layout.forDevice`.
 
@@ -74,10 +74,12 @@ packages/
 
   long1eu/                     # Personal plugin (UUID eu.long1.streamdeck.flutter)
     lib/
-      main.dart                # Plugin entry: 5 actions, maxFps 16
+      main.dart                # Plugin entry: 6 actions, maxFps 16
       src/                     # one folder per category; action file(s) at the folder root,
         counter/               #   with data/ (models, clients) and widgets/ beneath
           counter_action.dart  # CounterAction — simple tap counter
+        quality/
+          quality_test.dart    # QualityTestAction — diagnostic for image encoding quality
         taper/                 # Taper category
           info.dart            #   TaperInfoAction
           dose.dart            #   TaperDoseAction
@@ -108,7 +110,7 @@ The SD app launches the plugin with CLI args: `-port`, `-pluginUUID`, `-register
 
 - **Registration**: connect to `ws://localhost:{port}`, send `{"event": registerEvent, "uuid": pluginUUID}`
 - **Inbound events**: `willAppear`, `willDisappear`, `keyDown`, `keyUp`, `touchTap`, `dialRotate`, `dialDown`, `dialUp`, `didReceiveSettings`
-- **Outbound commands**: `setImage` (base64 PNG for keys), `setFeedback` (base64 PNG for encoder touchscreen via `canvas` key), `setTitle`, `setFeedbackLayout`, `setSettings`, `showAlert`, `showOk`, `setState`
+- **Outbound commands**: `setImage` (base64 image for keys), `setFeedback` (base64 image for encoder touchscreen via `canvas` key) — both take a `mimeType` (default `image/png`; the renderer sends `image/jpeg`) — `setTitle`, `setFeedbackLayout`, `setSettings`, `showAlert`, `showOk`, `setState`
 
 ## Layout (`Layout` in `streamdeck_flutter`)
 
@@ -151,7 +153,8 @@ dart run build_runner build --delete-conflicting-outputs
 
 - **Two-package split**: `streamdeck_client` is strictly the Stream Deck protocol — connection, events, commands, and raw action/device state — pure Dart with no Flutter dependency (usable in CLI tools, servers, non-Flutter plugins). Everything derived or for rendering lives in `streamdeck_flutter`: the manifest models, `Layout` geometry, and `buildGrid` (the device grid with empty-slot placeholders, computed from the client's `actions` + `devices`).
 - **Tile-based rendering**: Full frame captured once, sliced per action context. Only changed tiles sent (FNV hash comparison) to minimize WebSocket traffic.
-- **Pixel ratio**: Always captures at 2.0x for Retina Stream Deck displays. Tile slicing multiplies logical rects by 2.0 for pixel-space cropping.
+- **Pixel ratio**: Captures each action's boundary at the device's reported `devicePixelRatio` (`ConnectionInfo.info.devicePixelRatio`), not a fixed value. The Stream Deck + reports `1.0`, so capturing above that only inflates the payload with no visible gain (the panel can't display beyond native res). `Raster.pixelRatio` carries this.
+- **Tile encoding**: Tiles are encoded as JPEG (`Raster.jpegQuality`, default 85) via `package:image`, reusing the raw RGBA already read for change-detection (no second GPU readback). JPEG is ~3–4× smaller than PNG for the gradient-heavy UI and the panel is opaque so the dropped alpha doesn't matter. `Raster.mimeType` is passed to `setImage`/`setFeedback`.
 - **Headless**: macOS window is always hidden. The app exists only to render offscreen and push frames.
 - **Action context tracking**: `willAppear`/`willDisappear` events maintain a map of active action contexts with their controller type and grid position. Tile regions are rebuilt when contexts change.
 - **Input mapping**: Key press coordinates map to the center of the corresponding key tile. Touch taps use `tapPos` relative to the encoder strip. Dial rotation maps to `PointerScrollEvent`.

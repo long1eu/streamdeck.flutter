@@ -4,6 +4,7 @@ import 'package:long1eu/src/counter/counter_action.dart';
 import 'package:long1eu/src/desk/desk_height.dart';
 import 'package:long1eu/src/taper/dose.dart';
 import 'package:long1eu/src/taper/history.dart';
+import 'package:long1eu/src/quality/quality_test.dart';
 import 'package:long1eu/src/taper/info.dart';
 import 'package:long1eu/src/taper/provider.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
@@ -50,6 +51,14 @@ class Plugin extends StatelessWidget {
               icon: 'res/images/counter',
               states: const [ManifestState(image: 'res/images/counter')],
               build: (context) => const CounterAction(),
+            ),
+            ManifestAction(
+              id: 'quality-test',
+              name: 'Quality Test',
+              tooltip: 'Renders gradient/text/bars to judge image encoding on the panel.',
+              icon: 'res/images/icon',
+              states: const [ManifestState(image: 'res/images/icon-1')],
+              build: (context) => const QualityTestAction(),
             ),
             ManifestAction.keypad(
               id: 'taper-info',
