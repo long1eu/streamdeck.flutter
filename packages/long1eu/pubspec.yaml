@@ -1,0 +1,36 @@
+name: long1eu
+description: "A personal Elgato Stream Deck + plugin built with Flutter."
+publish_to: 'none'
+version: 1.0.0+1
+
+resolution: workspace
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  freezed_annotation:
+  http:
+  json_annotation:
+  logging:
+  path:
+  rxdart:
+  streamdeck_flutter: any
+  streamdeck_client: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  freezed: ^3.2.5
+  json_serializable: ^6.13.0
+  build_runner: ^2.12.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - res/images/
+    - res/ui/

@@ -13,7 +13,7 @@ Flutter macOS App (WS Client / Plugin)
     ├── streamdeck_client      → mostly pure Dart: connects, registers, sends commands
     ├── streamdeck_flutter     → Flutter: offscreen render, tile slicing, gesture injection
     ├── streamdeck_flutter/example/  → demo plugin with 4 actions
-    └── long1eu/               → personal plugin (counter, taper, desk) — not in the workspace
+    └── long1eu/               → personal plugin (counter, taper, desk)
 ```
 
 ## Monorepo Structure
@@ -96,10 +96,10 @@ packages/
 ```
 streamdeck_flutter → streamdeck_client          (workspace path dependency)
 example/           → streamdeck_flutter          (workspace member)
-long1eu/           → streamdeck_flutter + client (dependency_overrides paths; NOT a workspace member)
+long1eu/           → streamdeck_flutter + client (workspace member)
 ```
 
-The root `pubspec.yaml` is a Dart workspace (`streamdeck_workspace`) managed with melos. Its members are `streamdeck_client`, `streamdeck_flutter`, and `streamdeck_flutter/example`. `long1eu` resolves the two packages via `dependency_overrides` path entries instead.
+The root `pubspec.yaml` is a Dart workspace (`streamdeck_workspace`) managed with melos. All four packages — `streamdeck_client`, `streamdeck_flutter`, `streamdeck_flutter/example`, and `long1eu` — are members, sharing one lockfile and resolving each other locally (members depend on siblings with `any`, no path/overrides). `melos run analyze`/`test` cover them all.
 
 ## Stream Deck Protocol
 
