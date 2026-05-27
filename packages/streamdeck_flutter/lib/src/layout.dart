@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:streamdeck_client/src/connection.dart';
+import 'package:streamdeck_client/streamdeck_client.dart';
 
 /// Physical layout for a Stream Deck device.
 ///

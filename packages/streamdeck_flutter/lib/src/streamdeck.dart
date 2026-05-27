@@ -11,6 +11,8 @@ import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
 import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/grid.dart';
+import 'package:streamdeck_flutter/src/layout.dart';
 import 'package:streamdeck_flutter/src/manifest.dart';
 import 'package:streamdeck_flutter/src/raster.dart';
 import 'package:streamdeck_flutter/src/task.dart';
@@ -259,8 +261,8 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
         child: StreamBuilder(
           stream: Rx.combineLatest2(
             _client.devices,
-            _client.grid,
-            (Map<String, DeviceData> d, Map<String, List<ActionInfo>> g) => (d, g),
+            _client.actions,
+            (Map<String, DeviceData> d, Map<String, ActionInfo> a) => (d, buildGrid(a, d)),
           ),
           initialData: (const <String, DeviceData>{}, const <String, List<ActionInfo>>{}),
           builder: (context, snapshot) {

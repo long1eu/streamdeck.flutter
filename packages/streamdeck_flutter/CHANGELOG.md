@@ -6,6 +6,8 @@
 ### Added
 - `ManifestAction.build` — the `WidgetBuilder` that renders the action (excluded from JSON).
 - Manifest models (`Manifest`, `ManifestAction`, …) moved here from `streamdeck_client` and are re-exported from the package barrel.
+- `Layout` moved here from `streamdeck_client` (render geometry is a rendering concern) and is re-exported.
+- `buildGrid(actions, devices)` — builds the per-device grid with empty-slot placeholders, moved here from the client's `grid` getter.
 
 ## 0.3.1
 
