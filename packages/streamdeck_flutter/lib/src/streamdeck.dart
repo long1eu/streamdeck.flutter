@@ -94,6 +94,12 @@ class StreamDeckPlugin extends StatefulWidget {
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   static const _sizeChannel = MethodChannel('com.example.flutter/streamdeck.size');
+
+  /// Height of the hidden macOS window. It only needs to bound the offscreen
+  /// render; tiles are captured per-action rather than from the window
+  /// surface, so a fixed height is enough while the width tracks the layout.
+  static const _windowHeight = 600;
+
   late final _raster = Raster(maxFps: widget.maxFps);
   late final Map<String, ManifestAction> _actionsById = {
     for (final action in widget.manifest.actions) action.id: action,
@@ -287,7 +293,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
 
             if (maxWidth > 0) {
               final w = maxWidth.toInt();
-              final h = 600.toInt();
+              const h = _windowHeight;
               if (w != _lastWidth || h != _lastHeight) {
                 _lastWidth = w;
                 _lastHeight = h;
