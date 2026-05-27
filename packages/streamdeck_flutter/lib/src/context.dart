@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
+import 'package:streamdeck_flutter/src/layout.dart';
 import 'package:streamdeck_flutter/src/raster.dart';
 
 class StreamDeck extends InheritedWidget {

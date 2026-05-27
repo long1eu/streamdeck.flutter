@@ -25,7 +25,6 @@ packages/
       client.dart              # WebSocket client, reconnection, scoped API
       connection.dart          # ConnectionInfo, Connection state (freezed)
       protocol.dart            # Typed event/command models (freezed)
-      layout.dart              # Layout — per-device grid/key/encoder geometry
 
   streamdeck_flutter/          # Flutter — offscreen rendering framework
     lib/src/                   # flat layout, exported via lib/streamdeck_flutter.dart
@@ -35,7 +34,9 @@ packages/
       context.dart             # StreamDeck InheritedWidget (context access)
       dial.dart                # Dial — positions encoder touchscreen strip
       fps.dart                 # FPS counter overlay (debug only)
+      grid.dart                # buildGrid — device grid with empty-slot placeholders
       keypad.dart              # Keypad — positions key in grid
+      layout.dart              # Layout — per-device grid/key/encoder geometry
       logging.dart             # Plugin logging setup
       manifest.dart            # Manifest models for manifest.json generation (freezed); ManifestAction.build renders the action
       raster.dart              # Raster — RepaintBoundary capture, change detection
@@ -109,11 +110,11 @@ The SD app launches the plugin with CLI args: `-port`, `-pluginUUID`, `-register
 - **Inbound events**: `willAppear`, `willDisappear`, `keyDown`, `keyUp`, `touchTap`, `dialRotate`, `dialDown`, `dialUp`, `didReceiveSettings`
 - **Outbound commands**: `setImage` (base64 PNG for keys), `setFeedback` (base64 PNG for encoder touchscreen via `canvas` key), `setTitle`, `setFeedbackLayout`, `setSettings`, `showAlert`, `showOk`, `setState`
 
-## Layout (`Layout` in `layout.dart`)
+## Layout (`Layout` in `streamdeck_flutter`)
 
-`Layout` is a per-device model, not a fixed constant set. Get one with `Layout.forDevice(DeviceType)` or `Layout.fromDevice(DeviceData)` (uses the connected device's reported grid size). Fields: `cols`, `rows`, `key` (Size), `margin` (EdgeInsets, default 16), `borderRadius`, `touch` (Size), `encoders` (count). `width`/`height` are computed (keys laid out with margins; encoder strip added below when `encoders > 0`).
+`Layout` is a per-device model, not a fixed constant set. Get one with `Layout.forDevice(DeviceType)` or `Layout.fromDevice(DeviceData)` (uses the connected device's reported grid size). Fields: `cols`, `rows`, `keyWidth`/`keyHeight`, `margin`, `cornerRadius`, `touchWidth`/`touchHeight`, `encoders`. `width`/`height` are computed (keys laid out with margins; encoder strip added below when `encoders > 0`).
 
-`Layout` is pure Dart (logical-pixel numbers: `keyWidth`/`keyHeight`, `touchWidth`/`touchHeight`, `margin`, `cornerRadius`) with no Flutter/`dart:ui` dependency, so the client stays usable outside Flutter. The rendering layer maps these onto `Size`/`EdgeInsets`/`BorderRadius`.
+`Layout` lives in `streamdeck_flutter` (it's a rendering concern, not protocol). It's plain Dart numbers — `keyWidth`/`keyHeight`, `touchWidth`/`touchHeight`, `margin`, `cornerRadius` — which the rendering layer maps onto `Size`/`EdgeInsets`/`BorderRadius`. The device's grid size (cols/rows) comes from the protocol (`DeviceData.size` via registration/`willAppear`), so the client needs no geometry.
 
 Stream Deck + (`Layout.sdPlus()`): 4×2 keys at 118×118, `margin` = 16, `touch` = 200×100, `encoders` = 4.
 
@@ -148,7 +149,7 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## Key Design Decisions
 
-- **Two-package split**: `streamdeck_client` is pure Dart with no Flutter dependency (usable in CLI tools, servers, non-Flutter plugins); `streamdeck_flutter` adds the rendering layer and the manifest models (the manifest is only consumed by the plugin layer). `Layout` lives in the client as plain numbers; the rendering layer maps them onto Flutter geometry types.
+- **Two-package split**: `streamdeck_client` is strictly the Stream Deck protocol — connection, events, commands, and raw action/device state — pure Dart with no Flutter dependency (usable in CLI tools, servers, non-Flutter plugins). Everything derived or for rendering lives in `streamdeck_flutter`: the manifest models, `Layout` geometry, and `buildGrid` (the device grid with empty-slot placeholders, computed from the client's `actions` + `devices`).
 - **Tile-based rendering**: Full frame captured once, sliced per action context. Only changed tiles sent (FNV hash comparison) to minimize WebSocket traffic.
 - **Pixel ratio**: Always captures at 2.0x for Retina Stream Deck displays. Tile slicing multiplies logical rects by 2.0 for pixel-space cropping.
 - **Headless**: macOS window is always hidden. The app exists only to render offscreen and push frames.

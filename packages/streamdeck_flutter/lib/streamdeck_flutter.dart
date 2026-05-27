@@ -6,6 +6,7 @@ export 'src/context.dart';
 export 'src/dial.dart';
 export 'src/fps.dart';
 export 'src/keypad.dart';
+export 'src/layout.dart';
 export 'src/logging.dart';
 export 'src/manifest.dart';
 export 'src/raster.dart';

@@ -2,7 +2,10 @@
 
 ### Breaking
 - Remove the manifest models (`Manifest`, `ManifestAction`, `ManifestState`, `ManifestEncoder`, `ControllerType`, etc.). They moved to `streamdeck_flutter`, where the plugin layer is their only consumer.
-- `Layout` is now pure Dart with no Flutter dependency. `key`/`touch` (`Size`), `margin` (`EdgeInsets`), and `borderRadius` are replaced by plain numbers: `keyWidth`/`keyHeight`, `touchWidth`/`touchHeight`, `margin` (double), and `cornerRadius`.
+- Remove `Layout` (and `Layout.forDevice`/`fromDevice`/`sdPlus`). Device render geometry is a rendering concern and moved to `streamdeck_flutter`; device grid size is available from `DeviceData.size`.
+- Remove `grid` / `gridValue` (the device grid with empty-slot placeholders). It moved to `streamdeck_flutter` as `buildGrid(actions, devices)`. The client now exposes only raw `actions` and `devices`.
+
+The client is now strictly the Stream Deck protocol — connection, events, commands, and raw action/device state — with no Flutter dependency.
 
 ## 0.3.1
 
