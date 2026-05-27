@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:image/image.dart' as img;
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
+import 'package:streamdeck_flutter/src/jpeg_worker.dart';
 import 'package:streamdeck_flutter/src/task.dart';
 import 'package:streamdeck_flutter/src/timing.dart';
 
@@ -29,9 +29,8 @@ class Raster {
   /// MIME type of the bytes produced for each tile.
   String get mimeType => 'image/jpeg';
 
-  /// Reused across tiles — building a [img.JpegEncoder] recomputes the
-  /// quantization/Huffman tables, which is wasteful to do per encode.
-  late final img.JpegEncoder _jpeg = img.JpegEncoder(quality: jpegQuality);
+  /// Encodes tiles off the UI isolate so JPEG work doesn't block rendering.
+  late final JpegWorker _worker = JpegWorker(jpegQuality);
 
   final _tasks = <String, RenderTask>{};
   final _tasksSubject = PublishSubject<RenderTask>();
@@ -98,6 +97,7 @@ class Raster {
   void dispose() {
     stop();
     _disposed = true;
+    _worker.dispose();
     _tasksSubject.close();
   }
 
@@ -191,8 +191,12 @@ class Raster {
     image.dispose();
 
     sw.reset();
-    final asUint8List = _encodeJpeg(rawBytes, width, height);
+    final asUint8List = await _worker.encode(rawBytes, width, height);
     final png$ = sw.elapsedMicroseconds;
+
+    if (asUint8List == null) {
+      return null;
+    }
 
     if (!_disposed) {
       _tasks.update(frame.action.context, (frame) => frame.copyWith(bytes: asUint8List));
@@ -224,18 +228,6 @@ class Raster {
       hash = (hash * fnvPrime) & 0xFFFFFFFF;
     }
     return hash;
-  }
-
-  /// Encodes RGBA pixels to a JPEG via the reused [_jpeg] encoder.
-  Uint8List _encodeJpeg(Uint8List rgba, int width, int height) {
-    final image = img.Image.fromBytes(
-      width: width,
-      height: height,
-      bytes: rgba.buffer,
-      numChannels: 4,
-      order: img.ChannelOrder.rgba,
-    );
-    return _jpeg.encode(image);
   }
 
   static RenderRepaintBoundary? _findBoundary(GlobalKey key) {

@@ -11,6 +11,7 @@
 
 ### Changed
 - Tiles are captured at the device's reported `devicePixelRatio` (`Raster.pixelRatio`) instead of a hardcoded `2.0`, and encoded as JPEG (`Raster.jpegQuality`, default 85) via `package:image` reusing the change-detection RGBA. Together ~14× smaller payloads on Stream Deck + (which reports `1.0`). `Raster.mimeType` is sent to `setImage`/`setFeedback`.
+- JPEG encoding runs on a long-lived background isolate (`JpegWorker`) — only changed tiles are sent across (`TransferableTypedData`) — keeping the DCT/quantization work off the UI/render isolate.
 
 ## 0.3.1
 
