@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:macos_window_utils/window_manipulator.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 import 'package:streamdeck_flutter_example/logger.dart';
 import 'package:streamdeck_flutter_example/widgets/animation_key.dart';
@@ -21,13 +20,11 @@ const _defaultColors = [
   Color(0xFFD81B60),
 ];
 
-Future<void> main(List<String> args) async {
+void main(List<String> args) {
   HeadlessBinding.ensureInitialized();
   initLogging();
 
-  await WindowManipulator.initialize(enableWindowDelegate: true);
-
-  runApp(ExampleApp(connection: ConnectionInfo.fromArgs(args)));
+  runHeadless(ExampleApp(connection: ConnectionInfo.fromArgs(args)));
 }
 
 class ExampleApp extends StatelessWidget {
