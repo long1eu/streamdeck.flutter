@@ -60,8 +60,7 @@ sealed class Summary with _$Summary {
 
   const Summary._();
 
-  factory Summary.fromJson(Map<String, dynamic> json) =>
-      _$SummaryFromJson(json);
+  factory Summary.fromJson(Map<String, dynamic> json) => _$SummaryFromJson(json);
 
   Summary get mg => convert(.mg);
 
@@ -81,30 +80,17 @@ sealed class Summary with _$Summary {
     };
     // Then convert from mg to the target unit.
     return switch (target) {
-      .mg => copyWith(
-        today: baseTodayMg,
-        remaining: baseRemainingMg,
-        unit: target,
-      ),
-      .ml => copyWith(
-        today: baseTodayMg / c,
-        remaining: baseRemainingMg / c,
-        unit: target,
-      ),
+      .mg => copyWith(today: baseTodayMg, remaining: baseRemainingMg, unit: target),
+      .ml => copyWith(today: baseTodayMg / c, remaining: baseRemainingMg / c, unit: target),
     };
   }
 }
 
 @freezed
 sealed class RouteSummary with _$RouteSummary {
-  const factory RouteSummary({
-    required Route route,
-    required num today,
-    required Unit unit,
-  }) = _RouteSummary;
+  const factory RouteSummary({required Route route, required num today, required Unit unit}) = _RouteSummary;
 
-  factory RouteSummary.fromJson(Map<String, dynamic> json) =>
-      _$RouteSummaryFromJson(json);
+  factory RouteSummary.fromJson(Map<String, dynamic> json) => _$RouteSummaryFromJson(json);
 }
 
 @freezed
@@ -116,8 +102,7 @@ sealed class LogRequest with _$LogRequest {
     @Default(Route.iv) Route route,
   }) = _LogRequest;
 
-  factory LogRequest.fromJson(Map<String, dynamic> json) =>
-      _$LogRequestFromJson(json);
+  factory LogRequest.fromJson(Map<String, dynamic> json) => _$LogRequestFromJson(json);
 }
 
 @freezed
@@ -130,6 +115,5 @@ sealed class HistoryEntry with _$HistoryEntry {
     @Default(Route.iv) Route route,
   }) = _HistoryEntry;
 
-  factory HistoryEntry.fromJson(Map<String, dynamic> json) =>
-      _$HistoryEntryFromJson(json);
+  factory HistoryEntry.fromJson(Map<String, dynamic> json) => _$HistoryEntryFromJson(json);
 }

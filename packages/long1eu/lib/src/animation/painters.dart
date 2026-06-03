@@ -109,10 +109,7 @@ class BarsPainter extends CustomPainter {
     for (var i = 0; i < count; i++) {
       final h = (0.2 + 0.8 * (0.5 + 0.5 * math.sin(_twoPi(t) + i * 0.7))) * size.height * 0.9;
       final x = gap + i * 2 * gap;
-      final rect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(x, size.height - h, w, h),
-        const Radius.circular(2),
-      );
+      final rect = RRect.fromRectAndRadius(Rect.fromLTWH(x, size.height - h, w, h), const Radius.circular(2));
       canvas.drawRRect(rect, Paint()..color = Color.lerp(_c3, _c1, i / count)!);
     }
   }
@@ -247,8 +244,9 @@ class RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 10
         ..strokeCap = StrokeCap.round
-        ..shader = const SweepGradient(colors: [_c1, _c2, _c3, _c1])
-            .createShader(Rect.fromCircle(center: center, radius: radius)),
+        ..shader = const SweepGradient(
+          colors: [_c1, _c2, _c3, _c1],
+        ).createShader(Rect.fromCircle(center: center, radius: radius)),
     );
 
     final tip = center + Offset(math.cos(start + sweep), math.sin(start + sweep)) * radius;

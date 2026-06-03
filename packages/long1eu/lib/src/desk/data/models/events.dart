@@ -16,6 +16,5 @@ sealed class StateChanged with _$StateChanged implements Event {
 
   const StateChanged._();
 
-  factory StateChanged.fromJson(Map<String, dynamic> json) =>
-      _$StateChangedFromJson(json);
+  factory StateChanged.fromJson(Map<String, dynamic> json) => _$StateChangedFromJson(json);
 }

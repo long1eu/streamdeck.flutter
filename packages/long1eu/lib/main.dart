@@ -34,8 +34,7 @@ class Plugin extends StatelessWidget {
           uuid: _uuid,
           name: 'long1eu',
           author: 'Razvan Lung',
-          description:
-              'A Stream Deck plugin built with Flutter with personal actions.',
+          description: 'A Stream Deck plugin built with Flutter with personal actions.',
           icon: 'res/images/plugin_icon',
           version: '0.0.1.0',
           sdkVersion: 2,
@@ -56,8 +55,7 @@ class Plugin extends StatelessWidget {
             ManifestAction(
               id: 'quality-test',
               name: 'Quality Test',
-              tooltip:
-                  'Renders gradient/text/bars to judge image encoding on the panel.',
+              tooltip: 'Renders gradient/text/bars to judge image encoding on the panel.',
               icon: 'res/images/icon',
               states: const [ManifestState(image: 'res/images/icon-1')],
               build: (context) => const QualityTestAction(),
@@ -88,11 +86,7 @@ class Plugin extends StatelessWidget {
               states: const [ManifestState(image: 'res/images/icon-1')],
               propertyInspectorPath: 'res/ui/taper_dose.html',
               encoder: const ManifestEncoder(
-                triggerDescription: ManifestTriggerDescription(
-                  rotate: 'Set dose',
-                  push: 'Log dose',
-                  touch: 'Log dose',
-                ),
+                triggerDescription: ManifestTriggerDescription(rotate: 'Set dose', push: 'Log dose', touch: 'Log dose'),
               ),
               build: (context) => const TaperDoseAction(),
             ),
@@ -103,18 +97,14 @@ class Plugin extends StatelessWidget {
               icon: 'res/images/icon',
               states: const [ManifestState(image: 'res/images/icon-1')],
               encoder: const ManifestEncoder(
-                triggerDescription: ManifestTriggerDescription(
-                  rotate: 'Scroll',
-                  touch: 'Refresh',
-                ),
+                triggerDescription: ManifestTriggerDescription(rotate: 'Scroll', touch: 'Refresh'),
               ),
               build: (context) => const TaperHistoryAction(),
             ),
             ManifestAction(
               id: 'desk-height',
               name: 'Desk - Height',
-              tooltip:
-                  'Shows current desk height. Rotate to set, press to move, tap to sit/stand.',
+              tooltip: 'Shows current desk height. Rotate to set, press to move, tap to sit/stand.',
               icon: 'res/images/icon',
               states: const [ManifestState(image: 'res/images/icon-1')],
               encoder: const ManifestEncoder(

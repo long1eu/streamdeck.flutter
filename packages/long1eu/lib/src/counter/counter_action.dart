@@ -81,23 +81,14 @@ class _CounterActionState extends State<CounterAction> with StreamDeckMixin {
           return Container(
             color: Colors.black,
             child: Center(
-              child: Text(
-                '$_count',
-                style: TextStyle(
-                  color: _state == 0 ? Colors.green : Colors.yellow,
-                  fontSize: 32,
-                ),
-              ),
+              child: Text('$_count', style: TextStyle(color: _state == 0 ? Colors.green : Colors.yellow, fontSize: 32)),
             ),
           );
         } else {
           return Container(
             color: _state == 0 ? Colors.green : Colors.yellow,
             child: Center(
-              child: Text(
-                '$_count',
-                style: TextStyle(color: Colors.black87, fontSize: 32),
-              ),
+              child: Text('$_count', style: TextStyle(color: Colors.black87, fontSize: 32)),
             ),
           );
         }

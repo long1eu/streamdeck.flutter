@@ -209,7 +209,11 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     // to loud but have a look later
     // _logPlugin.finest('Sending [${frame.action.payload.controller?.name}] frame for context ${frame.action.context}');
     if (event.action.payload.controller == .keypad) {
-      _client.setImage(context: event.action.context, data: Uint8List.fromList(event.bytes), mimeType: _raster.mimeType);
+      _client.setImage(
+        context: event.action.context,
+        data: Uint8List.fromList(event.bytes),
+        mimeType: _raster.mimeType,
+      );
     } else {
       _client.setFeedback(
         context: event.action.context,

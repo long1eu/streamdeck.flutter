@@ -44,11 +44,7 @@ class Gauge extends StatelessWidget {
           curve: Curves.easeOutCubic,
           builder: (context, animatedRatio, child) {
             return CustomPaint(
-              painter: _GaugePainter(
-                ratio: animatedRatio,
-                color: arcColor,
-                strokeWidth: strokeWidth,
-              ),
+              painter: _GaugePainter(ratio: animatedRatio, color: arcColor, strokeWidth: strokeWidth),
               child: child,
             );
           },
@@ -61,11 +57,7 @@ class Gauge extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     '${_formatValue(value)} $unit\n${summary.source.label}',
-                    style: TextStyle(
-                      color: arcColor,
-                      fontSize: fontSize,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(color: arcColor, fontSize: fontSize, fontWeight: FontWeight.w700),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -81,19 +73,13 @@ class Gauge extends StatelessWidget {
 String _formatValue(double value) {
   if (value >= 1000) {
     final k = value / 1000;
-    return k == k.truncateToDouble()
-        ? '${k.toInt()}k'
-        : '${k.toStringAsFixed(1)}k';
+    return k == k.truncateToDouble() ? '${k.toInt()}k' : '${k.toStringAsFixed(1)}k';
   }
   return '${value.toInt()}';
 }
 
 class _GaugePainter extends CustomPainter {
-  _GaugePainter({
-    required this.ratio,
-    required this.color,
-    required this.strokeWidth,
-  });
+  _GaugePainter({required this.ratio, required this.color, required this.strokeWidth});
 
   final double ratio;
   final Color color;

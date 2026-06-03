@@ -28,9 +28,7 @@ class TaperBackground extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [gc.withAlpha(30), gc.withAlpha(0)],
-                ),
+                gradient: RadialGradient(colors: [gc.withAlpha(30), gc.withAlpha(0)]),
               ),
             ),
           ),

@@ -19,22 +19,14 @@ class TaperApi {
     return Status.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
   }
 
-  Future<List<HistoryEntry>> getHistory({
-    int limit = 20,
-    int offset = 0,
-  }) async {
-    final response = await _client.get(
-      Uri.parse('$_baseUrl/history?limit=$limit&offset=$offset'),
-    );
+  Future<List<HistoryEntry>> getHistory({int limit = 20, int offset = 0}) async {
+    final response = await _client.get(Uri.parse('$_baseUrl/history?limit=$limit&offset=$offset'));
     if (response.statusCode != 200) {
       throw Exception('History failed: ${response.statusCode}');
     }
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     final entries = json['entries'] as List<dynamic>;
-    return entries
-        .cast<Map<String, dynamic>>()
-        .map(HistoryEntry.fromJson)
-        .toList();
+    return entries.cast<Map<String, dynamic>>().map(HistoryEntry.fromJson).toList();
   }
 
   Future<void> logDose(LogRequest request) async {

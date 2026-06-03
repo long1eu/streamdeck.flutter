@@ -3,11 +3,7 @@ import 'package:long1eu/src/desk/data/models/desk_settings.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 class DeskDisplayNow extends StatelessWidget {
-  const DeskDisplayNow({
-    super.key,
-    required this.settings,
-    required this.color,
-  });
+  const DeskDisplayNow({super.key, required this.settings, required this.color});
 
   final DeskSettings settings;
   final Color color;
@@ -36,15 +32,9 @@ class DeskDisplayNow extends StatelessWidget {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            '${settings.height!.toStringAsFixed(0)} cm',
-            style: TextStyle(color: color, fontSize: 28),
-          ),
+          Text('${settings.height!.toStringAsFixed(0)} cm', style: TextStyle(color: color, fontSize: 28)),
           const SizedBox(height: 2),
-          const Text(
-            'rotate to adjust',
-            style: TextStyle(color: Colors.white54, fontSize: 14),
-          ),
+          const Text('rotate to adjust', style: TextStyle(color: Colors.white54, fontSize: 14)),
         ],
       );
     }
