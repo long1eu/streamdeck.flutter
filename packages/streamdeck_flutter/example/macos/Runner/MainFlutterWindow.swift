@@ -13,18 +13,8 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
 
-    // Keep the window "visible" to the rendering pipeline (orderOut
-    // kills it) but invisible to the user. alphaValue=0 makes it
-    // transparent, and the offscreen position is a fallback.
-    // LSUIElement=true in Info.plist hides from Dock and Cmd+Tab.
-    self.contentMinSize = NSSize(width: 800, height: 400)
-    self.isOpaque = false
-    self.alphaValue = 1
-    self.setFrameOrigin(NSPoint(x: 0, y: 0))
-  }
-
-  // Prevent macOS from constraining the window back on-screen.
-  override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
-    return frameRect
+    // Headless: the plugin renders to a detached tree (runHeadless), so this
+    // window is never used. Nothing resizes or re-orders it, so orderOut sticks.
+    self.orderOut(nil)
   }
 }
