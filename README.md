@@ -1,19 +1,19 @@
 # Stream Deck Flutter
 
-A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI offscreen, slices frames into key-sized tiles and touchscreen strips, and pushes them as base64 PNG via the Stream Deck WebSocket protocol. Input events from the Stream Deck are injected back into Flutter's gesture system.
+A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI headless (no on-screen window), captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 JPEG via the Stream Deck WebSocket protocol. Input events from the Stream Deck arrive as a typed event stream, surfaced through `StreamDeckAction` callbacks.
 
 **Platform:** macOS only. The Flutter plugin runs as a headless macOS app — no other platforms are supported.
 
 **macOS App Sandbox must be disabled** (or the network client entitlement added). The plugin connects to the Stream Deck app via a local WebSocket. See the [streamdeck_flutter README](packages/streamdeck_flutter/README.md#requirements) for details.
 
-Target device: **Stream Deck +** (4x2 keys at 144x144px @2x, 4 encoder slots with 200x100px touchscreen strips at 400x200px @2x).
+Target device: **Stream Deck +** (4x2 keys at 118px logical, 4 encoder slots with 200x100px logical touchscreen strips). Tiles are captured at the device's reported pixel ratio (the Stream Deck + reports `1.0`).
 
 ## Packages
 
 | Package | Description |
 |---------|-------------|
-| [`streamdeck_client`](packages/streamdeck_client/) | Pure Dart client for the Stream Deck WebSocket protocol. Handles connection, reconnection, typed events, commands, manifest models, and device layout constants. No Flutter dependency. |
-| [`streamdeck_flutter`](packages/streamdeck_flutter/) | Flutter framework for building SD plugins. Offscreen rendering, tile slicing with change detection, gesture injection, and CLI tooling for build/scaffold/docs. |
+| [`streamdeck_client`](packages/streamdeck_client/) | Pure Dart client for the Stream Deck WebSocket protocol. Handles connection, reconnection, typed events, commands, and raw action/device state. No Flutter dependency. |
+| [`streamdeck_flutter`](packages/streamdeck_flutter/) | Flutter framework for building SD plugins. Headless rendering, per-action tile capture with change detection and JPEG encoding, manifest and layout models, and CLI tooling for build/run. |
 
 ```
 streamdeck_flutter → streamdeck_client (path dependency)
@@ -25,8 +25,8 @@ streamdeck_flutter → streamdeck_client (path dependency)
 Stream Deck App (WS Server)
     ↕ WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
-    ├── streamdeck_client      → connects, registers, sends commands
-    ├── streamdeck_flutter     → offscreen render, tile slicing, gesture injection
+    ├── streamdeck_client      → connects, registers, sends commands, events
+    ├── streamdeck_flutter     → headless render, per-action tile capture, JPEG encode
     └── example/               → demo plugin with 4 actions
 ```
 
@@ -36,7 +36,7 @@ Flutter macOS App (WS Client / Plugin)
 
 ```yaml
 dependencies:
-  streamdeck_flutter: ^0.3.0
+  streamdeck_flutter: ^0.4.0
 ```
 
 ### 2. Create your plugin
@@ -50,7 +50,7 @@ const _uuid = 'com.example.my-plugin';
 
 void main(List<String> args) {
   HeadlessBinding.ensureInitialized();
-  runApp(MyPlugin(connection: ConnectionInfo.fromArgs(args)));
+  runHeadless(MyPlugin(connection: ConnectionInfo.fromArgs(args)));
 }
 
 class MyPlugin extends StatelessWidget {
@@ -62,13 +62,6 @@ class MyPlugin extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamDeckPlugin(
       connection: connection,
-      actionBuilder: (context) {
-        final action = StreamDeck.actionOf(context)!;
-        return switch (action.action) {
-          '$_uuid.counter' => const CounterAction(),
-          _ => const Placeholder(),
-        };
-      },
       manifest: Manifest(
         uuid: _uuid,
         name: 'My Plugin',
@@ -84,6 +77,7 @@ class MyPlugin extends StatelessWidget {
             tooltip: 'A simple tap counter.',
             icon: 'assets/imgs/action-icon',
             states: const [ManifestState(image: 'assets/imgs/action-icon')],
+            build: (context) => const CounterAction(),
           ),
         ],
         os: const [ManifestOS(platform: 'mac', minimumVersion: '10.15')],
@@ -152,9 +146,6 @@ flutter pub run streamdeck_flutter run -i com.example.my-plugin
 
 # Unlink before building (clean install)
 flutter pub run streamdeck_flutter run -i com.example.my-plugin -u
-
-# Generate README from manifest
-flutter pub run streamdeck_flutter:docs
 ```
 
 ## Development
@@ -188,9 +179,9 @@ The [`example/`](packages/streamdeck_flutter/example/) directory contains a demo
 
 1. The Stream Deck app launches the plugin with CLI args (`-port`, `-pluginUUID`, `-registerEvent`, `-info`).
 2. `streamdeck_client` connects via WebSocket and registers with the SD app.
-3. `streamdeck_flutter` runs a headless macOS window (always hidden) and renders your action widgets offscreen at 2.0x pixel ratio.
-4. The raster service captures the full frame, slices it into per-action tiles (keys at 144x144px, encoder strips at 200x100px), and sends only changed tiles (FNV hash comparison) as base64 PNG over the WebSocket.
-5. SD input events (`keyDown`, `dialRotate`, `touchTap`, etc.) are translated into Flutter pointer/scroll events and injected into the gesture system, so your widgets respond naturally.
+3. `streamdeck_flutter` mounts your plugin in a detached render tree via `runHeadless` (no on-screen window) and renders at the device's reported pixel ratio.
+4. The raster service captures each action's `RepaintBoundary` independently, sends only changed tiles (FNV hash comparison) as base64 JPEG over the WebSocket, and encodes the JPEG on a background isolate.
+5. SD input events (`keyDown`, `dialRotate`, `touchTap`, etc.) arrive on the typed event stream (`client.eventsFor`) and are surfaced as `StreamDeckAction` callbacks (`onKeyDown`, `onDialRotate`, …).
 
 ## License
 
