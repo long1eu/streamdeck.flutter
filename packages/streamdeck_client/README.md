@@ -1,6 +1,6 @@
 # streamdeck_client
 
-Pure Dart client for the Elgato Stream Deck WebSocket protocol. Handles connection, reconnection, event parsing, manifest models, and device layout constants.
+Pure Dart client for the Elgato Stream Deck WebSocket protocol. Handles connection, reconnection, event parsing, and raw action/device state. No Flutter dependency. (Manifest models and device layout live in [`streamdeck_flutter`](../streamdeck_flutter/), since they're rendering concerns.)
 
 ## Usage
 
@@ -132,6 +132,4 @@ client.events.listen((event) {
 - **WebSocket client** with automatic reconnection (exponential backoff, configurable max attempts).
 - **Full protocol coverage**: all received events (`keyDown`, `dialRotate`, `touchTap`, `willAppear`, etc.) and sent commands (`setImage`, `setFeedback`, `setSettings`, etc.).
 - **Typed event models** using freezed — `toString`, `==`, `hashCode`, `copyWith`, `fromJson`/`toJson`.
-- **Manifest models** for generating `manifest.json` from Dart code.
-- **Device layouts** with key sizes, gaps, margins, and encoder dimensions for all Stream Deck models.
 - **Scoped client** — `client.scoped('context-id')` returns a lightweight wrapper that auto-fills the action context on all send methods.

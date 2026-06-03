@@ -1,8 +1,9 @@
 # streamdeck_flutter
 
-A Flutter framework for building Elgato Stream Deck plugins. Renders Flutter UI offscreen, slices frames into key-sized
-tiles and touchscreen strips, and pushes them as base64 PNG via the Stream Deck WebSocket protocol. Input events from
-the Stream Deck are injected back into Flutter's gesture system.
+A Flutter framework for building Elgato Stream Deck plugins. Renders Flutter UI headless (no on-screen window),
+captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 JPEG via the Stream
+Deck WebSocket protocol. Input events from the Stream Deck arrive as a typed event stream, surfaced through
+`StreamDeckAction` callbacks.
 
 **Platform:** macOS only.
 
@@ -29,7 +30,7 @@ Or add the network client entitlement:
 
 ```yaml
 dependencies:
-  streamdeck_flutter: ^0.3.0
+  streamdeck_flutter: ^0.4.0
 ```
 
 ### 2. Create your plugin
@@ -43,7 +44,7 @@ const _uuid = 'com.example.my-plugin';
 
 void main(List<String> args) {
   HeadlessBinding.ensureInitialized();
-  runApp(MyPlugin(connection: ConnectionInfo.fromArgs(args)));
+  runHeadless(MyPlugin(connection: ConnectionInfo.fromArgs(args)));
 }
 
 class MyPlugin extends StatelessWidget {
@@ -55,13 +56,6 @@ class MyPlugin extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamDeckPlugin(
       connection: connection,
-      actionBuilder: (context) {
-        final action = StreamDeck.actionOf(context)!;
-        return switch (action.action) {
-          '$_uuid.counter' => const CounterAction(),
-          _ => const Placeholder(),
-        };
-      },
       manifest: Manifest(
         uuid: _uuid,
         name: 'My Plugin',
@@ -77,6 +71,7 @@ class MyPlugin extends StatelessWidget {
             tooltip: 'A simple tap counter.',
             icon: 'assets/imgs/action-icon',
             states: const [ManifestState(image: 'assets/imgs/action-icon')],
+            build: (context) => const CounterAction(),
           ),
         ],
         os: const [ManifestOS(platform: 'mac', minimumVersion: '10.15')],
@@ -89,8 +84,9 @@ class MyPlugin extends StatelessWidget {
 
 ### 3. Create an action widget
 
-The `actionBuilder` receives a `BuildContext` with the action info available via `StreamDeck.actionOf(context)`.
-Use `StreamDeckAction` to wrap your UI — it handles routing to `Keypad` or `Dial` based on the controller type.
+Each `ManifestAction.build` is the `WidgetBuilder` for that action — the Stream Deck event for an action context is
+dispatched to its `build`. Inside, the action info is available via `StreamDeck.actionOf(context)`. Use
+`StreamDeckAction` to wrap your UI — it handles routing to `Keypad` or `Dial` based on the controller type.
 
 ```dart
 class CounterAction extends StatefulWidget {
@@ -229,14 +225,16 @@ flutter pub run streamdeck_flutter run -i com.example.my-plugin -u
 Stream Deck App (WS Server)
     |  WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
-    |-- StreamDeckPlugin      -> top-level widget, manifest, action routing
+    |-- StreamDeckPlugin      -> top-level widget, manifest, per-action build dispatch
     |-- Client                -> connects, registers, sends setImage/setFeedback
-    |-- Raster                -> captures UI via CaptureBoundary, change detection
-    '-- StreamDeckAction      -> maps SD events to Flutter callbacks
+    |-- Raster                -> captures each RepaintBoundary, change detection, JPEG encode
+    '-- StreamDeckAction      -> maps the SD event stream to Flutter callbacks
 ```
 
-The app runs headless (hidden macOS window). Full frames are captured per action context, and only changed tiles are
-sent (FNV hash comparison) to minimize WebSocket traffic. Always captures at 2.0x for Retina Stream Deck displays.
+`runHeadless` mounts the plugin in a detached render tree (its own `RenderView`/`PipelineOwner`) flushed every frame,
+so the macOS window is never shown. Each action's `RepaintBoundary` is captured independently at the device's reported
+pixel ratio (the Stream Deck + reports `1.0`). Only changed tiles are sent (FNV hash comparison) to minimize WebSocket
+traffic, and JPEG encoding runs on a background isolate to keep the heavy work off the render thread.
 
 The `manifest.json` is generated automatically by the plugin on startup from the `Manifest` Dart object. Action UUIDs
 use short IDs (e.g. `'counter'`) that are auto-prefixed with the plugin UUID (e.g. `com.example.my-plugin.counter`).

@@ -62,21 +62,21 @@ A minimal tap counter demonstrating basic key and dial interaction.
 ## Build
 
 ```bash
-# Build and install (profile mode with DevTools)
-flutter pub run streamdeck_flutter:build
+# Build and install (debug)
+flutter pub run streamdeck_flutter build -i com.example.flutter
 
-# Build for release (no DevTools, smaller binary)
-flutter pub run streamdeck_flutter:build -m release
+# Build for release (smaller binary)
+flutter pub run streamdeck_flutter build -i com.example.flutter -m release
 
-# Generate this README from manifest
-flutter pub run streamdeck_flutter:docs
+# Build, link, restart, and attach for hot reload
+flutter pub run streamdeck_flutter run -i com.example.flutter
 ```
 
 ## Project Structure
 
 ```
 lib/
-  main.dart                          # Plugin entry point, manifest, action routing
+  main.dart                          # Plugin entry (runHeadless): manifest + per-action builders
   logger.dart                        # Logging setup
   widgets/
     tapper.dart                      # Tapper action (REST polling, dose logging)
