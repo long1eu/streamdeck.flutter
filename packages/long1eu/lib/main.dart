@@ -4,7 +4,9 @@ import 'package:long1eu/src/counter/counter_action.dart';
 import 'package:long1eu/src/desk/desk_height.dart';
 import 'package:long1eu/src/taper/dose.dart';
 import 'package:long1eu/src/taper/history.dart';
+import 'package:long1eu/src/animation/animated_action.dart';
 import 'package:long1eu/src/animation/animation_test.dart';
+import 'package:long1eu/src/animation/painters.dart';
 import 'package:long1eu/src/quality/quality_test.dart';
 import 'package:long1eu/src/taper/info.dart';
 import 'package:long1eu/src/taper/provider.dart';
@@ -12,6 +14,23 @@ import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 const _binary = 'long1eu';
 const _uuid = 'eu.long1.streamdeck.flutter';
+
+typedef _Anim = ({
+  String id,
+  String name,
+  CustomPainter Function(double t) painter,
+});
+
+const List<_Anim> _animations = [
+  (id: 'anim-wave', name: 'Wave', painter: WavePainter.new),
+  (id: 'anim-pulse', name: 'Pulse', painter: PulsePainter.new),
+  (id: 'anim-orbit', name: 'Orbit', painter: OrbitPainter.new),
+  (id: 'anim-bars', name: 'Bars', painter: BarsPainter.new),
+  (id: 'anim-spiral', name: 'Spiral', painter: SpiralPainter.new),
+  (id: 'anim-bounce', name: 'Bounce', painter: BouncePainter.new),
+  (id: 'anim-starburst', name: 'Starburst', painter: StarburstPainter.new),
+  (id: 'anim-comet', name: 'Comet', painter: CometPainter.new),
+];
 
 void main(List<String> args) {
   Logger.root.level = Level.ALL;
@@ -56,7 +75,8 @@ class Plugin extends StatelessWidget {
             ManifestAction(
               id: 'quality-test',
               name: 'Quality Test',
-              tooltip: 'Renders gradient/text/bars to judge image encoding on the panel.',
+              tooltip:
+                  'Renders gradient/text/bars to judge image encoding on the panel.',
               icon: 'res/images/icon',
               states: const [ManifestState(image: 'res/images/icon-1')],
               build: (context) => const QualityTestAction(),
@@ -64,11 +84,21 @@ class Plugin extends StatelessWidget {
             ManifestAction(
               id: AnimationTestAction.actionId,
               name: 'Animation Test',
-              tooltip: 'Continuously animating ring — verifies headless animation.',
+              tooltip:
+                  'Continuously animating ring — verifies headless animation.',
               icon: 'res/images/icon',
               states: const [ManifestState(image: 'res/images/icon-1')],
               build: (context) => const AnimationTestAction(),
             ),
+            for (final anim in _animations)
+              ManifestAction(
+                id: anim.id,
+                name: anim.name,
+                tooltip: '${anim.name} — animated, works on keys and dials.',
+                icon: 'res/images/icon',
+                states: const [ManifestState(image: 'res/images/icon-1')],
+                build: (context) => AnimatedAction(painter: anim.painter),
+              ),
             ManifestAction.keypad(
               id: 'taper-info',
               name: 'Taper - Info',
