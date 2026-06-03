@@ -52,11 +52,6 @@ dynamic _cleanManifest(dynamic value) {
 }
 
 class StreamDeckPlugin extends StatefulWidget {
-  /// When true the plugin renders to a detached tree (`runHeadless`) and the
-  /// host window is unused, so the window-resize requests are suppressed —
-  /// otherwise `setContentSize` re-shows the hidden window.
-  static bool headless = false;
-
   StreamDeckPlugin({
     super.key,
     required this.connection,
@@ -100,13 +95,6 @@ class StreamDeckPlugin extends StatefulWidget {
 }
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
-  static const _sizeChannel = MethodChannel('com.example.flutter/streamdeck.size');
-
-  /// Height of the hidden macOS window. It only needs to bound the offscreen
-  /// render; tiles are captured per-action rather than from the window
-  /// surface, so a fixed height is enough while the width tracks the layout.
-  static const _windowHeight = 600;
-
   late final _raster = Raster(maxFps: widget.maxFps, pixelRatio: widget.connection.info.devicePixelRatio);
   late final Map<String, ManifestAction> _actionsById = {
     for (final action in widget.manifest.actions) action.id: action,
@@ -121,8 +109,6 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   StreamSubscription<Connection>? _connectionSub;
 
   bool _disposed = false;
-  int _lastWidth = 0;
-  int _lastHeight = 0;
 
   @override
   void initState() {
@@ -278,41 +264,21 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
             final (devices, grid) = snapshot.data!;
 
             final sections = <Widget>[];
-            double maxWidth = 0;
-
             for (final entry in grid.entries) {
-              final actions = entry.value;
               final device = devices[entry.key]!;
               final layout = _layoutFor(device);
               if (layout == null) continue;
-
-              if (layout.width > maxWidth) {
-                maxWidth = layout.width;
-              }
 
               sections.add(
                 StreamDeckDeviceWidget(
                   device: device,
                   layout: layout,
-                  actions: actions,
+                  actions: entry.value,
                   raster: _raster,
                   client: _client,
                   actionsById: _actionsById,
                 ),
               );
-            }
-
-            if (!StreamDeckPlugin.headless && maxWidth > 0) {
-              final w = maxWidth.toInt();
-              const h = _windowHeight;
-              if (w != _lastWidth || h != _lastHeight) {
-                _lastWidth = w;
-                _lastHeight = h;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  _logPlugin.info('Requesting window resize: ${w}x$h');
-                  _sizeChannel.invokeMethod<void>('resize', {'width': w, 'height': h});
-                });
-              }
             }
 
             return Wrap(children: sections);

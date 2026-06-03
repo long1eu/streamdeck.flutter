@@ -2,7 +2,6 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:streamdeck_flutter/src/streamdeck.dart';
 
 /// Mounts [app] in a detached render tree and renders it fully headless — no
 /// on-screen window or [FlutterView] composition required. The Stream Deck
@@ -15,7 +14,6 @@ import 'package:streamdeck_flutter/src/streamdeck.dart';
 /// lookups used for per-tile capture resolve), but to its own [PipelineOwner]
 /// and [RenderView] which are flushed on every frame the binding pumps.
 void runHeadless(Widget app, {Size canvas = const Size(3200, 3200)}) {
-  StreamDeckPlugin.headless = true;
   final binding = WidgetsFlutterBinding.ensureInitialized();
   final view = ui.PlatformDispatcher.instance.implicitView;
   if (view == null) {

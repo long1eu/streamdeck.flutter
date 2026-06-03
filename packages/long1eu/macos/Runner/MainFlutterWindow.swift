@@ -14,8 +14,7 @@ class MainFlutterWindow: NSWindow {
     super.awakeFromNib()
 
     // Headless: the plugin renders to a detached tree (runHeadless), so this
-    // window is never used. The Dart side suppresses window resizes in
-    // headless mode, so nothing re-orders it front and orderOut sticks.
+    // window is never used. Nothing resizes or re-orders it, so orderOut sticks.
     self.orderOut(nil)
   }
 
