@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Eight size-aware animation painters. Each takes a looping phase `t` in
+/// Nine size-aware animation painters. Each takes a looping phase `t` in
 /// `[0,1)` and adapts to its canvas, so the same action renders well on both
 /// square keys (118²) and the wide encoder strip (200×100).
 
@@ -220,4 +220,51 @@ class CometPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CometPainter old) => old.t != t;
+}
+
+/// Sweeping ring with an orbiting dot and a percentage readout. Doubles as a
+/// headless-animation diagnostic: the tile changes every frame, so it produces
+/// constant sends.
+class RingPainter extends CustomPainter {
+  RingPainter(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _fill(canvas, size);
+
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide * 0.36;
+    const sweep = math.pi * 1.4;
+    final start = _twoPi(t);
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      start,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round
+        ..shader = const SweepGradient(colors: [_c1, _c2, _c3, _c1])
+            .createShader(Rect.fromCircle(center: center, radius: radius)),
+    );
+
+    final tip = center + Offset(math.cos(start + sweep), math.sin(start + sweep)) * radius;
+    canvas.drawCircle(tip, 7, Paint()..color = Colors.white);
+
+    final pct = (t * 100).toStringAsFixed(0).padLeft(2, '0');
+    final tp = TextPainter(
+      text: TextSpan(
+        text: pct,
+        style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, center - tp.size.center(Offset.zero));
+  }
+
+  @override
+  bool shouldRepaint(RingPainter old) => old.t != t;
 }

@@ -76,12 +76,11 @@ packages/
 
   long1eu/                     # Personal plugin (UUID eu.long1.streamdeck.flutter)
     lib/
-      main.dart                # Plugin entry (runHeadless): ~15 actions, maxFps 16
+      main.dart                # Plugin entry (runHeadless): ~7 actions, maxFps 16
       src/                     # one folder per category; action file(s) at the folder root,
         animation/             #   with data/ (models, clients) and widgets/ beneath
-          animated_action.dart #   AnimatedAction base (controller + repaint each frame)
-          painters.dart        #   8 size-aware painters (wave, pulse, orbit, bars, …)
-          animation_test.dart  #   AnimationTestAction — animated ring diagnostic
+          animation_action.dart#   AnimationAction — one tile, painter+speed chosen in the PI (res/ui/animation.html)
+          painters.dart        #   9 size-aware painters (wave, pulse, orbit, bars, …, ring)
         counter/
           counter_action.dart  # CounterAction — simple tap counter
         quality/
