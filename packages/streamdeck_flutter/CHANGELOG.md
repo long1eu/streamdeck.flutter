@@ -5,13 +5,13 @@
 
 ### Added
 - `runHeadless(widget)` — renders the plugin in a detached render tree with no on-screen window. The host window is `orderOut`'d; tiles are captured from the detached tree.
-
-### Removed
-- The `streamdeck.size` window-resize channel (Dart `MethodChannel` + native `handleResize`). The window is never shown, so there is nothing to resize.
-- `ManifestAction.build` — the `WidgetBuilder` that renders the action (excluded from JSON).
+- `ManifestAction.build` — the `WidgetBuilder` that renders the action (excluded from JSON), so `Manifest.actions` drives both `manifest.json` and event dispatch.
 - Manifest models (`Manifest`, `ManifestAction`, …) moved here from `streamdeck_client` and are re-exported from the package barrel.
 - `Layout` moved here from `streamdeck_client` (render geometry is a rendering concern) and is re-exported.
 - `buildGrid(actions, devices)` — builds the per-device grid with empty-slot placeholders, moved here from the client's `grid` getter.
+
+### Removed
+- The `streamdeck.size` window-resize channel (Dart `MethodChannel` + native `handleResize`). The window is never shown, so there is nothing to resize.
 
 ### Changed
 - Tiles are captured at the device's reported `devicePixelRatio` (`Raster.pixelRatio`) instead of a hardcoded `2.0`, and encoded as JPEG (`Raster.jpegQuality`, default 85) via `package:image` reusing the change-detection RGBA. Together ~14× smaller payloads on Stream Deck + (which reports `1.0`). `Raster.mimeType` is sent to `setImage`/`setFeedback`.
