@@ -4,6 +4,7 @@ import 'package:long1eu/src/counter/counter_action.dart';
 import 'package:long1eu/src/desk/desk_height.dart';
 import 'package:long1eu/src/taper/dose.dart';
 import 'package:long1eu/src/taper/history.dart';
+import 'package:long1eu/src/animation/animation_test.dart';
 import 'package:long1eu/src/quality/quality_test.dart';
 import 'package:long1eu/src/taper/info.dart';
 import 'package:long1eu/src/taper/provider.dart';
@@ -15,7 +16,7 @@ const _uuid = 'eu.long1.streamdeck.flutter';
 void main(List<String> args) {
   Logger.root.level = Level.ALL;
   HeadlessBinding.ensureInitialized();
-  runApp(Plugin(connection: ConnectionInfo.fromArgs(args)));
+  runHeadless(Plugin(connection: ConnectionInfo.fromArgs(args)));
 }
 
 class Plugin extends StatelessWidget {
@@ -59,6 +60,14 @@ class Plugin extends StatelessWidget {
               icon: 'res/images/icon',
               states: const [ManifestState(image: 'res/images/icon-1')],
               build: (context) => const QualityTestAction(),
+            ),
+            ManifestAction(
+              id: AnimationTestAction.actionId,
+              name: 'Animation Test',
+              tooltip: 'Continuously animating ring — verifies headless animation.',
+              icon: 'res/images/icon',
+              states: const [ManifestState(image: 'res/images/icon-1')],
+              build: (context) => const AnimationTestAction(),
             ),
             ManifestAction.keypad(
               id: 'taper-info',

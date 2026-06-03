@@ -5,6 +5,7 @@ export 'src/binding.dart';
 export 'src/context.dart';
 export 'src/dial.dart';
 export 'src/fps.dart';
+export 'src/headless.dart';
 export 'src/keypad.dart';
 export 'src/layout.dart';
 export 'src/logging.dart';

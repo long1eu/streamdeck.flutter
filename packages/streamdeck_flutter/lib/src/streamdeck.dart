@@ -52,6 +52,11 @@ dynamic _cleanManifest(dynamic value) {
 }
 
 class StreamDeckPlugin extends StatefulWidget {
+  /// When true the plugin renders to a detached tree (`runHeadless`) and the
+  /// host window is unused, so the window-resize requests are suppressed —
+  /// otherwise `setContentSize` re-shows the hidden window.
+  static bool headless = false;
+
   StreamDeckPlugin({
     super.key,
     required this.connection,
@@ -297,7 +302,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
               );
             }
 
-            if (maxWidth > 0) {
+            if (!StreamDeckPlugin.headless && maxWidth > 0) {
               final w = maxWidth.toInt();
               const h = _windowHeight;
               if (w != _lastWidth || h != _lastHeight) {

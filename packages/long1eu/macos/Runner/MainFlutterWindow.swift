@@ -13,12 +13,10 @@ class MainFlutterWindow: NSWindow {
 
     super.awakeFromNib()
 
-    self.contentMinSize = NSSize(width: 800, height: 480)
-    self.isOpaque = true
-    self.alphaValue = 1.0
-    self.setFrameOrigin(NSPoint(x: 100, y: 100))
-    self.makeKeyAndOrderFront(nil)
-    NSApp.activate(ignoringOtherApps: true)
+    // Headless: the plugin renders to a detached tree (runHeadless), so this
+    // window is never used. The Dart side suppresses window resizes in
+    // headless mode, so nothing re-orders it front and orderOut sticks.
+    self.orderOut(nil)
   }
 
   override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
