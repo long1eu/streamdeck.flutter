@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # pub.dev OIDC automated publishing (no PUB_TOKEN needed)
 
 jobs:
   publish:
@@ -20,7 +21,6 @@ jobs:
           channel: stable
           flutter-version: 3.41.6
       - run: flutter pub get
-      - run: dart pub global activate melos
 
       - name: Determine package from tag
         id: package
@@ -33,6 +33,4 @@ jobs:
       - name: Publish
         run: |
           cd packages/${{ steps.package.outputs.name }}
-          dart pub publish --force
-        env:
-          PUB_TOKEN: ${{ secrets.PUB_TOKEN }}
+          flutter pub publish --force
