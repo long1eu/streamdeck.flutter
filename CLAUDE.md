@@ -1,6 +1,6 @@
 # Stream Deck Flutter Monorepo
 
-A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI offscreen, slices frames into key-sized tiles and touchscreen strips, and pushes them as base64 JPEG via the Stream Deck WebSocket protocol. Input events from the Stream Deck are injected back into Flutter's gesture system.
+A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI headless (no on-screen window), captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 JPEG via the Stream Deck WebSocket protocol. Actions receive input (key/dial/touch) as typed events from the protocol stream (`client.eventsFor`), surfaced through `StreamDeckAction` callbacks.
 
 Target device: **Stream Deck +** (4×2 keys at 118px logical / 236px @2x, 4 encoder slots with 200×100px logical touchscreen strips / 400×200px @2x). Other Stream Deck devices are described in `Layout.forDevice`.
 
@@ -10,10 +10,10 @@ Target device: **Stream Deck +** (4×2 keys at 118px logical / 236px @2x, 4 enco
 Stream Deck App (WS Server)
     ↕ WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
-    ├── streamdeck_client      → mostly pure Dart: connects, registers, sends commands
-    ├── streamdeck_flutter     → Flutter: offscreen render, tile slicing, gesture injection
+    ├── streamdeck_client      → pure Dart: connects, registers, sends commands, events
+    ├── streamdeck_flutter     → Flutter: headless render, tile slicing, JPEG encode
     ├── streamdeck_flutter/example/  → demo plugin with 4 actions
-    └── long1eu/               → personal plugin (counter, taper, desk)
+    └── long1eu/               → personal plugin (counter, taper, desk, animations)
 ```
 
 ## Monorepo Structure
@@ -26,7 +26,7 @@ packages/
       connection.dart          # ConnectionInfo, Connection state (freezed)
       protocol.dart            # Typed event/command models (freezed)
 
-  streamdeck_flutter/          # Flutter — offscreen rendering framework
+  streamdeck_flutter/          # Flutter — headless rendering framework
     lib/src/                   # flat layout, exported via lib/streamdeck_flutter.dart
       action.dart              # StreamDeckAction — dispatches SD events to callbacks
       binding.dart             # HeadlessBinding for hidden macOS windows
@@ -35,12 +35,14 @@ packages/
       dial.dart                # Dial — positions encoder touchscreen strip
       fps.dart                 # FPS counter overlay (debug only)
       grid.dart                # buildGrid — device grid with empty-slot placeholders
+      headless.dart            # runHeadless — detached render tree, no on-screen window
+      jpeg_worker.dart         # JpegWorker — background isolate that JPEG-encodes tiles
       keypad.dart              # Keypad — positions key in grid
       layout.dart              # Layout — per-device grid/key/encoder geometry
       logging.dart             # Plugin logging setup
       manifest.dart            # Manifest models for manifest.json generation (freezed); ManifestAction.build renders the action
-      raster.dart              # Raster — RepaintBoundary capture, change detection
-      registration.dart        # Action registration mixin + gesture injection
+      raster.dart              # Raster — capture, FNV change detection, dispatch to JpegWorker
+      registration.dart        # Action registration (CaptureBoundary ↔ Raster); gesture injection (unused headless)
       streamdeck.dart          # StreamDeckPlugin top-level widget + StreamDeck access
       task.dart                # RenderTask model (freezed)
       timing.dart              # Frame timing / fps models (freezed)
@@ -60,7 +62,7 @@ packages/
       helpers.dart             # Test harness utilities
     example/                   # Demo plugin (Flutter macOS app, workspace member)
       lib/
-        main.dart              # Plugin entry: manifest + 4 actions
+        main.dart              # Plugin entry (runHeadless): manifest + 4 actions
         widgets/
           tapper.dart          # REST polling, dose logging (+ tapper_settings.dart)
           animation_key.dart   # animation styles, dial speed control
@@ -74,9 +76,13 @@ packages/
 
   long1eu/                     # Personal plugin (UUID eu.long1.streamdeck.flutter)
     lib/
-      main.dart                # Plugin entry: 6 actions, maxFps 16
+      main.dart                # Plugin entry (runHeadless): ~15 actions, maxFps 16
       src/                     # one folder per category; action file(s) at the folder root,
-        counter/               #   with data/ (models, clients) and widgets/ beneath
+        animation/             #   with data/ (models, clients) and widgets/ beneath
+          animated_action.dart #   AnimatedAction base (controller + repaint each frame)
+          painters.dart        #   8 size-aware painters (wave, pulse, orbit, bars, …)
+          animation_test.dart  #   AnimationTestAction — animated ring diagnostic
+        counter/
           counter_action.dart  # CounterAction — simple tap counter
         quality/
           quality_test.dart    # QualityTestAction — diagnostic for image encoding quality
@@ -152,12 +158,12 @@ dart run build_runner build --delete-conflicting-outputs
 ## Key Design Decisions
 
 - **Two-package split**: `streamdeck_client` is strictly the Stream Deck protocol — connection, events, commands, and raw action/device state — pure Dart with no Flutter dependency (usable in CLI tools, servers, non-Flutter plugins). Everything derived or for rendering lives in `streamdeck_flutter`: the manifest models, `Layout` geometry, and `buildGrid` (the device grid with empty-slot placeholders, computed from the client's `actions` + `devices`).
-- **Tile-based rendering**: Full frame captured once, sliced per action context. Only changed tiles sent (FNV hash comparison) to minimize WebSocket traffic.
+- **Tile-based rendering**: Each action's `RepaintBoundary` is captured independently (`toImage` at the tile's exact size), located via `GlobalKey`. Only changed tiles are sent (FNV hash comparison) to minimize WebSocket traffic.
 - **Pixel ratio**: Captures each action's boundary at the device's reported `devicePixelRatio` (`ConnectionInfo.info.devicePixelRatio`), not a fixed value. The Stream Deck + reports `1.0`, so capturing above that only inflates the payload with no visible gain (the panel can't display beyond native res). `Raster.pixelRatio` carries this.
 - **Tile encoding**: The UI isolate captures (`toImage`), reads back RGBA (`toByteData`), and hashes for change detection (`Raster.hashBytes`, folds 4 bytes/step). Only *changed* tiles are sent to a long-lived background isolate (`JpegWorker`, `lib/src/jpeg_worker.dart`) that JPEG-encodes them (`Raster.jpegQuality`, default 85) via `package:image` — keeping the heavy DCT/quantization off the render thread. RGBA crosses via `TransferableTypedData`; unchanged tiles never touch the isolate. JPEG is ~3–4× smaller than PNG for the gradient-heavy UI, and the panel is opaque so the dropped alpha doesn't matter. `Raster.mimeType` is passed to `setImage`/`setFeedback`.
 - **Headless**: `runHeadless(widget)` (in `headless.dart`) mounts the plugin in a *detached* render tree — its own `RenderView`/`PipelineOwner` (sized to a fixed `canvas`, default 3200²) attached to the binding's `BuildOwner` so `GlobalKey` per-tile capture still resolves — flushed every frame. Tiles are captured from this detached tree, so the macOS window is never used: the Runner `orderOut`s it and nothing resizes/re-orders it. Both `long1eu` and `example` use `runHeadless`. The only native channel left is `streamdeck.tick` (a GCD timer that pumps frames on the hidden window, where Dart timers are throttled); the `streamdeck.size` resize channel was removed with the window.
 - **Action context tracking**: `willAppear`/`willDisappear` events maintain a map of active action contexts with their controller type and grid position. Tile regions are rebuilt when contexts change.
-- **Input mapping**: Key press coordinates map to the center of the corresponding key tile. Touch taps use `tapPos` relative to the encoder strip. Dial rotation maps to `PointerScrollEvent`.
+- **Input**: `StreamDeckAction` subscribes to the typed event stream (`client.eventsFor(context)`) and surfaces `onKeyDown`/`onKeyUp`/`onDialRotate`/`onDialDown`/`onDialUp`/`onTouchTap`/`onSettings` callbacks. (The older gesture-injection path in `registration.dart` — synthesizing pointer events into the widget tree — is bypassed under headless rendering, since the detached tree isn't in the binding's hit-test pipeline.)
 - **Manifest from code**: `StreamDeckPlugin` takes a single `Manifest`. Each `ManifestAction.build` is the `WidgetBuilder` that renders it (excluded from JSON), so `Manifest.actions` is the one source for both the serialized `manifest.json` and the event→widget dispatch. At startup the running plugin generates the full `manifest.json` from the `Manifest`; the `build` command only writes a minimal *bootstrap* manifest on first install so the SD app can launch the plugin, then the plugin overwrites it and the SD app restarts on the change. Action UUIDs use short IDs auto-prefixed with the plugin UUID; dispatch matches `ActionInfo.id` (the short id) against `ManifestAction.id`.
 
 ## SD Plugin Bundle
