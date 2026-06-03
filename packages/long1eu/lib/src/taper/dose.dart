@@ -43,9 +43,7 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
         final now = DateTime.now();
         double multiplier = 1.0;
         if (_lastRotateTime != null) {
-          final ms = now
-              .difference(_lastRotateTime!)
-              .inMilliseconds;
+          final ms = now.difference(_lastRotateTime!).inMilliseconds;
           if (ms < 200) {
             multiplier = (1.0 + (200 - ms) / 25.0).clamp(1.0, 8.0);
           }
@@ -93,8 +91,7 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
           setState(() {
             _route = Route.values[nextIndex];
           });
-          client.setSettings(
-              settings: {'dose': _doseInMg, 'route': _route.name});
+          client.setSettings(settings: {'dose': _doseInMg, 'route': _route.name});
           _sendStatusToPI();
           _scheduleReset();
         } else if (_mode == _DisplayMode.daily) {
@@ -119,10 +116,7 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
         }
         final rawRoute = payload.settings['route'];
         if (rawRoute is String) {
-          final matched = Route.values.firstWhere(
-                (r) => r.name == rawRoute,
-            orElse: () => Route.oral,
-          );
+          final matched = Route.values.firstWhere((r) => r.name == rawRoute, orElse: () => Route.oral);
           setState(() {
             _route = matched;
           });
@@ -186,8 +180,7 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
     setState(() => _mode = _DisplayMode.posting);
     final rounded = double.parse(dose.toStringAsFixed(1));
     try {
-      await TaperProvider.logDose(
-          context, LogRequest(value: rounded, unit: _unit, route: _route));
+      await TaperProvider.logDose(context, LogRequest(value: rounded, unit: _unit, route: _route));
 
       final elapsed = DateTime.now().difference(startTime);
       const minDuration = Duration(milliseconds: 600);
@@ -252,8 +245,7 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
             color: color,
           );
         } else {
-          child =
-              DisplayDaily(summary: status.total, route: _route, color: color);
+          child = DisplayDaily(summary: status.total, route: _route, color: color);
         }
 
         return TaperBackground(glowColor: color, child: child);

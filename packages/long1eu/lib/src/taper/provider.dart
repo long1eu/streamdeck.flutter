@@ -15,9 +15,7 @@ class TaperProvider extends StatefulWidget {
   final Widget child;
 
   static Status? statusOf(BuildContext context) {
-    return context
-        .dependOnInheritedWidgetOfExactType<_TaperInherited>()
-        ?.status;
+    return context.dependOnInheritedWidgetOfExactType<_TaperInherited>()?.status;
   }
 
   static TaperApi apiOf(BuildContext context) {
@@ -54,8 +52,7 @@ class _TaperProviderState extends State<TaperProvider> {
     try {
       final status = await _api.getStatus();
       if (mounted) {
-        final changed =
-            this.status?.copyWith(timestamp: status.timestamp) != status;
+        final changed = this.status?.copyWith(timestamp: status.timestamp) != status;
         if (changed) {
           _log.info('Status changed: ${jsonEncode(status.toJson())}');
           setState(() => this.status = status);
@@ -67,9 +64,7 @@ class _TaperProviderState extends State<TaperProvider> {
   }
 
   Future<void> log(LogRequest request) async {
-    _log.info(
-      'Logging dose: ${request.value} ${request.unit.name} from ${request.source.name}',
-    );
+    _log.info('Logging dose: ${request.value} ${request.unit.name} from ${request.source.name}');
     try {
       await _api.logDose(request);
       _log.info('Dose logged, refreshing...');

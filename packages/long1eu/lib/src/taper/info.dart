@@ -15,8 +15,7 @@ class TaperInfoAction extends StatefulWidget {
   State<TaperInfoAction> createState() => _TaperInfoActionState();
 }
 
-class _TaperInfoActionState extends State<TaperInfoAction>
-    with StreamDeckMixin {
+class _TaperInfoActionState extends State<TaperInfoAction> with StreamDeckMixin {
   Source _source = Source.diluted;
   StreamSubscription<CommonReceivedEvent>? _sub;
 

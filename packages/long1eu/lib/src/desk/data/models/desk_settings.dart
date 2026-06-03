@@ -12,6 +12,5 @@ sealed class DeskSettings with _$DeskSettings {
     @Default(120) double standHeight,
   }) = _DeskSettings;
 
-  factory DeskSettings.fromJson(Map<String, dynamic> json) =>
-      _$DeskSettingsFromJson(json);
+  factory DeskSettings.fromJson(Map<String, dynamic> json) => _$DeskSettingsFromJson(json);
 }

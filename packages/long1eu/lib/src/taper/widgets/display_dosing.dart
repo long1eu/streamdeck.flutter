@@ -20,9 +20,7 @@ class DisplayDosing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unitLabel = unit.name
-        .split('.')
-        .last;
+    final unitLabel = unit.name.split('.').last;
     final doseText = unit == Unit.ml
         ? dose.toStringAsFixed(1)
         : dose.truncateToDouble() == dose
@@ -40,23 +38,13 @@ class DisplayDosing extends StatelessWidget {
             color: color,
             fontSize: 30,
             fontWeight: FontWeight.w800,
-            shadows: [
-              Shadow(
-                color: color.withAlpha(100),
-                blurRadius: 10,
-              ),
-            ],
+            shadows: [Shadow(color: color.withAlpha(100), blurRadius: 10)],
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(
-            color: Colors.white38,
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.5,
-          ),
+          style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.5),
         ),
       ],
     );

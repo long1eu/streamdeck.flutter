@@ -43,9 +43,7 @@ class HaosClient {
       _log.info('Connected to Home Assistant');
       _connection.add(HaosConnectionState.connected);
 
-      _incoming = _ws!
-          .map((raw) => jsonDecode(raw as String) as Map<String, dynamic>)
-          .asBroadcastStream();
+      _incoming = _ws!.map((raw) => jsonDecode(raw as String) as Map<String, dynamic>).asBroadcastStream();
       _incoming.listen(
         _onMessage,
         onError: (Object e) {
@@ -56,10 +54,7 @@ class HaosClient {
       );
 
       // Wait for auth + initial states before returning.
-      await _connection.firstWhere(
-        (s) =>
-            s == HaosConnectionState.ready || s == HaosConnectionState.failed,
-      );
+      await _connection.firstWhere((s) => s == HaosConnectionState.ready || s == HaosConnectionState.failed);
     } on Exception catch (e) {
       _log.warning('Connect failed: $e');
       _reconnect();
@@ -109,28 +104,17 @@ class HaosClient {
           _log.info('Loaded ${_states.length} entities');
           // Re-subscribe to event types from before reconnect.
           for (final eventType in _subscribedEventTypes) {
-            _send({
-              'id': _nextId(),
-              'type': 'subscribe_events',
-              'event_type': eventType,
-            });
+            _send({'id': _nextId(), 'type': 'subscribe_events', 'event_type': eventType});
           }
           _connection.add(HaosConnectionState.ready);
         }
     }
   }
 
-  Stream<StateChanged> subscribeEvents(
-    String eventType, {
-    required List<String> ids,
-  }) {
+  Stream<StateChanged> subscribeEvents(String eventType, {required List<String> ids}) {
     if (!_subscribedEventTypes.contains(eventType)) {
       _subscribedEventTypes.add(eventType);
-      _send({
-        'id': _nextId(),
-        'type': 'subscribe_events',
-        'event_type': eventType,
-      });
+      _send({'id': _nextId(), 'type': 'subscribe_events', 'event_type': eventType});
     }
     return _incoming
         .where((msg) => msg['type'] == 'event')
@@ -145,20 +129,10 @@ class HaosClient {
   }
 
   void setValue(String entityId, {required Object value}) {
-    callService(
-      domain: 'number',
-      service: 'set_value',
-      entityId: entityId,
-      data: {'value': value},
-    );
+    callService(domain: 'number', service: 'set_value', entityId: entityId, data: {'value': value});
   }
 
-  void callService({
-    required String domain,
-    required String service,
-    String? entityId,
-    Map<String, dynamic>? data,
-  }) {
+  void callService({required String domain, required String service, String? entityId, Map<String, dynamic>? data}) {
     _send({
       'id': _nextId(),
       'type': 'call_service',

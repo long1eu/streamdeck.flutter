@@ -69,7 +69,11 @@ void main() {
     });
 
     test('throws when an action has no build callback', () {
-      final noBuild = ManifestAction(id: 'x', name: 'x', states: const [ManifestState(image: 'x')]);
+      final noBuild = ManifestAction(
+        id: 'x',
+        name: 'x',
+        states: const [ManifestState(image: 'x')],
+      );
       expect(
         () => StreamDeckPlugin(connection: _connection(), manifest: _manifest([noBuild])),
         throwsA(isA<FlutterError>().having((e) => e.message, 'message', contains('missing a build callback'))),

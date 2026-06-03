@@ -27,12 +27,7 @@ class RouteBadge extends StatelessWidget {
       ),
       child: Text(
         route.label.toUpperCase(),
-        style: TextStyle(
-          color: routeColor,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.2,
-        ),
+        style: TextStyle(color: routeColor, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2),
       ),
     );
   }

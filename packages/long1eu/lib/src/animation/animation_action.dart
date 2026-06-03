@@ -6,11 +6,7 @@ import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 /// One selectable animation: a stable [id] (the value stored in settings), a
 /// human [name] (shown in the property inspector), and the [painter] factory.
-typedef AnimationOption = ({
-  String id,
-  String name,
-  CustomPainter Function(double t) painter,
-});
+typedef AnimationOption = ({String id, String name, CustomPainter Function(double t) painter});
 
 /// The full catalog the property inspector picks from. The first entry is the
 /// default when no `animation` setting is present.
@@ -40,10 +36,11 @@ class AnimationAction extends StatefulWidget {
   State<AnimationAction> createState() => _AnimationActionState();
 }
 
-class _AnimationActionState extends State<AnimationAction>
-    with SingleTickerProviderStateMixin, StreamDeckMixin {
-  late final AnimationController _controller =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: _baseDurationMs))..repeat();
+class _AnimationActionState extends State<AnimationAction> with SingleTickerProviderStateMixin, StreamDeckMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: _baseDurationMs),
+  )..repeat();
 
   AnimationOption _option = kAnimations.first;
   double _speed = 1.0;
@@ -66,10 +63,7 @@ class _AnimationActionState extends State<AnimationAction>
 
   void _applySettings(Map<String, dynamic> settings) {
     final id = settings['animation'];
-    final option = kAnimations.firstWhere(
-      (a) => a.id == id,
-      orElse: () => kAnimations.first,
-    );
+    final option = kAnimations.firstWhere((a) => a.id == id, orElse: () => kAnimations.first);
 
     final rawSpeed = settings['speed'];
     final speed = (rawSpeed is num ? rawSpeed.toDouble() : double.tryParse('$rawSpeed') ?? 1.0).clamp(0.25, 4.0);

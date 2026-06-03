@@ -19,7 +19,12 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: 3.41.6
       - run: flutter pub get
+      # Only long1eu gitignores its generated code; the other packages commit
+      # theirs. Generate it before analysis (its committed deps are present).
+      - working-directory: packages/long1eu
+        run: dart run build_runner build --delete-conflicting-outputs
       - run: dart pub global activate melos
       - run: melos run analyze --no-select
 
@@ -31,6 +36,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: 3.41.6
       - run: dart format --line-length 120 --set-exit-if-changed .
 
   test:
@@ -41,6 +47,10 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: 3.41.6
+      # streamdeck_flutter's macOS plugin is SwiftPM-only; SwiftPM is behind a
+      # flag in this Flutter version, so enable it before resolving plugins.
+      - run: flutter config --enable-swift-package-manager
       - run: flutter pub get
       - run: dart pub global activate melos
       - run: melos run test --no-select
@@ -53,6 +63,10 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: 3.41.6
+      # streamdeck_flutter's macOS plugin is SwiftPM-only; SwiftPM is behind a
+      # flag in this Flutter version, so enable it before resolving plugins.
+      - run: flutter config --enable-swift-package-manager
       - run: flutter pub get
       - working-directory: packages/streamdeck_flutter/example
         run: flutter build macos --release

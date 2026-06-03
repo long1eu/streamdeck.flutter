@@ -135,13 +135,7 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
                     color: color.withAlpha(15),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: color.withAlpha(50), width: 1.0),
-                    boxShadow: [
-                      BoxShadow(
-                        color: color.withAlpha(5),
-                        blurRadius: 6,
-                        spreadRadius: 1,
-                      ),
-                    ],
+                    boxShadow: [BoxShadow(color: color.withAlpha(5), blurRadius: 6, spreadRadius: 1)],
                   ),
                 ),
               ),
@@ -212,20 +206,12 @@ class _HistoryItem extends StatelessWidget {
             children: [
               Text(
                 amount,
-                style: TextStyle(
-                  color: sourceColor,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: TextStyle(color: sourceColor, fontSize: 20, fontWeight: FontWeight.w800),
               ),
               const SizedBox(width: 3),
               Text(
                 entry.unit.name,
-                style: TextStyle(
-                  color: sourceColor.withAlpha(180),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: sourceColor.withAlpha(180), fontSize: 11, fontWeight: FontWeight.w600),
               ),
             ],
           ),

@@ -33,8 +33,7 @@ class DeskHeightAction extends StatefulWidget {
   State<DeskHeightAction> createState() => _DeskHeightActionState();
 }
 
-class _DeskHeightActionState extends State<DeskHeightAction>
-    with StreamDeckMixin {
+class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixin {
   final CompositeSubscription _sub = CompositeSubscription();
 
   DeskSettings _settings = const DeskSettings();
@@ -113,9 +112,7 @@ class _DeskHeightActionState extends State<DeskHeightAction>
           });
         } else {
           setState(() {
-            _settings = _settings.copyWith(
-              target: (_settings.target + payload.ticks).clamp(67, 130),
-            );
+            _settings = _settings.copyWith(target: (_settings.target + payload.ticks).clamp(67, 130));
           });
         }
         _scheduleReset();
@@ -148,9 +145,7 @@ class _DeskHeightActionState extends State<DeskHeightAction>
     if (next != DeskDisplayMode.display) {
       _resetTimer = Timer(const Duration(seconds: 3), () {
         if (!mounted) return;
-        final targetH = next == DeskDisplayMode.sit
-            ? _settings.sitHeight
-            : _settings.standHeight;
+        final targetH = next == DeskDisplayMode.sit ? _settings.sitHeight : _settings.standHeight;
         ha.pressButton(next == DeskDisplayMode.stand ? standButton : sitButton);
         setState(() {
           _showSaved = _settings.target != targetH;
@@ -206,10 +201,7 @@ class _DeskHeightActionState extends State<DeskHeightAction>
   Widget _encoderUI(Color color) {
     final height = _settings.height;
     if (height == null) {
-      return const Text(
-        '--',
-        style: TextStyle(color: Colors.white38, fontSize: 28),
-      );
+      return const Text('--', style: TextStyle(color: Colors.white38, fontSize: 28));
     }
     if (_mode != DeskDisplayMode.display) {
       return DeskMode.encoder(mode: _mode, settings: _settings);
@@ -226,10 +218,7 @@ class _DeskHeightActionState extends State<DeskHeightAction>
   Widget _keypadUI(Color color) {
     final height = _settings.height;
     if (height == null) {
-      return const Text(
-        '--',
-        style: TextStyle(color: Colors.white38, fontSize: 36),
-      );
+      return const Text('--', style: TextStyle(color: Colors.white38, fontSize: 36));
     }
     if (_mode == DeskDisplayMode.sit || _mode == DeskDisplayMode.stand) {
       return DeskMode.keypad(mode: _mode, settings: _settings);
@@ -250,14 +239,10 @@ class _DeskHeightActionState extends State<DeskHeightAction>
     final color = Colors.teal;
     return StreamDeckAction(
       builder: (context) {
-        final isEncoder =
-            StreamDeck.actionOf(context)?.payload.controller ==
-            ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
         return ColoredBox(
           color: Colors.black,
-          child: Center(
-            child: isEncoder ? _encoderUI(color) : _keypadUI(color),
-          ),
+          child: Center(child: isEncoder ? _encoderUI(color) : _keypadUI(color)),
         );
       },
     );

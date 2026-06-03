@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 
 class TapperLoadingIndicator extends StatelessWidget {
-  const TapperLoadingIndicator({
-    super.key,
-    this.color,
-    this.size = 64,
-    this.strokeWidth = 8,
-  });
+  const TapperLoadingIndicator({super.key, this.color, this.size = 64, this.strokeWidth = 8});
 
   final double size;
   final double strokeWidth;
