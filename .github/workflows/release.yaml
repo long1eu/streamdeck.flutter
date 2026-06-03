@@ -101,7 +101,7 @@ jobs:
 
       - name: Bundle .sdPlugin
         working-directory: packages/streamdeck_flutter/example
-        run: flutter pub run streamdeck_flutter:build -m release --no-restart
+        run: flutter pub run streamdeck_flutter build -i com.example.flutter -m release --no-restart
 
       - name: Get version tag
         id: tag
