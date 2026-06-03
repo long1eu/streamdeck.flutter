@@ -3,8 +3,7 @@ name: Publish
 on:
   push:
     tags:
-      - 'streamdeck_client-v*'
-      - 'streamdeck_flutter-v*'
+      - 'v*'
 
 permissions:
   contents: read
@@ -22,15 +21,12 @@ jobs:
           flutter-version: 3.41.6
       - run: flutter pub get
 
-      - name: Determine package from tag
-        id: package
-        run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          PACKAGE="${TAG%-v*}"
-          echo "name=$PACKAGE" >> "$GITHUB_OUTPUT"
-          echo "Publishing $PACKAGE from tag $TAG"
+      # streamdeck_flutter depends on streamdeck_client ^0.4.0, so the client
+      # must be live on pub.dev before the framework is validated.
+      - name: Publish streamdeck_client
+        working-directory: packages/streamdeck_client
+        run: flutter pub publish --force
 
-      - name: Publish
-        run: |
-          cd packages/${{ steps.package.outputs.name }}
-          flutter pub publish --force
+      - name: Publish streamdeck_flutter
+        working-directory: packages/streamdeck_flutter
+        run: flutter pub publish --force
