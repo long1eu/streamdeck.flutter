@@ -108,6 +108,22 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
 
   bool _disposed = false;
 
+  /// Latest captured frame per action context, awaiting send. Keyed by context
+  /// so a new frame overwrites the previous one — under lag only the newest is
+  /// ever sent (coalesced), never a backlog of stale frames.
+  final Map<String, RenderTask> _pending = {};
+
+  /// Round-trip latency to the SD app (ms), measured by a periodic
+  /// getGlobalSettings ping. Rises when the pipe is backed up — whether the
+  /// device can't keep up or the OS is starving our process — since the ping
+  /// queues behind our setImage backlog and is timed in wall-clock.
+  double _rttMs = 0;
+
+  /// Above this RTT we treat the pipe as congested and hold frames (coalescing)
+  /// instead of sending, until latency recovers.
+  static const double _congestedRttMs = 20;
+  static const Duration _probeInterval = Duration(milliseconds: 250);
+
   @override
   void initState() {
     super.initState();
@@ -185,11 +201,16 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   }
 
   Future<void> _setup() async {
+    // Attach the frame consumer first; the connection handler is the single
+    // authority that starts/stops capture (on connected/disconnected), so we
+    // don't start it here and double up.
+    _frames = _raster.tasks.listen(_onFrame);
+    _rttProbeLoop();
+
     _logPlugin.info('Listen for Stream Deck connection changes');
     _connectionSub = _client.connection.listen(_onConnectionChanged);
 
     _logPlugin.info('Setting up StreamDeckPlugin...');
-
     try {
       await _client.connect();
     } on Exception catch (error, stackTrace) {
@@ -197,27 +218,52 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       return;
     }
     _logPlugin.info('Connected: ${_client.info.info}');
-    _frames = _raster.tasks.listen(_onFrame);
-    _logPlugin.info('Starting frame capture');
-
-    _raster.start();
   }
 
   void _onFrame(RenderTask event) {
-    // to loud but have a look later
-    // _logPlugin.finest('Sending [${frame.action.payload.controller?.name}] frame for context ${frame.action.context}');
-    if (event.action.payload.controller == .keypad) {
-      _client.setImage(
-        context: event.action.context,
-        data: Uint8List.fromList(event.bytes),
-        mimeType: _raster.mimeType,
-      );
-    } else {
-      _client.setFeedback(
-        context: event.action.context,
-        data: Uint8List.fromList(event.bytes),
-        mimeType: _raster.mimeType,
-      );
+    // Coalesce: keep only the latest frame per context. Flush now if the pipe
+    // is healthy; under lag, hold so newer frames overwrite this one.
+    _pending[event.action.context] = event;
+    if (_rttMs < _congestedRttMs) _flushPending();
+  }
+
+  void _flushPending() {
+    if (_pending.isEmpty || _rttMs >= _congestedRttMs) return;
+    final frames = _pending.values.toList();
+    _pending.clear();
+    for (final event in frames) {
+      if (event.action.payload.controller == .keypad) {
+        _client.setImage(
+          context: event.action.context,
+          data: Uint8List.fromList(event.bytes),
+          mimeType: _raster.mimeType,
+        );
+      } else {
+        _client.setFeedback(
+          context: event.action.context,
+          data: Uint8List.fromList(event.bytes),
+          mimeType: _raster.mimeType,
+        );
+      }
+    }
+  }
+
+  /// Periodically pings the SD app (getGlobalSettings round-trip) to track
+  /// latency, then flushes any coalesced frames once the pipe has recovered.
+  Future<void> _rttProbeLoop() async {
+    while (!_disposed) {
+      await Future<void>.delayed(_probeInterval);
+      if (_disposed) break;
+      if (_client.isConnected) {
+        final sw = Stopwatch()..start();
+        try {
+          await _client.getGlobalSettings().timeout(const Duration(seconds: 3));
+          _rttMs = sw.elapsedMilliseconds.toDouble();
+        } on Exception catch (_) {
+          _rttMs = 9999; // timeout/error: treat as heavily congested
+        }
+      }
+      _flushPending();
     }
   }
 
@@ -228,6 +274,7 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       case Connection.failed:
         _logPlugin.warning('Stream Deck $state, stopping capture');
         _raster.stop();
+        _pending.clear();
       case Connection.connected:
         _logPlugin.info('Stream Deck connected, starting capture');
         _raster.start();
