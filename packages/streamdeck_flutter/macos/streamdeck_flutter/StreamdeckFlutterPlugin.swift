@@ -6,10 +6,15 @@ public class StreamdeckFlutterPlugin: NSObject, FlutterPlugin {
   private var tickTimer: DispatchSourceTimer?
   private var tickChannel: FlutterMethodChannel?
 
+  // Frame-tick interval in milliseconds. Drives the effective capture/send
+  // fps; Dart sets it from `maxFps` via the "setInterval" method. Default
+  // ~10 Hz until the plugin configures it.
+  private var intervalMs: Int = 100
+
   public static func register(with registrar: FlutterPluginRegistrar) {
     let instance = StreamdeckFlutterPlugin()
 
-    // Native GCD timer drives frame pumping (see startTick).
+    // Native GCD timer drives frame pumping (see scheduleTimer).
     let tickChannel = FlutterMethodChannel(
       name: "com.example.flutter/streamdeck.tick",
       binaryMessenger: registrar.messenger
@@ -26,11 +31,16 @@ public class StreamdeckFlutterPlugin: NSObject, FlutterPlugin {
       options: [.userInitiated, .latencyCritical],
       reason: "Stream Deck plugin requires continuous frame capture"
     )
+    scheduleTimer()
+  }
 
-    // Native GCD timer keeps the Dart event loop alive on hidden
-    // macOS windows where the engine throttles Dart timers.
+  // (Re)starts the GCD timer at the current intervalMs. Native GCD timer keeps
+  // the Dart event loop alive on hidden macOS windows where the engine
+  // throttles Dart timers — so this interval is the real frame-rate cap.
+  private func scheduleTimer() {
+    tickTimer?.cancel()
     let timer = DispatchSource.makeTimerSource(queue: .main)
-    timer.schedule(deadline: .now(), repeating: .milliseconds(100))
+    timer.schedule(deadline: .now(), repeating: .milliseconds(intervalMs))
     timer.setEventHandler { [weak self] in
       self?.tickChannel?.invokeMethod("tick", arguments: nil)
     }
@@ -42,6 +52,17 @@ public class StreamdeckFlutterPlugin: NSObject, FlutterPlugin {
     _ call: FlutterMethodCall,
     result: @escaping FlutterResult
   ) {
-    result(FlutterMethodNotImplemented)
+    switch call.method {
+    case "setInterval":
+      guard let ms = call.arguments as? Int, ms > 0 else {
+        result(FlutterError(code: "bad_args", message: "setInterval expects a positive int (ms)", details: nil))
+        return
+      }
+      intervalMs = ms
+      scheduleTimer()
+      result(nil)
+    default:
+      result(FlutterMethodNotImplemented)
+    }
   }
 }
