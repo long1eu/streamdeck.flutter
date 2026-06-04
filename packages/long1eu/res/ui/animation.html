@@ -4,6 +4,16 @@
     <meta charset="utf-8"/>
     <title>Animation Settings</title>
     <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+    <style>
+        #speedValue {
+            display: inline-block;
+            min-width: 36px;
+            margin-left: 8px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            color: #d8d8d8;
+        }
+    </style>
 </head>
 <body>
 <sdpi-item label="Animation">
@@ -29,14 +39,20 @@
     const range = document.getElementById("speedRange");
     const label = document.getElementById("speedValue");
 
-    function updateSpeedLabel(value) {
-        label.textContent = value + "×";
-    }
+    const fmt = (v) => `${Number(v) || 1}×`;
 
-    range.addEventListener("valuechange", (e) => updateSpeedLabel(e.detail.value));
+    // Native range `input` events are composed, so they cross the sdpi-range
+    // shadow boundary and fire live while dragging. Read the inner input's
+    // value from the event path for an immediate, accurate readout.
+    range.addEventListener("input", (e) => {
+        const input = e.composedPath()[0];
+        label.textContent = fmt(input && input.value != null ? input.value : range.value);
+    });
+
+    // Seed from the persisted setting on open.
     SDPIComponents.streamDeckClient.getSettings().then((d) => {
         const speed = d?.payload?.settings?.speed;
-        if (speed != null) updateSpeedLabel(speed);
+        if (speed != null) label.textContent = fmt(speed);
     });
 </script>
 </body>
