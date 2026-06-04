@@ -41,22 +41,28 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
     didUpdateActionAnimating(oldWidget.animating);
   }
 
+  bool _registered = false;
+
   void updateRegistration() {
     final action = StreamDeck.actionOf(context)!;
     if (action.action.isEmpty) return;
-    if (_sub != null && action.context == _action?.context) return;
 
-    unregister();
+    // Slot reassigned to a different context: drop the old subscription first.
+    if (_action != null && action.context != _action!.context) {
+      _teardown();
+    }
+
     _action = action;
+    _sub ??= StreamDeck.clientOf(context).eventsFor(action.context).listen(onActionEvent);
 
-    final client = StreamDeck.clientOf(context);
-    _sub = client.eventsFor(action.context).listen(onActionEvent);
-
-    _raster = StreamDeck.rasterOf(context);
-    _raster!.registerAction(action, widget.boundaryKey);
-    markDirty();
-    if (_animating) {
-      _raster!.startAnimating(action.context);
+    if (!_registered) {
+      _raster = StreamDeck.rasterOf(context);
+      _raster!.registerAction(action, widget.boundaryKey);
+      _registered = true;
+      markDirty();
+      if (_animating) {
+        _raster!.startAnimating(action.context);
+      }
     }
   }
 
@@ -79,7 +85,13 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
       case DidReceiveSettingsEvent():
         break;
       case WillDisappearEvent():
-        unregister();
+        // SD frequently fires willDisappear immediately followed by willAppear
+        // for the same context (paste/select). Drop the raster registration but
+        // KEEP listening, so the trailing willAppear re-registers us. Otherwise
+        // the tile is never captured again — visible as a black dial strip
+        // (or a key stuck on its default icon) until a page reload.
+        if (_action != null) _raster?.unregisterAction(_action!.context);
+        _registered = false;
       case KeyDownEvent():
       case DialDownEvent():
         _injectTap();
@@ -112,13 +124,14 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
     });
   }
 
-  void unregister() {
+  void _teardown() {
     _sub?.cancel();
     _sub = null;
-    if (_action != null) {
+    if (_registered && _action != null) {
       _raster?.unregisterAction(_action!.context);
-      _action = null;
     }
+    _action = null;
+    _registered = false;
   }
 
   void _injectScroll(int ticks) {
@@ -136,12 +149,7 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
 
   @override
   void dispose() {
-    _sub?.cancel();
-    _sub = null;
-    if (_action != null) {
-      _raster?.unregisterAction(_action!.context);
-    }
-    _action = null;
+    _teardown();
     _raster = null;
     super.dispose();
   }
