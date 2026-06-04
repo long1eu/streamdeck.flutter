@@ -362,7 +362,11 @@ class Client {
           _handleDeviceDisconnect(data);
       }
 
-      _logClient.fine('event(${event.event}): ${jsonEncode(event.toJson())}');
+      // didReceiveGlobalSettings is used as a high-frequency latency probe, so
+      // skip logging it to keep the console readable.
+      if (event.event != 'didReceiveGlobalSettings') {
+        _logClient.fine('event(${event.event}): ${jsonEncode(event.toJson())}');
+      }
       _events.add(event);
     } on Object catch (error, stackTrace) {
       _logClient.warning('Failed to parse SD message: ', error, stackTrace);
