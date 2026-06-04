@@ -4,6 +4,7 @@ import 'package:streamdeck_flutter_example/logger.dart';
 import 'package:streamdeck_flutter_example/widgets/animation_key.dart';
 import 'package:streamdeck_flutter_example/widgets/dial_driven_animation.dart';
 import 'package:streamdeck_flutter_example/widgets/hello_world.dart';
+import 'package:streamdeck_flutter_example/widgets/panorama.dart';
 import 'package:streamdeck_flutter_example/widgets/tapper.dart';
 
 const _binaryName = 'streamdeck_flutter_example';
@@ -113,6 +114,18 @@ class ExampleApp extends StatelessWidget {
             icon: 'assets/imgs/hello_world',
             states: const [ManifestState(image: 'assets/imgs/hello_world')],
             build: (context) => HelloWorldAction(),
+          ),
+          ManifestAction(
+            id: 'panorama',
+            name: 'Panorama',
+            tooltip:
+                'Device-wide animation that pans across the whole panel. Drop it on every key and dial; '
+                'pick Aurora, Starfield, Pulse, or Calibration in the inspector.',
+            icon: 'assets/imgs/animation',
+            states: const [ManifestState(image: 'assets/imgs/animation')],
+            controllers: const [ControllerType.keypad, ControllerType.encoder],
+            propertyInspectorPath: 'assets/ui/panorama.html',
+            build: (context) => const PanoramaAction(),
           ),
         ],
       ),
