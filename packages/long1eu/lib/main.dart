@@ -29,7 +29,6 @@ class Plugin extends StatelessWidget {
     return TaperProvider(
       child: StreamDeckPlugin(
         connection: connection,
-        maxFps: 16,
         manifest: Manifest(
           uuid: _uuid,
           name: 'long1eu',

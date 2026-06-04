@@ -58,7 +58,6 @@ class StreamDeckPlugin extends StatefulWidget {
     required this.manifest,
     this.layouts,
     this.maxReconnectAttempts = 5,
-    this.maxFps = 10,
   }) : assert(() {
          // Validate unique action IDs.
          final ids = manifest.actions.map((a) => a.id).toList();
@@ -88,14 +87,13 @@ class StreamDeckPlugin extends StatefulWidget {
   final Manifest manifest;
   final Map<DeviceType, Layout>? layouts;
   final int maxReconnectAttempts;
-  final int maxFps;
 
   @override
   State<StreamDeckPlugin> createState() => _StreamDeckPluginState();
 }
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
-  late final _raster = Raster(maxFps: widget.maxFps, pixelRatio: widget.connection.info.devicePixelRatio);
+  late final _raster = Raster(pixelRatio: widget.connection.info.devicePixelRatio);
   late final Map<String, ManifestAction> _actionsById = {
     for (final action in widget.manifest.actions) action.id: action,
   };

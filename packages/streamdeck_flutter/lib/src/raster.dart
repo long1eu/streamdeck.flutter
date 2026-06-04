@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
+import 'package:streamdeck_flutter/src/binding.dart';
 import 'package:streamdeck_flutter/src/jpeg_worker.dart';
 import 'package:streamdeck_flutter/src/task.dart';
 import 'package:streamdeck_flutter/src/timing.dart';
@@ -14,8 +15,11 @@ import 'package:streamdeck_flutter/src/timing.dart';
 final _logRaster = Logger('Raster');
 
 class Raster {
-  Raster({this.maxFps = 10, this.pixelRatio = 1.0, this.jpegQuality = 85});
+  Raster({this.maxFps = HeadlessBinding.frameRate, this.pixelRatio = 1.0, this.jpegQuality = 85});
 
+  /// Capture rate, matching the native frame tick (which paces the throttled
+  /// event loop on the hidden window). Defaults to [HeadlessBinding.frameRate],
+  /// the fixed framework rate; the tick is what actually gates capture/send.
   final int maxFps;
 
   /// Capture resolution multiplier. Should match the device's reported
@@ -74,7 +78,10 @@ class Raster {
     }
     _logRaster.fine('Starting capture loop: maxFps=$maxFps');
     final interval = Duration(milliseconds: 1000 ~/ maxFps);
-    _captureSub = Stream.periodic(interval).exhaustMap((_) => Stream.fromFuture(_captureFrame())).listen(null);
+    _captureSub =
+        Stream.periodic(interval) //
+            .exhaustMap((_) => Stream.fromFuture(_captureFrame()))
+            .listen(null);
   }
 
   void stop() {

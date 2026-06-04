@@ -46,7 +46,6 @@ class ExampleApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamDeckPlugin(
       connection: connection,
-      maxFps: 10,
       manifest: Manifest(
         uuid: _uuid,
         author: 'streamdesk',
