@@ -100,7 +100,10 @@ sealed class DeviceData with _$DeviceData {
     required String id,
     required String name,
     required DeviceSize size,
-    required DeviceType type,
+    // The Stream Deck app reports newer device types this enum predates
+    // (e.g. "MCP Actions", type 14). Decode unknowns to `unknown` so a single
+    // unrecognized device can't crash plugin startup in `fromArgs`.
+    @JsonKey(unknownEnumValue: DeviceType.unknown) required DeviceType type,
   }) = _DeviceData;
 
   factory DeviceData.fromJson(Map<String, dynamic> json) => _$DeviceDataFromJson(json);

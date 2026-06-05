@@ -2,7 +2,7 @@ name: streamdeck_client
 description: >
   Pure Dart client for the Elgato Stream Deck WebSocket protocol. Handles
   connection, reconnection, and event parsing.
-version: 0.4.0
+version: 0.4.1
 repository: https://github.com/long1eu/streamdeck.flutter/tree/main/packages/streamdeck_client
 issue_tracker: https://github.com/long1eu/streamdeck.flutter/issues
 

@@ -1166,7 +1166,10 @@ as String?,
 /// @nodoc
 mixin _$DeviceData {
 
- String get id; String get name; DeviceSize get size; DeviceType get type;
+ String get id; String get name; DeviceSize get size;// The Stream Deck app reports newer device types this enum predates
+// (e.g. "MCP Actions", type 14). Decode unknowns to `unknown` so a single
+// unrecognized device can't crash plugin startup in `fromArgs`.
+@JsonKey(unknownEnumValue: DeviceType.unknown) DeviceType get type;
 /// Create a copy of DeviceData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1199,7 +1202,7 @@ abstract mixin class $DeviceDataCopyWith<$Res>  {
   factory $DeviceDataCopyWith(DeviceData value, $Res Function(DeviceData) _then) = _$DeviceDataCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, DeviceSize size, DeviceType type
+ String id, String name, DeviceSize size,@JsonKey(unknownEnumValue: DeviceType.unknown) DeviceType type
 });
 
 
@@ -1313,7 +1316,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  DeviceSize size,  DeviceType type)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  DeviceSize size, @JsonKey(unknownEnumValue: DeviceType.unknown)  DeviceType type)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeviceData() when $default != null:
 return $default(_that.id,_that.name,_that.size,_that.type);case _:
@@ -1334,7 +1337,7 @@ return $default(_that.id,_that.name,_that.size,_that.type);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  DeviceSize size,  DeviceType type)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  DeviceSize size, @JsonKey(unknownEnumValue: DeviceType.unknown)  DeviceType type)  $default,) {final _that = this;
 switch (_that) {
 case _DeviceData():
 return $default(_that.id,_that.name,_that.size,_that.type);}
@@ -1351,7 +1354,7 @@ return $default(_that.id,_that.name,_that.size,_that.type);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  DeviceSize size,  DeviceType type)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  DeviceSize size, @JsonKey(unknownEnumValue: DeviceType.unknown)  DeviceType type)?  $default,) {final _that = this;
 switch (_that) {
 case _DeviceData() when $default != null:
 return $default(_that.id,_that.name,_that.size,_that.type);case _:
@@ -1366,13 +1369,16 @@ return $default(_that.id,_that.name,_that.size,_that.type);case _:
 @JsonSerializable()
 
 class _DeviceData extends DeviceData {
-  const _DeviceData({required this.id, required this.name, required this.size, required this.type}): super._();
+  const _DeviceData({required this.id, required this.name, required this.size, @JsonKey(unknownEnumValue: DeviceType.unknown) required this.type}): super._();
   factory _DeviceData.fromJson(Map<String, dynamic> json) => _$DeviceDataFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override final  DeviceSize size;
-@override final  DeviceType type;
+// The Stream Deck app reports newer device types this enum predates
+// (e.g. "MCP Actions", type 14). Decode unknowns to `unknown` so a single
+// unrecognized device can't crash plugin startup in `fromArgs`.
+@override@JsonKey(unknownEnumValue: DeviceType.unknown) final  DeviceType type;
 
 /// Create a copy of DeviceData
 /// with the given fields replaced by the non-null parameter values.
@@ -1407,7 +1413,7 @@ abstract mixin class _$DeviceDataCopyWith<$Res> implements $DeviceDataCopyWith<$
   factory _$DeviceDataCopyWith(_DeviceData value, $Res Function(_DeviceData) _then) = __$DeviceDataCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, DeviceSize size, DeviceType type
+ String id, String name, DeviceSize size,@JsonKey(unknownEnumValue: DeviceType.unknown) DeviceType type
 });
 
 

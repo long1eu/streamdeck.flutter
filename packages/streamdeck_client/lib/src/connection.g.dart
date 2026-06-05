@@ -72,7 +72,7 @@ _DeviceData _$DeviceDataFromJson(Map<String, dynamic> json) => _DeviceData(
   id: json['id'] as String,
   name: json['name'] as String,
   size: DeviceSize.fromJson(json['size'] as Map<String, dynamic>),
-  type: $enumDecode(_$DeviceTypeEnumMap, json['type']),
+  type: $enumDecode(_$DeviceTypeEnumMap, json['type'], unknownValue: DeviceType.unknown),
 );
 
 Map<String, dynamic> _$DeviceDataToJson(_DeviceData instance) => <String, dynamic>{
