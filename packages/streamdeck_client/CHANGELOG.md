@@ -1,3 +1,8 @@
+## 0.4.1
+
+### Fixed
+- Decode unknown `DeviceData.type` values to `DeviceType.unknown` instead of throwing. The Stream Deck app reports newer device types this enum predates (e.g. "MCP Actions", type 14); previously a single unrecognized device in the registration `-info` crashed `ConnectionInfo.fromArgs` at plugin startup.
+
 ## 0.4.0
 
 ### Breaking
