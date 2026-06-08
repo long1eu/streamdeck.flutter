@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:long1eu/src/air/data/models/ac_settings.dart';
 import 'package:long1eu/src/air/widgets/ac_status.dart';
+import 'package:long1eu/src/widgets/liquid_glass.dart';
 
 /// The keypad tile: a power toggle displaying the AC status in Modern Glow style.
 class AcPowerKey extends StatelessWidget {
@@ -19,12 +20,13 @@ class AcPowerKey extends StatelessWidget {
     final accent = on ? acColor(settings.hvacMode, isDark: isDark, isCupertino: isCupertino) : theme.colorScheme.onSurface.withValues(alpha: 0.25);
     final glow = on ? acGlow(settings.hvacMode, isDark: isDark, isCupertino: isCupertino) : theme.colorScheme.onSurface.withValues(alpha: 0.1);
     final current = settings.currentTemp;
+    final style = glassStyleFor(settings.style);
 
     if (!on) {
-      return const _OffKey();
+      return _OffKey(style: style, current: current);
     }
 
-    return _ModernKey(settings: settings, current: current, accent: accent, glow: glow);
+    return _ModernKey(settings: settings, current: current, accent: accent, glow: glow, style: style);
   }
 }
 
@@ -34,32 +36,27 @@ class _ModernKey extends StatelessWidget {
     required this.current,
     required this.accent,
     required this.glow,
+    required this.style,
   });
 
   final AcSettings settings;
   final double? current;
   final Color accent;
   final Color glow;
+  final GlassStyle style;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      color: theme.scaffoldBackgroundColor,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.center,
-            radius: 0.9,
-            colors: [
-              glow.withValues(alpha: 0.25),
-              Colors.transparent,
-            ],
-          ),
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
+    return LiquidGlass(
+      style: style,
+      accent: accent,
+      glow: glow,
+      contentPadding: EdgeInsets.zero,
+      child: Stack(
+        fit: StackFit.expand,
+        alignment: Alignment.center,
+        children: [
             Positioned.fill(
               child: CustomPaint(
                 painter: _TempArcPainter(
@@ -117,49 +114,51 @@ class _ModernKey extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
 
+/// The key OFF state: neutral (no color), a power glyph to invite a tap, and
+/// the current room temperature below.
 class _OffKey extends StatelessWidget {
-  const _OffKey();
+  const _OffKey({required this.style, required this.current});
+
+  final GlassStyle style;
+  final double? current;
+
+  static const Color _neutral = Color(0xFFD3D8DF);
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      color: theme.scaffoldBackgroundColor,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.15), width: 1.0),
-            ),
-            child: Container(
-              padding: const EdgeInsets.all(6),
+    return LiquidGlass(
+      style: style,
+      accent: const Color(0xFF6B7686),
+      glow: const Color(0xFF333B45),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.2), width: 1),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.18), width: 1.2),
               ),
-              child: Icon(Icons.power_settings_new, color: theme.colorScheme.onSurface.withValues(alpha: 0.55), size: 24),
+              child: Icon(Icons.power_settings_new, color: _neutral.withValues(alpha: 0.7), size: 22),
             ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            'OFF',
-            style: TextStyle(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2.0,
-              height: 1.0,
+            const SizedBox(height: 5),
+            Text(
+              current != null ? '${current!.toStringAsFixed(1)}°' : '--',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.85),
+                fontSize: 20,
+                fontWeight: FontWeight.w300,
+                height: 1.0,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

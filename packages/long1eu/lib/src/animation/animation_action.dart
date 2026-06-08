@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:long1eu/src/animation/painters.dart';
+import 'package:long1eu/src/widgets/liquid_glass.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 /// One selectable animation: a stable [id] (the value stored in settings), a
@@ -95,7 +96,16 @@ class _AnimationActionState extends State<AnimationAction> with SingleTickerProv
     return StreamDeckAction(
       builder: (context) => AnimatedBuilder(
         animation: _controller,
-        builder: (context, _) => CustomPaint(painter: _option.painter(_controller.value)),
+        builder: (context, _) => LiquidGlass(
+          style: defaultGlassStyle,
+          accent: const Color(0xFF5B6CFF),
+          glow: const Color(0xFF12152B),
+          contentPadding: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(defaultGlassStyle.radius),
+            child: CustomPaint(painter: _option.painter(_controller.value)),
+          ),
+        ),
       ),
     );
   }

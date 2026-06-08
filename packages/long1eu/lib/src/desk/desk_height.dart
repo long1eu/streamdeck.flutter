@@ -7,6 +7,7 @@ import 'package:long1eu/src/desk/widgets/desk_editing.dart';
 import 'package:long1eu/src/desk/widgets/desk_mode.dart';
 import 'package:long1eu/src/desk/widgets/desk_saved.dart';
 import 'package:long1eu/src/ha/connection.dart';
+import 'package:long1eu/src/widgets/liquid_glass.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
@@ -231,13 +232,14 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = theme.primaryColor;
+    const color = Color(0xFF30D158); // green
     return StreamDeckAction(
       builder: (context) {
         final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
-        return ColoredBox(
-          color: theme.scaffoldBackgroundColor,
+        return LiquidGlass(
+          style: defaultGlassStyle,
+          accent: color,
+          glow: Color.lerp(color, Colors.black, 0.5)!,
           child: Center(child: isEncoder ? _encoderUI(color) : _keypadUI(color)),
         );
       },
