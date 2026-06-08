@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:long1eu/src/desk/data/models/entity.dart';
+import 'package:long1eu/src/ha/models/entity.dart';
 
 part 'events.freezed.dart';
 part 'events.g.dart';

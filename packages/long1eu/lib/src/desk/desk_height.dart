@@ -1,28 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:long1eu/src/desk/data/client.dart';
 import 'package:long1eu/src/desk/data/models/desk_settings.dart';
 import 'package:long1eu/src/desk/widgets/desk_display.dart';
 import 'package:long1eu/src/desk/widgets/desk_editing.dart';
 import 'package:long1eu/src/desk/widgets/desk_mode.dart';
 import 'package:long1eu/src/desk/widgets/desk_saved.dart';
+import 'package:long1eu/src/ha/connection.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
-const haWsUrl = 'ws://192.168.0.231:8123/api/websocket';
-const haToken =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJlMTYzMjA5Y2E4Njk0OTBjYTk5MDNlYTliOWYxMzdjNCIsImlhdCI6MTc2MjMyNjA0MSwiZXhwIjoyMDc3Njg2MDQxfQ.ZAkpS8LPgInRSUKW76GIoNTDt3qIjuUJ-xAGUj72864';
 const heightEntity = 'sensor.desk_controller_height';
 const targetEntity = 'number.desk_controller_target_height';
 const sitButton = 'button.desk_controller_sit';
 const standButton = 'button.desk_controller_stand';
 const sittingHeight = 'number.desk_controller_sitting_height';
 const standingHeight = 'number.desk_controller_standing_height';
-
-HaosClient? _haInstance;
-
-HaosClient get ha => _haInstance ??= HaosClient(url: haWsUrl, token: haToken);
 
 enum DeskDisplayMode { display, sit, stand }
 
@@ -200,8 +193,9 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
   Widget _encoderUI(Color color) {
     final height = _settings.height;
+    final theme = Theme.of(context);
     if (height == null) {
-      return const Text('--', style: TextStyle(color: Colors.white38, fontSize: 28));
+      return Text('--', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.38), fontSize: 28));
     }
     if (_mode != DeskDisplayMode.display) {
       return DeskMode.encoder(mode: _mode, settings: _settings);
@@ -217,8 +211,9 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
   Widget _keypadUI(Color color) {
     final height = _settings.height;
+    final theme = Theme.of(context);
     if (height == null) {
-      return const Text('--', style: TextStyle(color: Colors.white38, fontSize: 36));
+      return Text('--', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.38), fontSize: 36));
     }
     if (_mode == DeskDisplayMode.sit || _mode == DeskDisplayMode.stand) {
       return DeskMode.keypad(mode: _mode, settings: _settings);
@@ -236,12 +231,13 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
   @override
   Widget build(BuildContext context) {
-    final color = Colors.teal;
+    final theme = Theme.of(context);
+    final color = theme.primaryColor;
     return StreamDeckAction(
       builder: (context) {
         final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
         return ColoredBox(
-          color: Colors.black,
+          color: theme.scaffoldBackgroundColor,
           child: Center(child: isEncoder ? _encoderUI(color) : _keypadUI(color)),
         );
       },

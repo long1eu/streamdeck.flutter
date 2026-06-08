@@ -84,7 +84,6 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
         if (_entries.isEmpty) return;
         final current = _scrollController.selectedItem;
         final next = (current + payload.ticks).clamp(0, _entries.length - 1);
-        // Load more when near the end.
         if (next >= _entries.length - 3) _fetchMore();
         _scrollController.animateToItem(next, duration: const Duration(milliseconds: 150), curve: Curves.easeOut);
       case TouchTapEvent():
@@ -103,7 +102,7 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
 
   @override
   Widget build(BuildContext context) {
-    final color = Colors.cyan;
+    final color = Theme.of(context).primaryColor;
     return StreamDeckAction(
       animating: true,
       builder: (context) {
@@ -114,9 +113,10 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
           );
         }
         if (_entries.isEmpty) {
-          return const TaperBackground(
+          final theme = Theme.of(context);
+          return TaperBackground(
             child: Center(
-              child: Text('no history', style: TextStyle(color: Colors.white38, fontSize: 14)),
+              child: Text('no history', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.8)),
             ),
           );
         }
@@ -126,20 +126,17 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
           child: Stack(
             alignment: Alignment.center,
             children: [
-              // Center selection indicator card (Glassmorphism highlight capsule)
+              // Clean minimalist selection indicator capsule (no glow or shadows)
               IgnorePointer(
                 child: Container(
                   height: 42,
                   margin: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: color.withAlpha(15),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: color.withAlpha(50), width: 1.0),
-                    boxShadow: [BoxShadow(color: color.withAlpha(5), blurRadius: 6, spreadRadius: 1)],
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: color.withValues(alpha: 0.5), width: 1.0),
                   ),
                 ),
               ),
-              // ListWheelScrollView
               ListWheelScrollView.useDelegate(
                 controller: _scrollController,
                 itemExtent: 48,
@@ -169,6 +166,10 @@ class _HistoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final countStyle = theme.textTheme.displayLarge;
+    final hintStyle = theme.textTheme.bodyMedium;
+
     final local = entry.time.toLocal();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -189,9 +190,9 @@ class _HistoryItem extends StatelessWidget {
         : entry.amount.toStringAsFixed(1);
 
     final sourceColor = switch (entry.source) {
-      Source.diluted => Colors.orangeAccent,
-      Source.stock => Colors.greenAccent,
-      Source.solid => Colors.blueAccent,
+      Source.diluted => const Color(0xFFFF7043),
+      Source.stock => const Color(0xFF80CBC4),
+      Source.solid => const Color(0xFF4FC3F7),
     };
 
     return Container(
@@ -206,23 +207,23 @@ class _HistoryItem extends StatelessWidget {
             children: [
               Text(
                 amount,
-                style: TextStyle(color: sourceColor, fontSize: 20, fontWeight: FontWeight.w800),
+                style: countStyle?.copyWith(color: sourceColor, fontSize: 20, fontWeight: FontWeight.w400),
               ),
               const SizedBox(width: 3),
               Text(
                 entry.unit.name,
-                style: TextStyle(color: sourceColor.withAlpha(180), fontSize: 11, fontWeight: FontWeight.w600),
+                style: countStyle?.copyWith(color: sourceColor.withValues(alpha: 0.8), fontSize: 12, fontWeight: FontWeight.w400),
               ),
             ],
           ),
           const SizedBox(height: 1),
           Text(
             '$timeLabel  ·  ${entry.route.name.toUpperCase()}',
-            style: const TextStyle(
-              color: Colors.white38,
-              fontSize: 10,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0.5,
+            style: hintStyle?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.0,
             ),
           ),
         ],
