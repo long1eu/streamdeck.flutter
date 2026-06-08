@@ -13,6 +13,7 @@ sealed class AcSettings with _$AcSettings {
     @Default('off') String hvacMode,
     @Default('auto') String fan,
     String? lastActiveMode,
+    @Default('liquid') String style,
   }) = _AcSettings;
 
   const AcSettings._();

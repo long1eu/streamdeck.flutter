@@ -11,6 +11,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 const acEntity = 'climate.air_contidioner';
+const roomTempEntity = 'sensor.living_room_living_room_temperature_temperature';
 
 const _commitDelay = Duration(milliseconds: 900);
 const _focusResetDelay = Duration(seconds: 2);
@@ -58,7 +59,11 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
     _haReady = true;
     _updateFromHa();
 
-    ha.subscribeEvents('state_changed', ids: [acEntity]).takeWhile((_) => mounted).listen((_) => _updateFromHa()).addTo(_sub);
+    ha
+        .subscribeEvents('state_changed', ids: [acEntity, roomTempEntity])
+        .takeWhile((_) => mounted)
+        .listen((_) => _updateFromHa())
+        .addTo(_sub);
   }
 
   // --- Home Assistant → UI -----------------------------------------------
@@ -67,7 +72,8 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
     final entity = ha.state(acEntity);
     if (entity == null) return;
     final hvacMode = entity.state;
-    final current = _attr(entity, 'current_temperature');
+    // Prefer the dedicated room sensor; fall back to the AC's own reading.
+    final current = ha.state(roomTempEntity)?.numericState ?? _attr(entity, 'current_temperature');
     final target = _attr(entity, 'temperature');
     final fan = entity.attributes['fan_mode'] as String?;
 
@@ -99,8 +105,9 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
   void _onSdEvent(CommonReceivedEvent event) {
     switch (event) {
       case DidReceiveSettingsEvent(:final payload):
-        if (!_haReady && payload.settings.isNotEmpty) {
-          setState(() => _settings = AcSettings.fromJson(payload.settings));
+        if (payload.settings.isNotEmpty) {
+          final incoming = AcSettings.fromJson(payload.settings);
+          setState(() => _settings = _haReady ? _settings.copyWith(style: incoming.style) : incoming);
         }
       case DialRotateEvent(:final payload):
         _edit(payload.ticks);
@@ -111,7 +118,11 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
           _editing = true;
         });
         _scheduleFocusReset();
-      case TouchTapEvent():
+      case TouchTapEvent(:final payload):
+        // The power control sits on the left of the strip; ignore taps on the
+        // right half (the temperature readout).
+        final x = payload.tapPos.isNotEmpty ? payload.tapPos.first : 0;
+        if (x < layout.touchWidth / 2) _togglePower();
       case KeyDownEvent():
         _togglePower();
       default:

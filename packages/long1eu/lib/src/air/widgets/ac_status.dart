@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart' as lg;
 import 'package:long1eu/src/air/data/ac_logic.dart';
 import 'package:long1eu/src/air/data/models/ac_settings.dart';
+import 'package:long1eu/src/widgets/liquid_glass.dart';
 
 /// Accent colour per HVAC mode — warm for heat, cool for cool, etc.
 /// Aligned with the Plant Care theme palette or Cupertino palette.
@@ -110,11 +112,12 @@ class AcStatus extends StatelessWidget {
       return const _LoadingPlaceholder();
     }
 
+    final style = glassStyleFor(settings.style);
     if (!settings.isOn && !editing) {
-      return _OffState(current: current);
+      return _OffState(current: current, style: style);
     }
 
-    return _ModernStatus(settings: settings, focus: focus);
+    return _ModernStatus(settings: settings, focus: focus, style: style);
   }
 }
 
@@ -137,44 +140,91 @@ class _LoadingPlaceholder extends StatelessWidget {
   }
 }
 
+/// The dial-strip OFF layout: two glass cells in one liquid layer — a power
+/// button on the left (touch turns the AC on, which expands to the full
+/// status), and the current temperature on the right.
 class _OffState extends StatelessWidget {
-  const _OffState({required this.current});
+  const _OffState({required this.current, required this.style});
 
   final double current;
+  final GlassStyle style;
+
+  static const Color _on = Color(0xFFD3D8DF); // neutral — no color while off
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      color: theme.scaffoldBackgroundColor,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: Color(0xFF05070B)),
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Container(
-            padding: const EdgeInsets.all(6),
+          const DecoratedBox(
             decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.15), width: 1.5),
-            ),
-            child: Icon(Icons.power_settings_new, color: theme.colorScheme.onSurface.withValues(alpha: 0.55), size: 24),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'OFF',
-            style: TextStyle(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 3,
+              gradient: RadialGradient(
+                center: Alignment(-0.6, -0.4),
+                radius: 1.2,
+                colors: [Color(0x14FFFFFF), Colors.transparent],
+              ),
             ),
           ),
-          Text(
-            '${current.toStringAsFixed(1)}° now',
-            style: TextStyle(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1.0,
+          Padding(
+            padding: EdgeInsets.all(style.margin),
+            child: lg.LiquidGlassLayer(
+              settings: style.settings,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: lg.LiquidGlass(
+                      shape: lg.LiquidRoundedSuperellipse(borderRadius: style.radius),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.power_settings_new, color: _on, size: 30),
+                            const SizedBox(height: 3),
+                            Text(
+                              'ON',
+                              style: TextStyle(
+                                color: _on.withValues(alpha: 0.9),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: lg.LiquidGlass(
+                      shape: lg.LiquidRoundedSuperellipse(borderRadius: style.radius),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${current.toStringAsFixed(1)}°',
+                              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w300, height: 1.0),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'now',
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -184,10 +234,11 @@ class _OffState extends StatelessWidget {
 }
 
 class _ModernStatus extends StatelessWidget {
-  const _ModernStatus({required this.settings, required this.focus});
+  const _ModernStatus({required this.settings, required this.focus, required this.style});
 
   final AcSettings settings;
   final AcFocus focus;
+  final GlassStyle style;
 
   @override
   Widget build(BuildContext context) {
@@ -198,51 +249,46 @@ class _ModernStatus extends StatelessWidget {
     final accent = acColor(settings.hvacMode, isDark: isDark, isCupertino: isCupertino);
     final glow = acGlow(settings.hvacMode, isDark: isDark, isCupertino: isCupertino);
 
-    return Container(
-      color: Theme.of(context).scaffoldBackgroundColor,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0, -0.6),
-            radius: 1.4,
-            colors: [glow.withValues(alpha: 0.25), Colors.transparent],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _TemperatureRow(
-                current: current,
-                target: settings.targetTemp,
-                accent: accent,
-                glow: glow,
-                focused: focus == AcFocus.temp,
-              ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _ModeChip(
-                    icon: modeIcon(settings.hvacMode),
-                    label: modeLabel(settings.hvacMode),
-                    accent: accent,
-                    glow: glow,
-                    focused: focus == AcFocus.mode,
-                  ),
-                  const SizedBox(width: 6),
-                  _ModeChip(
-                    icon: Icons.toys,
-                    label: settings.fan.toUpperCase(),
-                    accent: accent,
-                    glow: glow,
-                    focused: focus == AcFocus.fan,
-                  ),
-                ],
-              ),
-            ],
-          ),
+    return LiquidGlass(
+      style: style,
+      accent: accent,
+      glow: glow,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _TemperatureRow(
+              current: current,
+              target: settings.targetTemp,
+              accent: accent,
+              glow: glow,
+              focused: focus == AcFocus.temp,
+            ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _ModeChip(
+                  icon: modeIcon(settings.hvacMode),
+                  label: modeLabel(settings.hvacMode),
+                  accent: accent,
+                  glow: glow,
+                  focused: focus == AcFocus.mode,
+                ),
+                const SizedBox(width: 6),
+                _ModeChip(
+                  icon: Icons.toys,
+                  label: settings.fan.toUpperCase(),
+                  accent: accent,
+                  glow: glow,
+                  focused: focus == AcFocus.fan,
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
