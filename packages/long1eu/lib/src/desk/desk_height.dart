@@ -1,28 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:long1eu/src/desk/data/client.dart';
 import 'package:long1eu/src/desk/data/models/desk_settings.dart';
 import 'package:long1eu/src/desk/widgets/desk_display.dart';
 import 'package:long1eu/src/desk/widgets/desk_editing.dart';
 import 'package:long1eu/src/desk/widgets/desk_mode.dart';
 import 'package:long1eu/src/desk/widgets/desk_saved.dart';
+import 'package:long1eu/src/ha/connection.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
-const haWsUrl = 'ws://192.168.0.231:8123/api/websocket';
-const haToken =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJlMTYzMjA5Y2E4Njk0OTBjYTk5MDNlYTliOWYxMzdjNCIsImlhdCI6MTc2MjMyNjA0MSwiZXhwIjoyMDc3Njg2MDQxfQ.ZAkpS8LPgInRSUKW76GIoNTDt3qIjuUJ-xAGUj72864';
 const heightEntity = 'sensor.desk_controller_height';
 const targetEntity = 'number.desk_controller_target_height';
 const sitButton = 'button.desk_controller_sit';
 const standButton = 'button.desk_controller_stand';
 const sittingHeight = 'number.desk_controller_sitting_height';
 const standingHeight = 'number.desk_controller_standing_height';
-
-HaosClient? _haInstance;
-
-HaosClient get ha => _haInstance ??= HaosClient(url: haWsUrl, token: haToken);
 
 enum DeskDisplayMode { display, sit, stand }
 

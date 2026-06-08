@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:logging/logging.dart';
-import 'package:long1eu/src/desk/data/models/entity.dart';
-import 'package:long1eu/src/desk/data/models/events.dart';
+import 'package:long1eu/src/ha/models/entity.dart';
+import 'package:long1eu/src/ha/models/events.dart';
 import 'package:rxdart/rxdart.dart';
 
 final _log = Logger('HaosClient');
