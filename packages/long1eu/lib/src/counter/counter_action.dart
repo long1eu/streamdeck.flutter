@@ -70,6 +70,10 @@ class _CounterActionState extends State<CounterAction> with StreamDeckMixin {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final countStyle = theme.textTheme.displayLarge;
+    final color = _state == 0 ? theme.primaryColor : theme.colorScheme.secondary;
+
     return StreamDeckAction(
       builder: (context) {
         if (action == null) {
@@ -79,16 +83,22 @@ class _CounterActionState extends State<CounterAction> with StreamDeckMixin {
           );
         } else if (action!.payload.controller == .keypad) {
           return Container(
-            color: Colors.black,
+            color: theme.scaffoldBackgroundColor,
             child: Center(
-              child: Text('$_count', style: TextStyle(color: _state == 0 ? Colors.green : Colors.yellow, fontSize: 32)),
+              child: Text(
+                '$_count',
+                style: countStyle?.copyWith(color: color, fontSize: 34),
+              ),
             ),
           );
         } else {
           return Container(
-            color: _state == 0 ? Colors.green : Colors.yellow,
+            color: theme.scaffoldBackgroundColor,
             child: Center(
-              child: Text('$_count', style: TextStyle(color: Colors.black87, fontSize: 32)),
+              child: Text(
+                '$_count',
+                style: countStyle?.copyWith(color: color, fontSize: 34),
+              ),
             ),
           );
         }

@@ -12,22 +12,26 @@ class RouteBadge extends StatelessWidget {
     final routeColor =
         color ??
         switch (route) {
-          Route.oral => Colors.orangeAccent,
-          Route.iv => Colors.blueAccent,
-          Route.im => Colors.greenAccent,
-          Route.buf => Colors.purpleAccent,
+          Route.oral => const Color(0xFFFF7043),
+          Route.iv => const Color(0xFF4FC3F7),
+          Route.im => const Color(0xFF80CBC4),
+          Route.buf => const Color(0xFFCE93D8),
         };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
       decoration: BoxDecoration(
-        color: routeColor.withAlpha(20),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: routeColor.withAlpha(100), width: 1.0),
+        border: Border.all(color: routeColor.withValues(alpha: 0.5), width: 1.0),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         route.label.toUpperCase(),
-        style: TextStyle(color: routeColor, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2),
+        style: TextStyle(
+          color: routeColor,
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.5,
+        ),
       ),
     );
   }

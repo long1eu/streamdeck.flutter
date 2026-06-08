@@ -16,6 +16,10 @@ class Gauge extends StatelessWidget {
     final unit = summary.unit.label;
     final ratio = max > 0 ? (value / max).clamp(0.0, 1.0) : 0.0;
 
+    final theme = Theme.of(context);
+    final countStyle = theme.textTheme.displayLarge;
+    final hintStyle = theme.textTheme.bodyMedium;
+
     Color arcColor;
 
     if (color != null) {
@@ -35,8 +39,7 @@ class Gauge extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final s = min(constraints.maxWidth, constraints.maxHeight);
-        final strokeWidth = s * 0.1;
-        final fontSize = s * 0.14;
+        final strokeWidth = s * 0.055; // slightly thicker for better panel visibility
 
         return TweenAnimationBuilder<double>(
           tween: Tween<double>(begin: 0.0, end: ratio),
@@ -44,22 +47,40 @@ class Gauge extends StatelessWidget {
           curve: Curves.easeOutCubic,
           builder: (context, animatedRatio, child) {
             return CustomPaint(
-              painter: _GaugePainter(ratio: animatedRatio, color: arcColor, strokeWidth: strokeWidth),
+              painter: _GaugePainter(
+                ratio: animatedRatio,
+                color: arcColor,
+                strokeWidth: strokeWidth,
+                onSurfaceColor: theme.colorScheme.onSurface,
+              ),
               child: child,
             );
           },
           child: FractionallySizedBox(
-            widthFactor: 0.45,
+            widthFactor: 0.60, // slightly wider for better fit
             child: Center(
               child: Padding(
                 padding: EdgeInsets.only(top: s * 0.08),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    '${_formatValue(value)} $unit\n${summary.source.label}',
-                    style: TextStyle(color: arcColor, fontSize: fontSize, fontWeight: FontWeight.w700),
-                    textAlign: TextAlign.center,
-                  ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '${_formatValue(value)} $unit',
+                      style: countStyle?.copyWith(color: arcColor, fontSize: s * 0.15, fontWeight: FontWeight.w500, letterSpacing: 0.5),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      summary.source.label.toUpperCase(),
+                      style: hintStyle?.copyWith(
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+                        fontSize: s * 0.09,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.2,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -79,11 +100,17 @@ String _formatValue(double value) {
 }
 
 class _GaugePainter extends CustomPainter {
-  _GaugePainter({required this.ratio, required this.color, required this.strokeWidth});
+  _GaugePainter({
+    required this.ratio,
+    required this.color,
+    required this.strokeWidth,
+    required this.onSurfaceColor,
+  });
 
   final double ratio;
   final Color color;
   final double strokeWidth;
+  final Color onSurfaceColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -92,33 +119,20 @@ class _GaugePainter extends CustomPainter {
     const startAngle = pi * 0.8;
     const sweepTotal = pi * 1.4;
 
+    // Track
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       startAngle,
       sweepTotal,
       false,
       Paint()
-        ..color = Colors.white12
+        ..color = onSurfaceColor.withValues(alpha: 0.15)
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
         ..strokeCap = StrokeCap.round,
     );
 
     if (ratio > 0) {
-      // Underneath glow layer (wide, blurred, translucent)
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        startAngle,
-        sweepTotal * ratio,
-        false,
-        Paint()
-          ..color = color.withAlpha(50)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = strokeWidth * 1.6
-          ..strokeCap = StrokeCap.round
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
-      );
-
       // Sharp foreground active layer
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
@@ -136,6 +150,6 @@ class _GaugePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GaugePainter old) {
-    return ratio != old.ratio || color != old.color;
+    return ratio != old.ratio || color != old.color || strokeWidth != old.strokeWidth || onSurfaceColor != old.onSurfaceColor;
   }
 }

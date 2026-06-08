@@ -10,6 +10,9 @@ class DeskDisplayNow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final countStyle = theme.textTheme.displayLarge;
+
     if (StreamDeck.actionOf(context)?.payload.controller == ActionType.keypad) {
       return FittedBox(
         fit: BoxFit.scaleDown,
@@ -18,24 +21,56 @@ class DeskDisplayNow extends StatelessWidget {
             children: [
               TextSpan(
                 text: settings.height!.toStringAsFixed(0),
-                style: TextStyle(color: color, fontSize: 40),
+                style: countStyle?.copyWith(
+                  color: color,
+                  fontSize: 36,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
+                  height: 1.0,
+                ),
               ),
               TextSpan(
                 text: ' cm',
-                style: TextStyle(color: color, fontSize: 20),
+                style: countStyle?.copyWith(
+                  color: color,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.8,
+                  height: 1.0,
+                ),
               ),
             ],
           ),
         ),
       );
     } else {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text('${settings.height!.toStringAsFixed(0)} cm', style: TextStyle(color: color, fontSize: 28)),
-          const SizedBox(height: 2),
-          const Text('rotate to adjust', style: TextStyle(color: Colors.white54, fontSize: 14)),
-        ],
+      return Center(
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: settings.height!.toStringAsFixed(0),
+                style: countStyle?.copyWith(
+                  color: color,
+                  fontSize: 40,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.5,
+                  height: 1.0,
+                ),
+              ),
+              TextSpan(
+                text: ' cm',
+                style: countStyle?.copyWith(
+                  color: color,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.0,
+                  height: 1.0,
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
   }

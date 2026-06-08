@@ -193,8 +193,9 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
   Widget _encoderUI(Color color) {
     final height = _settings.height;
+    final theme = Theme.of(context);
     if (height == null) {
-      return const Text('--', style: TextStyle(color: Colors.white38, fontSize: 28));
+      return Text('--', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.38), fontSize: 28));
     }
     if (_mode != DeskDisplayMode.display) {
       return DeskMode.encoder(mode: _mode, settings: _settings);
@@ -210,8 +211,9 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
   Widget _keypadUI(Color color) {
     final height = _settings.height;
+    final theme = Theme.of(context);
     if (height == null) {
-      return const Text('--', style: TextStyle(color: Colors.white38, fontSize: 36));
+      return Text('--', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.38), fontSize: 36));
     }
     if (_mode == DeskDisplayMode.sit || _mode == DeskDisplayMode.stand) {
       return DeskMode.keypad(mode: _mode, settings: _settings);
@@ -229,12 +231,13 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
   @override
   Widget build(BuildContext context) {
-    final color = Colors.teal;
+    final theme = Theme.of(context);
+    final color = theme.primaryColor;
     return StreamDeckAction(
       builder: (context) {
         final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
         return ColoredBox(
-          color: Colors.black,
+          color: theme.scaffoldBackgroundColor,
           child: Center(child: isEncoder ? _encoderUI(color) : _keypadUI(color)),
         );
       },

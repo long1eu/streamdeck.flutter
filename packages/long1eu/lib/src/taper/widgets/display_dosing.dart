@@ -20,6 +20,10 @@ class DisplayDosing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final countStyle = theme.textTheme.displayLarge;
+    final hintStyle = theme.textTheme.bodyMedium;
+
     final unitLabel = unit.name.split('.').last;
     final doseText = unit == Unit.ml
         ? dose.toStringAsFixed(1)
@@ -30,21 +34,26 @@ class DisplayDosing extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        RouteBadge(route: route),
+        RouteBadge(route: route, color: color),
         const SizedBox(height: 8),
         Text(
           '$doseText $unitLabel',
-          style: TextStyle(
+          style: countStyle?.copyWith(
             color: color,
-            fontSize: 30,
-            fontWeight: FontWeight.w800,
-            shadows: [Shadow(color: color.withAlpha(100), blurRadius: 10)],
+            fontSize: 36,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.5,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 0.5),
+          style: hintStyle?.copyWith(
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.2,
+          ),
         ),
       ],
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
 import 'package:long1eu/src/air/air_conditioner.dart';
+import 'package:long1eu/src/theme.dart';
 import 'package:long1eu/src/counter/counter_action.dart';
 import 'package:long1eu/src/desk/desk_height.dart';
 import 'package:long1eu/src/taper/dose.dart';
@@ -28,8 +29,10 @@ class Plugin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TaperProvider(
-      child: StreamDeckPlugin(
-        connection: connection,
+      child: Theme(
+        data: cupertinoDarkTheme,
+        child: StreamDeckPlugin(
+          connection: connection,
         manifest: Manifest(
           uuid: _uuid,
           name: 'long1eu',
@@ -133,6 +136,7 @@ class Plugin extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

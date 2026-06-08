@@ -13,22 +13,48 @@ class DeskMode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final countStyle = theme.textTheme.displayLarge;
+    final hintStyle = theme.textTheme.bodyMedium;
+
     final isSit = mode == DeskDisplayMode.sit;
-    final color = isSit ? Colors.blue : Colors.orange;
+    final color = isSit ? const Color(0xFF4FC3F7) : const Color(0xFFFF7043);
     final double targetHeight = isSit ? settings.sitHeight : settings.standHeight;
 
     if (StreamDeck.actionOf(context)?.payload.controller == ActionType.keypad) {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(isSit ? '↓' : '↑', style: TextStyle(color: color, fontSize: 32)),
           Text(
-            isSit ? 'Sit' : 'Stand',
-            style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.bold),
+            isSit ? '↓' : '↑',
+            style: TextStyle(
+              color: color,
+              fontSize: 22,
+              fontWeight: FontWeight.w500,
+              height: 1.0,
+            ),
           ),
+          const SizedBox(height: 1),
+          Text(
+            isSit ? 'SIT' : 'STAND',
+            style: hintStyle?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              fontSize: 11,
+              height: 1.0,
+            ),
+          ),
+          const SizedBox(height: 1),
           Text(
             '${targetHeight.toStringAsFixed(0)} cm',
-            style: TextStyle(color: color.withValues(alpha: 0.5), fontSize: 16),
+            style: hintStyle?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.6,
+              height: 1.0,
+            ),
           ),
         ],
       );
@@ -36,11 +62,26 @@ class DeskMode extends StatelessWidget {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(isSit ? '↓ Sit' : '↑ Stand', style: TextStyle(color: color, fontSize: 28)),
-          const SizedBox(height: 2),
+          Text(
+            isSit ? '↓ SIT' : '↑ STAND',
+            style: countStyle?.copyWith(
+              color: color,
+              fontSize: 26,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.8,
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 4),
           Text(
             '${targetHeight.toStringAsFixed(0)} cm',
-            style: TextStyle(color: color.withValues(alpha: 0.6), fontSize: 14),
+            style: hintStyle?.copyWith(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.8,
+              height: 1.1,
+            ),
           ),
         ],
       );

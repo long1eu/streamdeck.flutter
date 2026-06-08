@@ -233,7 +233,8 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
         final status = TaperProvider.statusOf(context);
 
         Widget child;
-        final color = Colors.deepPurpleAccent;
+        final theme = Theme.of(context);
+        final color = theme.colorScheme.secondary;
         if (status == null || _mode == _DisplayMode.posting) {
           child = TapperLoadingIndicator(color: color);
         } else if (_mode == _DisplayMode.dosing) {
