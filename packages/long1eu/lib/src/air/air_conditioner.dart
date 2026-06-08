@@ -204,14 +204,9 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
     return StreamDeckAction(
       builder: (context) {
         final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
-        return ColoredBox(
-          color: Colors.black,
-          child: Center(
-            child: isEncoder
-                ? AcStatus(settings: _settings, focus: _focus, editing: _editing)
-                : AcPowerKey(settings: _settings),
-          ),
-        );
+        return isEncoder
+            ? AcStatus(settings: _settings, focus: _focus, editing: _editing)
+            : AcPowerKey(settings: _settings);
       },
     );
   }
