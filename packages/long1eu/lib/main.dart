@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:logging/logging.dart';
+import 'package:long1eu/src/air/air_conditioner.dart';
 import 'package:long1eu/src/counter/counter_action.dart';
 import 'package:long1eu/src/desk/desk_height.dart';
 import 'package:long1eu/src/taper/dose.dart';
@@ -114,6 +115,21 @@ class Plugin extends StatelessWidget {
                 ),
               ),
               build: (context) => const DeskHeightAction(),
+            ),
+            ManifestAction(
+              id: 'air-conditioner',
+              name: 'Air Conditioner',
+              tooltip: 'Control the AC. Rotate to adjust, push to switch field (temp/mode/fan), touch for power. Key toggles power.',
+              icon: 'res/images/icon',
+              states: const [ManifestState(image: 'res/images/icon-1')],
+              encoder: const ManifestEncoder(
+                triggerDescription: ManifestTriggerDescription(
+                  rotate: 'Adjust',
+                  push: 'Switch field',
+                  touch: 'Power',
+                ),
+              ),
+              build: (context) => const AirConditionerAction(),
             ),
           ],
         ),
