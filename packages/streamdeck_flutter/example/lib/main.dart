@@ -112,6 +112,13 @@ class ExampleApp extends StatelessWidget {
             name: 'Hello World',
             tooltip: 'A simple tap counter. Press key or rotate dial to count, press dial or touch to reset.',
             icon: 'assets/imgs/hello_world',
+            encoder: const ManifestEncoder(
+              triggerDescription: ManifestTriggerDescription(
+                rotate: 'Count',
+                push: 'Reset',
+                touch: 'Reset',
+              ),
+            ),
             states: const [ManifestState(image: 'assets/imgs/hello_world')],
             build: (context) => HelloWorldAction(),
           ),

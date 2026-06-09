@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart' as lg;
 import 'package:long1eu/src/desk/data/models/desk_settings.dart';
 import 'package:long1eu/src/desk/widgets/desk_display.dart';
-import 'package:long1eu/src/desk/widgets/desk_editing.dart';
 import 'package:long1eu/src/desk/widgets/desk_mode.dart';
-import 'package:long1eu/src/desk/widgets/desk_saved.dart';
 import 'package:long1eu/src/ha/connection.dart';
 import 'package:long1eu/src/widgets/liquid_glass.dart';
 import 'package:rxdart/rxdart.dart';
@@ -192,23 +191,160 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
     });
   }
 
-  Widget _encoderUI(Color color) {
+  Widget _encoderUI(Color color, GlassStyle style) {
     final height = _settings.height;
     final theme = Theme.of(context);
+
     if (height == null) {
-      return Text('--', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.38), fontSize: 28));
+      return LiquidGlass(
+        style: style,
+        accent: color,
+        glow: Color.lerp(color, Colors.black, 0.5)!,
+        child: Center(
+          child: Text(
+            '--',
+            style: TextStyle(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.38),
+              fontSize: 28,
+            ),
+          ),
+        ),
+      );
     }
+
+    final glow = Color.lerp(color, Colors.black, 0.5)!;
+    final Widget left;
+    final Widget right;
+
     if (_mode != DeskDisplayMode.display) {
-      return DeskMode.encoder(mode: _mode, settings: _settings);
+      final isSit = _mode == DeskDisplayMode.sit;
+      final modeColor = isSit ? const Color(0xFF4FC3F7) : const Color(0xFFFF7043);
+      final double targetHeight = isSit ? _settings.sitHeight : _settings.standHeight;
+
+      left = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '${targetHeight.toStringAsFixed(0)} cm',
+          style: TextStyle(
+            color: modeColor,
+            fontSize: 30,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.5,
+          ),
+        ),
+      );
+
+      right = _PresetBadge(
+        label: isSit ? 'SIT' : 'STAND',
+        color: modeColor,
+        isSit: isSit,
+      );
+    } else if (_isEditing) {
+      left = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '${_settings.target.toStringAsFixed(0)} cm',
+          style: TextStyle(
+            color: color,
+            fontSize: 30,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.5,
+          ),
+        ),
+      );
+
+      right = const _PresetBadge(
+        label: 'SET',
+        color: Color(0xFF30D158),
+        isSit: null,
+      );
+    } else if (_showSaved) {
+      left = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '${_settings.target.toStringAsFixed(0)} cm',
+          style: TextStyle(
+            color: color,
+            fontSize: 30,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.5,
+          ),
+        ),
+      );
+
+      right = const _PresetBadge(
+        label: 'MOVING',
+        color: Color(0xFF30D158),
+        isSit: null,
+      );
+    } else {
+      left = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '${height.toStringAsFixed(0)} cm',
+          style: TextStyle(
+            color: color,
+            fontSize: 30,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.5,
+          ),
+        ),
+      );
+
+      final isSitCloser = (height - _settings.sitHeight).abs() < (height - _settings.standHeight).abs();
+      final isExact = (height - (isSitCloser ? _settings.sitHeight : _settings.standHeight)).abs() < 0.5;
+      final badgeColor = isSitCloser ? const Color(0xFF4FC3F7) : const Color(0xFFFF7043);
+      final badgeLabel = isSitCloser ? 'SIT' : 'STAND';
+
+      right = _PresetBadge(
+        label: badgeLabel,
+        color: badgeColor,
+        isSit: isSitCloser,
+        dimmed: !isExact,
+      );
     }
-    if (_isEditing) {
-      return DeskEditingDisplay(settings: _settings, color: color);
-    }
-    if (_showSaved) {
-      return DeskSavedDisplay(target: _settings.target, color: color);
-    }
-    return DeskDisplayNow(settings: _settings, color: color);
+
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: Color(0xFF05070B)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(-0.6, -0.4),
+                radius: 1.2,
+                colors: [glow.withValues(alpha: style.bgGlow * 0.5), Colors.transparent],
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(style.margin),
+            child: lg.LiquidGlassLayer(
+              settings: style.settings,
+              child: Row(
+                children: [
+                  _cell(left, style),
+                  const SizedBox(width: 8),
+                  _cell(right, style),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
+
+  Widget _cell(Widget child, GlassStyle style) => Expanded(
+    child: lg.LiquidGlass(
+      shape: lg.LiquidRoundedSuperellipse(borderRadius: style.radius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Center(child: child),
+      ),
+    ),
+  );
 
   Widget _keypadUI(Color color) {
     final height = _settings.height;
@@ -233,16 +369,66 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
   @override
   Widget build(BuildContext context) {
     const color = Color(0xFF30D158); // green
+    final style = defaultGlassStyle;
     return StreamDeckAction(
       builder: (context) {
         final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
-        return LiquidGlass(
-          style: defaultGlassStyle,
-          accent: color,
-          glow: Color.lerp(color, Colors.black, 0.5)!,
-          child: Center(child: isEncoder ? _encoderUI(color) : _keypadUI(color)),
-        );
+        if (isEncoder) {
+          return _encoderUI(color, style);
+        } else {
+          return LiquidGlass(
+            style: style,
+            accent: color,
+            glow: Color.lerp(color, Colors.black, 0.5)!,
+            child: Center(child: _keypadUI(color)),
+          );
+        }
       },
     );
   }
 }
+
+class _PresetBadge extends StatelessWidget {
+  const _PresetBadge({
+    required this.label,
+    required this.color,
+    required this.isSit,
+    this.dimmed = false,
+  });
+
+  final String label;
+  final Color color;
+  final bool? isSit;
+  final bool dimmed;
+
+  @override
+  Widget build(BuildContext context) {
+    final badgeColor = dimmed ? color.withValues(alpha: 0.5) : color;
+    final prefix = isSit == null
+        ? ''
+        : isSit!
+            ? '↓ '
+            : '↑ ';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        border: Border.all(color: badgeColor.withValues(alpha: 0.5), width: 1.2),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '$prefix$label',
+          style: TextStyle(
+            color: badgeColor,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.5,
+          ),
+        ),
+      ),
+    );
+  }
+}
+

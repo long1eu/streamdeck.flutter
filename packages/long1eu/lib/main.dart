@@ -52,6 +52,13 @@ class Plugin extends StatelessWidget {
               icon: 'res/images/animation_mono',
               states: const [ManifestState(image: 'res/images/animation_icon')],
               propertyInspectorPath: 'res/ui/animation.html',
+              encoder: const ManifestEncoder(
+                triggerDescription: ManifestTriggerDescription(
+                  rotate: 'Adjust speed',
+                  push: 'Next style',
+                  touch: 'Next style',
+                ),
+              ),
               build: (context) => const AnimationAction(),
             ),
             ManifestAction.keypad(

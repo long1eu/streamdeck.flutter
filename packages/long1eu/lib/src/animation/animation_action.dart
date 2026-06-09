@@ -56,9 +56,46 @@ class _AnimationActionState extends State<AnimationAction> with SingleTickerProv
   }
 
   void _onEvent(CommonReceivedEvent event) {
-    if (event case DidReceiveSettingsEvent(:final payload)) {
-      _applySettings(payload.settings);
+    switch (event) {
+      case DidReceiveSettingsEvent(:final payload):
+        _applySettings(payload.settings);
+      case DialRotateEvent(:final payload):
+        _adjustSpeed(payload.ticks);
+      case DialDownEvent():
+        _cycleAnimation();
+      case TouchTapEvent():
+        _cycleAnimation();
+      case KeyDownEvent():
+        _cycleAnimation();
+      default:
+        break;
     }
+  }
+
+  void _adjustSpeed(int ticks) {
+    final newSpeed = (_speed + ticks * 0.1).clamp(0.25, 4.0);
+    if (newSpeed == _speed) return;
+    setState(() {
+      _speed = newSpeed;
+    });
+    _retarget();
+    _persistSettings();
+  }
+
+  void _cycleAnimation() {
+    final nextIndex = (kAnimations.indexOf(_option) + 1) % kAnimations.length;
+    final next = kAnimations[nextIndex];
+    setState(() {
+      _option = next;
+    });
+    _persistSettings();
+  }
+
+  void _persistSettings() {
+    client.setSettings(settings: {
+      'animation': _option.id,
+      'speed': _speed,
+    });
   }
 
   void _applySettings(Map<String, dynamic> settings) {
