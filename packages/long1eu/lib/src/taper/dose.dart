@@ -7,6 +7,7 @@ import 'package:long1eu/src/taper/widgets/background.dart';
 import 'package:long1eu/src/taper/widgets/display_daily.dart';
 import 'package:long1eu/src/taper/widgets/display_dosing.dart';
 import 'package:long1eu/src/taper/widgets/loading.dart';
+import 'package:long1eu/src/taper/widgets/route_badge.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 enum _DisplayMode { daily, dosing, posting }
@@ -76,33 +77,16 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
         if (_mode == _DisplayMode.dosing) {
           _logDose(_dose);
         } else if (_mode == _DisplayMode.daily) {
-          final toggled = _unit == Unit.mg ? Unit.ml : Unit.mg;
-          final converted = _convertDose(_dose, toggled);
-          setState(() {
-            _unit = toggled;
-            if (converted != null) _dose = converted;
-          });
-          _setDosingMode();
-          _scheduleReset();
+          _toggleUnit();
         }
-      case TouchTapEvent():
-        if (_mode == _DisplayMode.dosing) {
-          final nextIndex = (_route.index + 1) % Route.values.length;
-          setState(() {
-            _route = Route.values[nextIndex];
-          });
-          client.setSettings(settings: {'dose': _doseInMg, 'route': _route.name});
-          _sendStatusToPI();
-          _scheduleReset();
-        } else if (_mode == _DisplayMode.daily) {
-          final toggled = _unit == Unit.mg ? Unit.ml : Unit.mg;
-          final converted = _convertDose(_dose, toggled);
-          setState(() {
-            _unit = toggled;
-            if (converted != null) _dose = converted;
-          });
-          _setDosingMode();
-          _scheduleReset();
+      case TouchTapEvent(:final payload):
+        // The strip shows two cells: left is the dose/unit, right is the route.
+        // Touch the matching half to act on it.
+        final x = payload.tapPos.isNotEmpty ? payload.tapPos.first : 0;
+        if (x >= layout.touchWidth / 2) {
+          _cycleRoute();
+        } else {
+          _toggleUnit();
         }
       case DidReceiveSettingsEvent(:final payload):
         final raw = payload.settings['dose'];
@@ -126,6 +110,25 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
       default:
         break;
     }
+  }
+
+  void _cycleRoute() {
+    final nextIndex = (_route.index + 1) % Route.values.length;
+    setState(() => _route = Route.values[nextIndex]);
+    client.setSettings(settings: {'dose': _doseInMg, 'route': _route.name});
+    _sendStatusToPI();
+    if (_mode == _DisplayMode.dosing) _scheduleReset();
+  }
+
+  void _toggleUnit() {
+    final toggled = _unit == Unit.mg ? Unit.ml : Unit.mg;
+    final converted = _convertDose(_dose, toggled);
+    setState(() {
+      _unit = toggled;
+      if (converted != null) _dose = converted;
+    });
+    _setDosingMode();
+    _scheduleReset();
   }
 
   void _sendStatusToPI() {
@@ -231,25 +234,25 @@ class _TaperDoseActionState extends State<TaperDoseAction> with StreamDeckMixin 
     return StreamDeckAction(
       builder: (context) {
         final status = TaperProvider.statusOf(context);
+        final color = routeColor(_route);
 
-        Widget child;
-        final theme = Theme.of(context);
-        final color = theme.colorScheme.secondary;
+        // Loading uses a single glass card; both the resting and dosing views
+        // are two-cell split strips carrying their own glass, returned full-bleed.
         if (status == null || _mode == _DisplayMode.posting) {
-          child = TapperLoadingIndicator(color: color);
-        } else if (_mode == _DisplayMode.dosing) {
-          child = DisplayDosing(
+          return TaperBackground(glowColor: color, child: TapperLoadingIndicator(color: color));
+        }
+
+        if (_mode == _DisplayMode.dosing) {
+          return DisplayDosing(
             dose: _dose,
             unit: _unit,
-            label: _showSaved ? 'saved' : 'press dial to log',
+            label: _showSaved ? 'saved' : '',
             route: _route,
             color: color,
           );
-        } else {
-          child = DisplayDaily(summary: status.total, route: _route, color: color);
         }
 
-        return TaperBackground(glowColor: color, child: child);
+        return DisplayDaily(summary: status.total, route: _route, color: color);
       },
     );
   }

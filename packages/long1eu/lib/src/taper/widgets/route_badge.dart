@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart' hide Route;
 import 'package:long1eu/src/taper/data/models/status.dart';
 
+/// Accent colour per administration route — used for the badge and, on the dose
+/// dial, the whole tile so cycling the route visibly shifts the colour.
+Color routeColor(Route route) => switch (route) {
+  Route.oral => const Color(0xFFFF7043),
+  Route.iv => const Color(0xFF4FC3F7),
+  Route.im => const Color(0xFF80CBC4),
+  Route.buf => const Color(0xFFCE93D8),
+};
+
 class RouteBadge extends StatelessWidget {
   const RouteBadge({super.key, required this.route, this.color});
 
@@ -9,26 +18,19 @@ class RouteBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final routeColor =
-        color ??
-        switch (route) {
-          Route.oral => const Color(0xFFFF7043),
-          Route.iv => const Color(0xFF4FC3F7),
-          Route.im => const Color(0xFF80CBC4),
-          Route.buf => const Color(0xFFCE93D8),
-        };
+    final badgeColor = color ?? routeColor(route);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        border: Border.all(color: routeColor.withValues(alpha: 0.5), width: 1.0),
-        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: badgeColor.withValues(alpha: 0.5), width: 1.2),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         route.label.toUpperCase(),
         style: TextStyle(
-          color: routeColor,
-          fontSize: 11,
+          color: badgeColor,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.5,
         ),
