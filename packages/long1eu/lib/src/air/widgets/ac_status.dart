@@ -249,50 +249,87 @@ class _ModernStatus extends StatelessWidget {
     final accent = acColor(settings.hvacMode, isDark: isDark, isCupertino: isCupertino);
     final glow = acGlow(settings.hvacMode, isDark: isDark, isCupertino: isCupertino);
 
-    return LiquidGlass(
-      style: style,
-      accent: accent,
-      glow: glow,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _TemperatureRow(
-              current: current,
-              target: settings.targetTemp,
-              accent: accent,
-              glow: glow,
-              focused: focus == AcFocus.temp,
+    return DecoratedBox(
+      decoration: const BoxDecoration(color: Color(0xFF05070B)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(-0.6, -0.75),
+                radius: 1.25,
+                colors: [glow.withValues(alpha: style.bgGlow), Colors.transparent],
+              ),
             ),
-            const SizedBox(height: 6),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _ModeChip(
-                  icon: modeIcon(settings.hvacMode),
-                  label: modeLabel(settings.hvacMode),
-                  accent: accent,
-                  glow: glow,
-                  focused: focus == AcFocus.mode,
-                ),
-                const SizedBox(width: 6),
-                _ModeChip(
-                  icon: Icons.toys,
-                  label: settings.fan.toUpperCase(),
-                  accent: accent,
-                  glow: glow,
-                  focused: focus == AcFocus.fan,
-                ),
-              ],
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0.85, 0.95),
+                radius: 1.1,
+                colors: [accent.withValues(alpha: style.bgGlow * 0.75), Colors.transparent],
+              ),
             ),
-          ],
-        ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(style.margin),
+            child: lg.LiquidGlassLayer(
+              settings: style.settings,
+              child: Row(
+                children: [
+                  _cell(
+                    _TemperatureRow(
+                      current: current,
+                      target: settings.targetTemp,
+                      accent: accent,
+                      glow: glow,
+                      focused: focus == AcFocus.temp,
+                    ),
+                    style,
+                  ),
+                  const SizedBox(width: 8),
+                  _cell(
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _ModeChip(
+                          icon: modeIcon(settings.hvacMode),
+                          label: modeLabel(settings.hvacMode),
+                          accent: accent,
+                          glow: glow,
+                          focused: focus == AcFocus.mode,
+                        ),
+                        const SizedBox(height: 6),
+                        _ModeChip(
+                          icon: Icons.toys,
+                          label: settings.fan.toUpperCase(),
+                          accent: accent,
+                          glow: glow,
+                          focused: focus == AcFocus.fan,
+                        ),
+                      ],
+                    ),
+                    style,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  Widget _cell(Widget child, GlassStyle style) => Expanded(
+    child: lg.LiquidGlass(
+      shape: lg.LiquidRoundedSuperellipse(borderRadius: style.radius),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: child)),
+      ),
+    ),
+  );
 }
 
 class _TemperatureRow extends StatelessWidget {
@@ -372,7 +409,6 @@ class _ModeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return _FocusWrapper(
       focused: focused,
       accent: accent,
@@ -380,14 +416,15 @@ class _ModeChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: focused ? accent : theme.colorScheme.onSurface.withValues(alpha: 0.7), size: 13),
-          const SizedBox(width: 3),
+          Icon(icon, color: focused ? accent : accent.withValues(alpha: 0.85), size: 18),
+          const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
-              color: focused ? theme.colorScheme.onSurface : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-              fontSize: 12,
-              fontWeight: focused ? FontWeight.w600 : FontWeight.w400,
+              color: focused ? accent : accent.withValues(alpha: 0.85),
+              fontSize: 16,
+              fontWeight: focused ? FontWeight.w700 : FontWeight.w600,
+              letterSpacing: 0.3,
             ),
           ),
         ],
@@ -413,7 +450,7 @@ class _FocusWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!focused) {
       return Opacity(
-        opacity: 0.65,
+        opacity: 0.8,
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), child: child),
       );
     }

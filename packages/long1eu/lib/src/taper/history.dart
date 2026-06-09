@@ -4,7 +4,9 @@ import 'package:flutter/material.dart' hide Route;
 import 'package:long1eu/src/taper/data/models/status.dart';
 import 'package:long1eu/src/taper/provider.dart';
 import 'package:long1eu/src/taper/widgets/background.dart';
+import 'package:long1eu/src/taper/widgets/dose_split.dart';
 import 'package:long1eu/src/taper/widgets/loading.dart';
+import 'package:long1eu/src/taper/widgets/route_badge.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 const _pageSize = 20;
@@ -17,8 +19,8 @@ class TaperHistoryAction extends StatefulWidget {
 }
 
 class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeckMixin {
-  final _scrollController = FixedExtentScrollController();
   final _entries = <HistoryEntry>[];
+  int _selected = 0;
   bool _loading = true;
   bool _loadingMore = false;
   bool _hasMore = true;
@@ -50,10 +52,10 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
           _entries
             ..clear()
             ..addAll(entries);
+          _selected = 0;
           _hasMore = entries.length >= _pageSize;
           _loading = false;
         });
-        _scrollController.jumpToItem(0);
       }
     } on Exception catch (_) {
       if (mounted) setState(() => _loading = false);
@@ -82,10 +84,9 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
     switch (event) {
       case DialRotateEvent(:final payload):
         if (_entries.isEmpty) return;
-        final current = _scrollController.selectedItem;
-        final next = (current + payload.ticks).clamp(0, _entries.length - 1);
+        final next = (_selected + payload.ticks).clamp(0, _entries.length - 1);
         if (next >= _entries.length - 3) _fetchMore();
-        _scrollController.animateToItem(next, duration: const Duration(milliseconds: 150), curve: Curves.easeOut);
+        setState(() => _selected = next);
       case TouchTapEvent():
         _fetchInitial();
       default:
@@ -95,7 +96,6 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
 
   @override
   void dispose() {
-    _scrollController.dispose();
     _sub?.cancel();
     super.dispose();
   }
@@ -104,78 +104,51 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
   Widget build(BuildContext context) {
     final color = Theme.of(context).primaryColor;
     return StreamDeckAction(
-      animating: true,
       builder: (context) {
         if (_loading) {
-          return TaperBackground(
-            glowColor: color,
-            child: TapperLoadingIndicator(color: color),
-          );
+          return TaperBackground(glowColor: color, child: TapperLoadingIndicator(color: color));
         }
         if (_entries.isEmpty) {
           final theme = Theme.of(context);
           return TaperBackground(
             child: Center(
-              child: Text('no history', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.5), fontSize: 14, fontWeight: FontWeight.w500, letterSpacing: 0.8)),
+              child: Text(
+                'no history',
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.8,
+                ),
+              ),
             ),
           );
         }
 
-        return TaperBackground(
-          glowColor: color,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Clean minimalist selection indicator capsule (no glow or shadows)
-              IgnorePointer(
-                child: Container(
-                  height: 42,
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: color.withValues(alpha: 0.5), width: 1.0),
-                  ),
-                ),
-              ),
-              ListWheelScrollView.useDelegate(
-                controller: _scrollController,
-                itemExtent: 48,
-                diameterRatio: 1.5,
-                perspective: 0.003,
-                physics: const NeverScrollableScrollPhysics(),
-                childDelegate: ListWheelChildBuilderDelegate(
-                  childCount: _entries.length,
-                  builder: (context, index) {
-                    return _HistoryItem(entry: _entries[index], color: color);
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
+        final index = _selected.clamp(0, _entries.length - 1);
+        return _EntryView(entry: _entries[index]);
       },
     );
   }
 }
 
-class _HistoryItem extends StatelessWidget {
-  const _HistoryItem({required this.entry, required this.color});
+/// One past dose, in the same two-cell split as the dose dial: amount + time on
+/// the left, route on the right, accent tracking the route colour.
+class _EntryView extends StatelessWidget {
+  const _EntryView({required this.entry});
 
   final HistoryEntry entry;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final countStyle = theme.textTheme.displayLarge;
-    final hintStyle = theme.textTheme.bodyMedium;
+    final color = routeColor(entry.route);
 
     final local = entry.time.toLocal();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final entryDay = DateTime(local.year, local.month, local.day);
     final diff = today.difference(entryDay).inDays;
-
     final hm =
         '${local.hour.toString().padLeft(2, '0')}:'
         '${local.minute.toString().padLeft(2, '0')}';
@@ -189,44 +162,35 @@ class _HistoryItem extends StatelessWidget {
         ? entry.amount.toInt().toString()
         : entry.amount.toStringAsFixed(1);
 
-    final sourceColor = switch (entry.source) {
-      Source.diluted => const Color(0xFFFF7043),
-      Source.stock => const Color(0xFF80CBC4),
-      Source.solid => const Color(0xFF4FC3F7),
-    };
-
-    return Container(
-      alignment: Alignment.center,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                amount,
-                style: countStyle?.copyWith(color: sourceColor, fontSize: 20, fontWeight: FontWeight.w400),
+    return DoseSplit(
+      color: color,
+      left: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          '$amount ${entry.unit.name}',
+          maxLines: 1,
+          style: TextStyle(color: color, fontSize: 30, fontWeight: FontWeight.w500, letterSpacing: 0.5),
+        ),
+      ),
+      right: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RouteBadge(route: entry.route, color: color),
+            const SizedBox(height: 4),
+            Text(
+              timeLabel,
+              maxLines: 1,
+              style: TextStyle(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.0,
               ),
-              const SizedBox(width: 3),
-              Text(
-                entry.unit.name,
-                style: countStyle?.copyWith(color: sourceColor.withValues(alpha: 0.8), fontSize: 12, fontWeight: FontWeight.w400),
-              ),
-            ],
-          ),
-          const SizedBox(height: 1),
-          Text(
-            '$timeLabel  ·  ${entry.route.name.toUpperCase()}',
-            style: hintStyle?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1.0,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
