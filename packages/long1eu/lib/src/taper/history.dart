@@ -4,7 +4,6 @@ import 'package:flutter/material.dart' hide Route;
 import 'package:long1eu/src/taper/data/models/status.dart';
 import 'package:long1eu/src/taper/provider.dart';
 import 'package:long1eu/src/taper/widgets/background.dart';
-import 'package:long1eu/src/taper/widgets/dose_split.dart';
 import 'package:long1eu/src/taper/widgets/loading.dart';
 import 'package:long1eu/src/taper/widgets/route_badge.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
@@ -125,26 +124,43 @@ class _TaperHistoryActionState extends State<TaperHistoryAction> with StreamDeck
           );
         }
 
-        final index = _selected.clamp(0, _entries.length - 1);
-        return _EntryView(entry: _entries[index]);
+        final selected = _selected.clamp(0, _entries.length - 1);
+        return _TrendView(entries: _entries, selected: selected);
       },
     );
   }
 }
 
-/// One past dose, in the same two-cell split as the dose dial: amount + time on
-/// the left, route on the right, accent tracking the route colour.
-class _EntryView extends StatelessWidget {
-  const _EntryView({required this.entry});
+/// A mini bar chart of recent doses (height = amount, colour = route), with the
+/// selected bar lit up and its detail on the right. Rotating scrubs the cursor.
+class _TrendView extends StatelessWidget {
+  const _TrendView({required this.entries, required this.selected});
 
-  final HistoryEntry entry;
+  final List<HistoryEntry> entries;
+  final int selected;
+
+  static const int _maxBars = 14;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = routeColor(entry.route);
 
-    final local = entry.time.toLocal();
+    // A window of bars centred on the selected entry, scrolling as it moves.
+    final count = entries.length < _maxBars ? entries.length : _maxBars;
+    final maxStart = entries.length - count;
+    var start = selected - count ~/ 2;
+    start = start.clamp(0, maxStart < 0 ? 0 : maxStart);
+    final window = entries.sublist(start, start + count);
+
+    var maxAmount = 0.0;
+    for (final e in window) {
+      if (e.amount > maxAmount) maxAmount = e.amount;
+    }
+
+    final sel = entries[selected];
+    final selColor = routeColor(sel.route);
+
+    final local = sel.time.toLocal();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final entryDay = DateTime(local.year, local.month, local.day);
@@ -157,36 +173,57 @@ class _EntryView extends StatelessWidget {
       1 => 'yday $hm',
       _ => '${local.day}/${local.month} $hm',
     };
+    final amount = sel.amount.truncateToDouble() == sel.amount
+        ? sel.amount.toInt().toString()
+        : sel.amount.toStringAsFixed(1);
 
-    final amount = entry.amount.truncateToDouble() == entry.amount
-        ? entry.amount.toInt().toString()
-        : entry.amount.toStringAsFixed(1);
-
-    return DoseSplit(
-      color: color,
-      left: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          '$amount ${entry.unit.name}',
-          maxLines: 1,
-          style: TextStyle(color: color, fontSize: 30, fontWeight: FontWeight.w500, letterSpacing: 0.5),
-        ),
-      ),
-      right: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return TaperBackground(
+      glowColor: selColor,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            RouteBadge(route: entry.route, color: color),
-            const SizedBox(height: 4),
-            Text(
-              timeLabel,
-              maxLines: 1,
-              style: TextStyle(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.0,
+            Expanded(
+              flex: 2,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$amount ${sel.unit.name}',
+                      maxLines: 1,
+                      style: TextStyle(color: selColor, fontSize: 26, fontWeight: FontWeight.w600, letterSpacing: 0.5),
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$timeLabel · ${sel.route.label.toUpperCase()}',
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 3,
+              child: CustomPaint(
+                painter: _TrendBarsPainter(
+                  bars: [for (final e in window) (amount: e.amount, color: routeColor(e.route))],
+                  selectedIndex: selected - start,
+                  maxAmount: maxAmount,
+                ),
               ),
             ),
           ],
@@ -194,4 +231,42 @@ class _EntryView extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TrendBarsPainter extends CustomPainter {
+  _TrendBarsPainter({required this.bars, required this.selectedIndex, required this.maxAmount});
+
+  final List<({double amount, Color color})> bars;
+  final int selectedIndex;
+  final double maxAmount;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = bars.length;
+    if (n == 0) return;
+    final slot = size.width / n;
+    final baseWidth = slot * 0.55;
+    const topInset = 6.0;
+    final fullHeight = size.height - topInset;
+
+    for (var i = 0; i < n; i++) {
+      final selected = i == selectedIndex;
+      final raw = maxAmount > 0 ? bars[i].amount / maxAmount : 0.0;
+      final height = raw.clamp(0.12, 1.0) * fullHeight;
+      final width = selected ? baseWidth * 1.35 : baseWidth;
+      final x = slot * i + (slot - width) / 2;
+      final y = size.height - height;
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(x, y, width, height),
+          topLeft: const Radius.circular(2),
+          topRight: const Radius.circular(2),
+        ),
+        Paint()..color = bars[i].color.withValues(alpha: selected ? 1.0 : 0.4),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TrendBarsPainter old) => true;
 }
