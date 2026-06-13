@@ -57,3 +57,6 @@ macos/Flutter/ephemeral/
 
 # App logs
 app.log
+
+# Home Assistant bootstrap credentials (use secrets.example.dart as template)
+lib/src/ha/secrets.dart
