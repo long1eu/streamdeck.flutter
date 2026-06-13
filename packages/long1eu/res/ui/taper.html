@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8"/>
-    <title>Taper Dose Settings</title>
+    <title>Taper Settings</title>
     <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
     <style>
         .divider {
@@ -67,19 +67,32 @@
     </style>
 </head>
 <body>
-<sdpi-item label="Dose">
-    <sdpi-range id="doseRange" default="25" setting="dose" showlabels="true" min="0" max="200" step="5"></sdpi-range>
-    <span id="doseValue">25 mg</span>
-</sdpi-item>
 
-<sdpi-item label="Route">
-	<select class="sdpi-item-value" id="routeSelect" setting="route">
-		<option value="oral">Oral</option>
-		<option value="iv">IV</option>
-		<option value="im">IM</option>
-		<option value="buf">Buf</option>
-	</select>
-</sdpi-item>
+<div id="keypad-settings" style="display: none;">
+    <sdpi-item label="Source">
+        <sdpi-select id="sourceSelect" setting="source" default="diluted">
+            <option value="diluted">Diluted</option>
+            <option value="stock">Stock</option>
+            <option value="solid">Solid</option>
+        </sdpi-select>
+    </sdpi-item>
+</div>
+
+<div id="encoder-settings" style="display: none;">
+    <sdpi-item label="Dose">
+        <sdpi-range id="doseRange" default="25" setting="dose" showlabels="true" min="0" max="200" step="5"></sdpi-range>
+        <span id="doseValue">25 mg</span>
+    </sdpi-item>
+
+    <sdpi-item label="Route">
+        <select class="sdpi-item-value" id="routeSelect" setting="route">
+            <option value="oral">Oral</option>
+            <option value="iv">IV</option>
+            <option value="im">IM</option>
+            <option value="buf">Buf</option>
+        </select>
+    </sdpi-item>
+</div>
 
 <div class="divider"></div>
 <div class="status-title">Live Status</div>
@@ -115,7 +128,6 @@
             '</div>';
     }
 
-
     function updateDoseLabel(value) {
         document.getElementById("doseValue").textContent = value + " mg";
     }
@@ -132,15 +144,31 @@
     });
 
     SDPIComponents.streamDeckClient.didReceiveSettings.subscribe(function (event) {
-        const settings = (event.payload || event).settings || {};
+        const payload = event.payload || event;
+        const settings = payload.settings || {};
+        
+        const controller = payload.controller;
+        if (controller === "keypad") {
+            document.getElementById("keypad-settings").style.display = "block";
+            document.getElementById("encoder-settings").style.display = "none";
+        } else if (controller === "encoder") {
+            document.getElementById("keypad-settings").style.display = "none";
+            document.getElementById("encoder-settings").style.display = "block";
+        } else {
+            document.getElementById("keypad-settings").style.display = "block";
+            document.getElementById("encoder-settings").style.display = "block";
+        }
+
         if (settings.dose !== undefined) {
             updateDoseLabel(settings.dose);
         }
-		if (settings.route !== undefined) {
-			document.getElementById("routeSelect").value = settings.route;
-		}
+        if (settings.route !== undefined) {
+            document.getElementById("routeSelect").value = settings.route;
+        }
+        if (settings.source !== undefined) {
+            document.getElementById("sourceSelect").value = settings.source;
+        }
     });
-
 </script>
 </body>
 </html>

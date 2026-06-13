@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart' as lg;
 import 'package:long1eu/src/desk/data/models/desk_settings.dart';
 import 'package:long1eu/src/desk/widgets/desk_display.dart';
-import 'package:long1eu/src/desk/widgets/desk_mode.dart';
 import 'package:long1eu/src/ha/connection.dart';
+import 'package:long1eu/src/ha/client.dart';
 import 'package:long1eu/src/widgets/liquid_glass.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
@@ -16,8 +16,6 @@ const sitButton = 'button.desk_controller_sit';
 const standButton = 'button.desk_controller_stand';
 const sittingHeight = 'number.desk_controller_sitting_height';
 const standingHeight = 'number.desk_controller_standing_height';
-
-enum DeskDisplayMode { display, sit, stand }
 
 class DeskHeightAction extends StatefulWidget {
   const DeskHeightAction({super.key});
@@ -31,10 +29,8 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
   DeskSettings _settings = const DeskSettings();
   bool _haReady = false;
-  DeskDisplayMode _mode = DeskDisplayMode.display;
   bool _isEditing = false;
   bool _showSaved = false;
-  Timer? _resetTimer;
   Timer? _savedTimer;
   bool _initialized = false;
 
@@ -50,14 +46,46 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
   Future<void> _init() async {
     client.getSettings();
 
-    client //
-        .eventsFor()
+    // Listen to global settings changes.
+    client.events
+        .whereType<DidReceiveGlobalSettingsEvent>()
         .takeWhile((_) => mounted)
-        .listen(_onSdEvent)
+        .listen((event) {
+          final settings = event.settings;
+          final url = settings['haUrl'] as String?;
+          final token = settings['haToken'] as String?;
+          if (url != null && token != null) {
+            ha.updateCredentials(url, token);
+          }
+        })
+        .addTo(_sub);
+
+    // Request global settings and wait for them to load.
+    try {
+      final globalSettingsEvent = await client.getGlobalSettings().timeout(const Duration(seconds: 1));
+      final settings = globalSettingsEvent.settings;
+      final url = settings['haUrl'] as String?;
+      final token = settings['haToken'] as String?;
+      if (url != null && token != null) {
+        ha.updateCredentials(url, token);
+      }
+    } on Exception catch (_) {
+      // Timeout or error: proceed with hardcoded fallback.
+    }
+
+    client.eventsFor().takeWhile((_) => mounted).listen(_onSdEvent).addTo(_sub);
+
+    // Listen to connection changes.
+    ha.connection
+        .takeWhile((_) => mounted)
+        .listen((state) {
+          if (state == HaosConnectionState.ready) {
+            _updateFromHa();
+          }
+        })
         .addTo(_sub);
 
     await ha.connect();
-
     if (mounted) {
       _haReady = true;
       _updateFromHa();
@@ -79,7 +107,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
     setState(() {
       _settings = _settings.copyWith(
         height: h ?? _settings.height,
-        target: t ?? _settings.target,
+        target: _isEditing ? _settings.target : (t ?? _settings.target),
         sitHeight: sit ?? _settings.sitHeight,
         standHeight: stand ?? _settings.standHeight,
       );
@@ -96,99 +124,58 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
           });
         }
       case DialRotateEvent(:final payload):
-        if (!_isEditing) {
-          setState(() {
-            if (_settings.height != null) {
-              _settings = _settings.copyWith(target: _settings.height!);
-            }
-            _isEditing = true;
-          });
-        } else {
-          setState(() {
-            _settings = _settings.copyWith(target: (_settings.target + payload.ticks).clamp(67, 130));
-          });
-        }
-        _scheduleReset();
+        setState(() {
+          final baseTarget = _isEditing ? _settings.target : (_settings.height ?? _settings.target);
+          _settings = _settings.copyWith(target: (baseTarget + payload.ticks).clamp(67, 130));
+          _isEditing = true;
+        });
       case DialDownEvent():
-      case TouchTapEvent():
-        if (_isEditing) {
-          _moveDesk(savePreset: true);
+        _moveDesk();
+      case TouchTapEvent(:final payload):
+        final x = payload.tapPos.isNotEmpty ? payload.tapPos.first : 0;
+        if (x < layout.touchWidth / 2) {
+          _triggerPreset(isSit: true);
         } else {
-          _cycleMode();
+          _triggerPreset(isSit: false);
         }
       case KeyDownEvent():
-        _cycleMode();
+        final currentHeight = _settings.height ?? _settings.sitHeight;
+        final isCloserToSit = (currentHeight - _settings.sitHeight).abs() < (currentHeight - _settings.standHeight).abs();
+        _triggerPreset(isSit: !isCloserToSit);
       default:
         break;
     }
   }
 
-  void _cycleMode() {
-    _resetTimer?.cancel();
-    final next = switch (_mode) {
-      DeskDisplayMode.display => DeskDisplayMode.sit,
-      DeskDisplayMode.sit => DeskDisplayMode.stand,
-      DeskDisplayMode.stand => DeskDisplayMode.display,
-    };
-    _savedTimer?.cancel();
+  void _triggerPreset({required bool isSit}) {
+    final targetH = isSit ? _settings.sitHeight : _settings.standHeight;
+    ha.pressButton(isSit ? sitButton : standButton);
     setState(() {
-      _showSaved = false;
-      _mode = next;
+      _isEditing = false;
+      _showSaved = _settings.height == null || (_settings.height! - targetH).abs() > 0.5;
+      _settings = _settings.copyWith(target: targetH);
     });
-    if (next != DeskDisplayMode.display) {
-      _resetTimer = Timer(const Duration(seconds: 3), () {
-        if (!mounted) return;
-        final targetH = next == DeskDisplayMode.sit ? _settings.sitHeight : _settings.standHeight;
-        ha.pressButton(next == DeskDisplayMode.stand ? standButton : sitButton);
-        setState(() {
-          _showSaved = _settings.target != targetH;
-          _settings = _settings.copyWith(target: targetH);
-          _mode = DeskDisplayMode.display;
-        });
-        _savedTimer = Timer(const Duration(seconds: 1), () {
-          if (mounted) setState(() => _showSaved = false);
-        });
-      });
-    }
+    _savedTimer?.cancel();
+    _savedTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _showSaved = false);
+    });
   }
 
-  void _moveDesk({bool savePreset = false}) {
-    _resetTimer?.cancel();
-
+  void _moveDesk() {
     final target = _settings.target;
-    if (savePreset) {
-      final distToSit = (target - _settings.sitHeight).abs();
-      final distToStand = (target - _settings.standHeight).abs();
-      if (distToSit <= distToStand) {
-        ha.setValue(sittingHeight, value: target);
-        ha.pressButton(sitButton);
-        client.setSettings(settings: _settings.copyWith(sitHeight: target));
-      } else {
-        ha.setValue(standingHeight, value: target);
-        ha.pressButton(standButton);
-        client.setSettings(settings: _settings.copyWith(standHeight: target));
-      }
-    } else {
-      ha.setValue(targetEntity, value: target);
-    }
+    ha.setValue(targetEntity, value: target);
 
-    final moved = _settings.height == null || target != _settings.height;
+    final moved = _settings.height == null || (target - _settings.height!).abs() > 0.5;
     setState(() {
       _isEditing = false;
       _showSaved = moved;
     });
     if (moved) {
-      _savedTimer = Timer(const Duration(seconds: 1), () {
+      _savedTimer?.cancel();
+      _savedTimer = Timer(const Duration(milliseconds: 1500), () {
         if (mounted) setState(() => _showSaved = false);
       });
     }
-  }
-
-  void _scheduleReset() {
-    _resetTimer?.cancel();
-    _resetTimer = Timer(const Duration(seconds: 3), () {
-      if (mounted && _isEditing) _moveDesk();
-    });
   }
 
   Widget _encoderUI(Color color, GlassStyle style) {
@@ -216,30 +203,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
     final Widget left;
     final Widget right;
 
-    if (_mode != DeskDisplayMode.display) {
-      final isSit = _mode == DeskDisplayMode.sit;
-      final modeColor = isSit ? const Color(0xFF4FC3F7) : const Color(0xFFFF7043);
-      final double targetHeight = isSit ? _settings.sitHeight : _settings.standHeight;
-
-      left = FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          '${targetHeight.toStringAsFixed(0)} cm',
-          style: TextStyle(
-            color: modeColor,
-            fontSize: 30,
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.5,
-          ),
-        ),
-      );
-
-      right = _PresetBadge(
-        label: isSit ? 'SIT' : 'STAND',
-        color: modeColor,
-        isSit: isSit,
-      );
-    } else if (_isEditing) {
+    if (_isEditing) {
       left = FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
@@ -352,16 +316,12 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
     if (height == null) {
       return Text('--', style: TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.38), fontSize: 36));
     }
-    if (_mode == DeskDisplayMode.sit || _mode == DeskDisplayMode.stand) {
-      return DeskMode.keypad(mode: _mode, settings: _settings);
-    }
     return DeskDisplayNow(settings: _settings, color: color);
   }
 
   @override
   void dispose() {
     _sub.cancel();
-    _resetTimer?.cancel();
     _savedTimer?.cancel();
     super.dispose();
   }

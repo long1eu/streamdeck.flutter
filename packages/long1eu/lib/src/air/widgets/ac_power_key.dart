@@ -57,63 +57,63 @@ class _ModernKey extends StatelessWidget {
         fit: StackFit.expand,
         alignment: Alignment.center,
         children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _TempArcPainter(
-                  current: current,
-                  target: settings.targetTemp,
-                  accent: accent,
-                  glow: glow,
-                  minTemp: 16,
-                  maxTemp: 30,
-                ),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 0),
-                    child: current != null
-                        ? Text(
-                            '${current!.toStringAsFixed(0)}°',
-                            style: TextStyle(
-                              color: accent,
-                              fontSize: 30,
-                              fontWeight: FontWeight.w400,
-                              height: 1.0,
-                            ),
-                          )
-                        : Text(
-                            '--',
-                            style: TextStyle(
-                              color: accent.withValues(alpha: 0.5),
-                              fontSize: 30,
-                              height: 1.0,
-                            ),
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _TempArcPainter(
+                current: current,
+                target: settings.targetTemp,
+                accent: accent,
+                glow: glow,
+                minTemp: 16,
+                maxTemp: 30,
+              ),
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 0),
+                  child: current != null
+                      ? Text(
+                          '${current!.toStringAsFixed(0)}°',
+                          style: TextStyle(
+                            color: accent,
+                            fontSize: 30,
+                            fontWeight: FontWeight.w400,
+                            height: 1.0,
                           ),
-                  ),
+                        )
+                      : Text(
+                          '--',
+                          style: TextStyle(
+                            color: accent.withValues(alpha: 0.5),
+                            fontSize: 30,
+                            height: 1.0,
+                          ),
+                        ),
                 ),
               ),
             ),
-            Positioned(
-              bottom: 4,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(modeIcon(settings.hvacMode), color: accent.withValues(alpha: 0.8), size: 11),
-                  const SizedBox(width: 2),
-                  Text(
-                    modeLabel(settings.hvacMode),
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.4,
-                      height: 1.0,
-                    ),
+          ),
+          Positioned(
+            bottom: 4,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(modeIcon(settings.hvacMode), color: accent.withValues(alpha: 0.8), size: 11),
+                const SizedBox(width: 2),
+                Text(
+                  modeLabel(settings.hvacMode),
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                    height: 1.0,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
     );
   }
 }
