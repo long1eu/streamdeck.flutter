@@ -14,11 +14,13 @@ enum HaosConnectionState { disconnected, connecting, connected, ready, failed }
 class HaosClient {
   HaosClient({required this.url, required this.token});
 
-  final String url;
-  final String token;
+  String url;
+  String token;
 
   WebSocket? _ws;
-  late Stream<Map<String, dynamic>> _incoming;
+  final _incomingController = StreamController<Map<String, dynamic>>.broadcast();
+  Stream<Map<String, dynamic>> get _incoming => _incomingController.stream;
+
   int _msgId = 0;
   bool _disposed = false;
   Future<void>? _connectFuture;
@@ -36,6 +38,20 @@ class HaosClient {
 
   Future<void> connect() => _connectFuture ??= _connect();
 
+  void updateCredentials(String newUrl, String newToken) {
+    if (url == newUrl && token == newToken) return;
+    _log.info('Updating Home Assistant credentials. URL: $newUrl');
+    url = newUrl;
+    token = newToken;
+    if (_ws != null || _connectFuture != null) {
+      _ws?.close();
+      _ws = null;
+      _connectFuture = null;
+      _connection.add(HaosConnectionState.disconnected);
+      connect();
+    }
+  }
+
   Future<void> _connect() async {
     _connection.add(HaosConnectionState.connecting);
     try {
@@ -43,9 +59,11 @@ class HaosClient {
       _log.info('Connected to Home Assistant');
       _connection.add(HaosConnectionState.connected);
 
-      _incoming = _ws!.map((raw) => jsonDecode(raw as String) as Map<String, dynamic>).asBroadcastStream();
-      _incoming.listen(
-        _onMessage,
+      _ws!.map((raw) => jsonDecode(raw as String) as Map<String, dynamic>).listen(
+        (data) {
+          _incomingController.add(data);
+          _onMessage(data);
+        },
         onError: (Object e) {
           _log.warning('WS error: $e');
           _reconnect();
@@ -146,6 +164,7 @@ class HaosClient {
   void dispose() {
     _disposed = true;
     _ws?.close();
+    _incomingController.close();
     _events.close();
     _connection.close();
   }
