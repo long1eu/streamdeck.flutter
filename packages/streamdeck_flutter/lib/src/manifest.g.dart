@@ -14,7 +14,7 @@ _ManifestAction _$ManifestActionFromJson(Map<String, dynamic> json) => _Manifest
   tooltip: json['Tooltip'] as String?,
   controllers:
       (json['Controllers'] as List<dynamic>?)?.map((e) => $enumDecode(_$ControllerTypeEnumMap, e)).toList() ??
-      const [ControllerType.keypad, ControllerType.encoder],
+      const <ControllerType>[.keypad, .encoder],
   propertyInspectorPath: json['PropertyInspectorPath'] as String?,
   supportedInMultiActions: json['SupportedInMultiActions'] as bool? ?? true,
   disableCaching: json['DisableCaching'] as bool? ?? false,

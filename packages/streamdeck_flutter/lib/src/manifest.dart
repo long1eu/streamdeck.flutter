@@ -13,9 +13,7 @@ sealed class ManifestAction with _$ManifestAction {
     @JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? build,
     @JsonKey(name: 'Icon') String? icon,
     @JsonKey(name: 'Tooltip') String? tooltip,
-    @JsonKey(name: 'Controllers')
-    @Default([ControllerType.keypad, ControllerType.encoder])
-    List<ControllerType> controllers,
+    @JsonKey(name: 'Controllers') @Default(<ControllerType>[.keypad, .encoder]) List<ControllerType> controllers,
     @JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,
     @JsonKey(name: 'SupportedInMultiActions') @Default(true) bool supportedInMultiActions,
     @JsonKey(name: 'DisableCaching') @Default(false) bool disableCaching,

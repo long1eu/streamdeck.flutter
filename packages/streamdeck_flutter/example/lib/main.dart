@@ -126,7 +126,7 @@ class ExampleApp extends StatelessWidget {
                 'pick Aurora, Starfield, Pulse, or Calibration in the inspector.',
             icon: 'assets/imgs/animation',
             states: const [ManifestState(image: 'assets/imgs/animation')],
-            controllers: const [ControllerType.keypad, ControllerType.encoder],
+            controllers: const [.keypad, .encoder],
             propertyInspectorPath: 'assets/ui/panorama.html',
             build: (context) => const PanoramaAction(),
           ),
