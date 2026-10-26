@@ -11,7 +11,7 @@ const _binary = 'long1eu';
 const _uuid = 'eu.long1.streamdeck.flutter';
 
 void main(List<String> args) {
-  Logger.root.level = Level.ALL;
+  Logger.root.level = .ALL;
   HeadlessBinding.ensureInitialized();
   runHeadless(Plugin(connection: ConnectionInfo.fromArgs(args)));
 }

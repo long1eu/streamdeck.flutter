@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:args/command_runner.dart';
 import 'package:standard_message_codec/standard_message_codec.dart';
@@ -170,7 +169,7 @@ List<String> _readAssetManifest(String path) {
   final file = File(path);
   if (!file.existsSync()) return [];
   final bytes = file.readAsBytesSync();
-  final decoded = const StandardMessageCodec().decodeMessage(ByteData.sublistView(bytes));
+  final decoded = const StandardMessageCodec().decodeMessage(.sublistView(bytes));
   if (decoded is Map) {
     return decoded.keys.cast<String>().toList();
   }

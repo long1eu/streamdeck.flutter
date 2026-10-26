@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +41,7 @@ class Raster {
   int _frameCount = 0;
   int _totalFrameUs = 0;
   int _totalBytes = 0;
-  DateTime _lastSummary = DateTime.now();
+  DateTime _lastSummary = .now();
 
   // frames are always for the right context since the action registers/unregisters itself on init/dispose.
   Stream<RenderTask> get tasks => _tasksSubject.stream;
@@ -170,7 +169,7 @@ class Raster {
 
     // Hash raw RGBA to detect changes cheaply.
     sw.reset();
-    final rawData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final rawData = await image.toByteData(format: .rawRgba);
     if (rawData == null) {
       image.dispose();
       return null;
