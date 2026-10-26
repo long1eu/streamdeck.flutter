@@ -1,6 +1,6 @@
 # Stream Deck Flutter Monorepo
 
-A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI headless (no on-screen window), captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 JPEG via the Stream Deck WebSocket protocol. Actions receive input (key/dial/touch) as typed events from the protocol stream (`client.eventsFor`), surfaced through `StreamDeckAction` callbacks.
+A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI headless (no on-screen window), captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 PNG via the Stream Deck WebSocket protocol. Actions receive input (key/dial/touch) as typed events from the protocol stream (`client.eventsFor`), surfaced through `StreamDeckAction` callbacks.
 
 Target device: **Stream Deck +** (4×2 keys at 118px logical / 236px @2x, 4 encoder slots with 200×100px logical touchscreen strips / 400×200px @2x). Other Stream Deck devices are described in `Layout.forDevice`.
 
@@ -11,7 +11,7 @@ Stream Deck App (WS Server)
     ↕ WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
     ├── streamdeck_client      → pure Dart: connects, registers, sends commands, events
-    ├── streamdeck_flutter     → Flutter: headless render, tile slicing, JPEG encode
+    ├── streamdeck_flutter     → Flutter: headless render, tile slicing, PNG encode
     ├── streamdeck_flutter/example/  → demo plugin with 4 actions
     └── long1eu/               → personal plugin (counter, taper, desk, animations)
 ```
@@ -36,12 +36,12 @@ packages/
       fps.dart                 # FPS counter overlay (debug only)
       grid.dart                # buildGrid — device grid with empty-slot placeholders
       headless.dart            # runHeadless — detached render tree, no on-screen window
-      jpeg_worker.dart         # JpegWorker — background isolate that JPEG-encodes tiles
       keypad.dart              # Keypad — positions key in grid
       layout.dart              # Layout — per-device grid/key/encoder geometry
       logging.dart             # Plugin logging setup
       manifest.dart            # Manifest models for manifest.json generation (freezed); ManifestAction.build renders the action
-      raster.dart              # Raster — capture, FNV change detection, dispatch to JpegWorker
+      png_worker.dart          # PngWorker — background isolate that PNG-encodes tiles
+      raster.dart              # Raster — capture, FNV change detection, dispatch to PngWorker
       registration.dart        # Action registration (CaptureBoundary ↔ Raster); gesture injection (unused headless)
       streamdeck.dart          # StreamDeckPlugin top-level widget + StreamDeck access
       task.dart                # RenderTask model (freezed)
@@ -115,7 +115,7 @@ The SD app launches the plugin with CLI args: `-port`, `-pluginUUID`, `-register
 
 - **Registration**: connect to `ws://localhost:{port}`, send `{"event": registerEvent, "uuid": pluginUUID}`
 - **Inbound events**: `willAppear`, `willDisappear`, `keyDown`, `keyUp`, `touchTap`, `dialRotate`, `dialDown`, `dialUp`, `didReceiveSettings`
-- **Outbound commands**: `setImage` (base64 image for keys), `setFeedback` (base64 image for encoder touchscreen via `canvas` key) — both take a `mimeType` (default `image/png`; the renderer sends `image/jpeg`) — `setTitle`, `setFeedbackLayout`, `setSettings`, `showAlert`, `showOk`, `setState`
+- **Outbound commands**: `setImage` (base64 image for keys), `setFeedback` (base64 image for encoder touchscreen via `canvas` key) — both take a `mimeType` (default `image/png`, which the renderer sends) — `setTitle`, `setFeedbackLayout`, `setSettings`, `showAlert`, `showOk`, `setState`
 
 ## Layout (`Layout` in `streamdeck_flutter`)
 
@@ -159,7 +159,7 @@ dart run build_runner build --delete-conflicting-outputs
 - **Two-package split**: `streamdeck_client` is strictly the Stream Deck protocol — connection, events, commands, and raw action/device state — pure Dart with no Flutter dependency (usable in CLI tools, servers, non-Flutter plugins). Everything derived or for rendering lives in `streamdeck_flutter`: the manifest models, `Layout` geometry, and `buildGrid` (the device grid with empty-slot placeholders, computed from the client's `actions` + `devices`).
 - **Tile-based rendering**: Each action's `RepaintBoundary` is captured independently (`toImage` at the tile's exact size), located via `GlobalKey`. Only changed tiles are sent (FNV hash comparison) to minimize WebSocket traffic.
 - **Pixel ratio**: Captures each action's boundary at the device's reported `devicePixelRatio` (`ConnectionInfo.info.devicePixelRatio`), not a fixed value. The Stream Deck + reports `1.0`, so capturing above that only inflates the payload with no visible gain (the panel can't display beyond native res). `Raster.pixelRatio` carries this.
-- **Tile encoding**: The UI isolate captures (`toImage`), reads back RGBA (`toByteData`), and hashes for change detection (`Raster.hashBytes`, folds 4 bytes/step). Only *changed* tiles are sent to a long-lived background isolate (`JpegWorker`, `lib/src/jpeg_worker.dart`) that JPEG-encodes them (`Raster.jpegQuality`, default 85) via `package:image` — keeping the heavy DCT/quantization off the render thread. RGBA crosses via `TransferableTypedData`; unchanged tiles never touch the isolate. JPEG is ~3–4× smaller than PNG for the gradient-heavy UI, and the panel is opaque so the dropped alpha doesn't matter. `Raster.mimeType` is passed to `setImage`/`setFeedback`.
+- **Tile encoding**: The UI isolate captures (`toImage`), reads back RGBA (`toByteData`), and hashes for change detection (`Raster.hashBytes`, folds 4 bytes/step). Only *changed* tiles are sent to a long-lived background isolate (`PngWorker`, `lib/src/png_worker.dart`) that encodes them as lossless RGB PNG at zlib level 1 via `package:image`, off the render thread. RGBA crosses via `TransferableTypedData`; unchanged tiles never touch the isolate. The panel is opaque, so alpha is dropped. In `package:image`, PNG level 1 encodes ~9× faster than JPEG q85 (~0.6 ms vs ~5.5 ms per 144px tile) at ~5× the bytes (~24 KB base64), which only cross localhost. `Raster.mimeType` is passed to `setImage`/`setFeedback`.
 - **Headless**: `runHeadless(widget)` (in `headless.dart`) mounts the plugin in a *detached* render tree — its own `RenderView`/`PipelineOwner` (sized to a fixed `canvas`, default 3200²) attached to the binding's `BuildOwner` so `GlobalKey` per-tile capture still resolves — flushed every frame. Tiles are captured from this detached tree, so the macOS window is never used: the Runner `orderOut`s it and nothing resizes/re-orders it. Both `long1eu` and `example` use `runHeadless`. The only native channel left is `streamdeck.tick` (a GCD timer that pumps frames on the hidden window, where Dart timers are throttled); the `streamdeck.size` resize channel was removed with the window.
 - **Action context tracking**: `willAppear`/`willDisappear` events maintain a map of active action contexts with their controller type and grid position. Tile regions are rebuilt when contexts change.
 - **Input**: `StreamDeckAction` subscribes to the typed event stream (`client.eventsFor(context)`) and surfaces `onKeyDown`/`onKeyUp`/`onDialRotate`/`onDialDown`/`onDialUp`/`onTouchTap`/`onSettings` callbacks. (The older gesture-injection path in `registration.dart` — synthesizing pointer events into the widget tree — is bypassed under headless rendering, since the detached tree isn't in the binding's hit-test pipeline.)

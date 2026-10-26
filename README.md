@@ -1,6 +1,6 @@
 # Stream Deck Flutter
 
-A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI headless (no on-screen window), captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 JPEG via the Stream Deck WebSocket protocol. Input events from the Stream Deck arrive as a typed event stream, surfaced through `StreamDeckAction` callbacks.
+A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Renders Flutter UI headless (no on-screen window), captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 PNG via the Stream Deck WebSocket protocol. Input events from the Stream Deck arrive as a typed event stream, surfaced through `StreamDeckAction` callbacks.
 
 **Platform:** macOS only. The Flutter plugin runs as a headless macOS app — no other platforms are supported.
 
@@ -13,7 +13,7 @@ Target device: **Stream Deck +** (4x2 keys at 118px logical, 4 encoder slots wit
 | Package | Description |
 |---------|-------------|
 | [`streamdeck_client`](packages/streamdeck_client/) | Pure Dart client for the Stream Deck WebSocket protocol. Handles connection, reconnection, typed events, commands, and raw action/device state. No Flutter dependency. |
-| [`streamdeck_flutter`](packages/streamdeck_flutter/) | Flutter framework for building SD plugins. Headless rendering, per-action tile capture with change detection and JPEG encoding, manifest and layout models, and CLI tooling for build/run. |
+| [`streamdeck_flutter`](packages/streamdeck_flutter/) | Flutter framework for building SD plugins. Headless rendering, per-action tile capture with change detection and PNG encoding, manifest and layout models, and CLI tooling for build/run. |
 
 ```
 streamdeck_flutter → streamdeck_client (path dependency)
@@ -26,7 +26,7 @@ Stream Deck App (WS Server)
     ↕ WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
     ├── streamdeck_client      → connects, registers, sends commands, events
-    ├── streamdeck_flutter     → headless render, per-action tile capture, JPEG encode
+    ├── streamdeck_flutter     → headless render, per-action tile capture, PNG encode
     └── example/               → demo plugin with 4 actions
 ```
 
@@ -180,7 +180,7 @@ The [`example/`](packages/streamdeck_flutter/example/) directory contains a demo
 1. The Stream Deck app launches the plugin with CLI args (`-port`, `-pluginUUID`, `-registerEvent`, `-info`).
 2. `streamdeck_client` connects via WebSocket and registers with the SD app.
 3. `streamdeck_flutter` mounts your plugin in a detached render tree via `runHeadless` (no on-screen window) and renders at the device's reported pixel ratio.
-4. The raster service captures each action's `RepaintBoundary` independently, sends only changed tiles (FNV hash comparison) as base64 JPEG over the WebSocket, and encodes the JPEG on a background isolate.
+4. The raster service captures each action's `RepaintBoundary` independently, sends only changed tiles (FNV hash comparison) as base64 PNG over the WebSocket, and encodes the PNG on a background isolate.
 5. SD input events (`keyDown`, `dialRotate`, `touchTap`, etc.) arrive on the typed event stream (`client.eventsFor`) and are surfaced as `StreamDeckAction` callbacks (`onKeyDown`, `onDialRotate`, …).
 
 ## License
