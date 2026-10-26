@@ -31,6 +31,8 @@ dev_dependencies:
   build_runner: ^2.12.2
 
 flutter:
+  config:
+    enable-swift-package-manager: true
   uses-material-design: true
   assets:
     - res/images/

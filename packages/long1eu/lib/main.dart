@@ -28,70 +28,71 @@ class Plugin extends StatelessWidget {
         data: cupertinoDarkTheme,
         child: StreamDeckPlugin(
           connection: connection,
-        manifest: Manifest(
-          uuid: _uuid,
-          name: 'long1eu',
-          author: 'Razvan Lung',
-          description: 'A Stream Deck plugin built with Flutter with personal actions.',
-          icon: 'res/images/plugin_icon',
-          version: '0.0.1.0',
-          sdkVersion: 2,
-          codePath: '$_binary.app/Contents/MacOS/$_binary',
-          category: 'long1eu',
-          categoryIcon: 'res/images/monogram',
-          os: const [ManifestOS(platform: 'mac', minimumVersion: '10.15')],
-          software: const ManifestSoftware(minimumVersion: '6.9'),
-          actions: [
-            ManifestAction(
-              id: 'taper',
-              name: 'Taper',
-              tooltip: 'Unified Taper Action. Shows progress on keypad, and interactive dosing/history on dial.',
-              icon: 'res/images/taper_dose_mono',
-              states: const [ManifestState(image: 'res/images/taper_dose_icon')],
-              propertyInspectorPath: 'res/ui/taper.html',
-              encoder: const ManifestEncoder(
-                triggerDescription: ManifestTriggerDescription(
-                  rotate: 'Set dose / Scroll',
-                  push: 'Log dose / Toggle history',
-                  touch: 'Unit (L) / Route (R)',
+          manifest: Manifest(
+            uuid: _uuid,
+            name: 'long1eu',
+            author: 'Razvan Lung',
+            description: 'A Stream Deck plugin built with Flutter with personal actions.',
+            icon: 'res/images/plugin_icon',
+            version: '0.0.1.0',
+            sdkVersion: 2,
+            codePath: '$_binary.app/Contents/MacOS/$_binary',
+            category: 'long1eu',
+            categoryIcon: 'res/images/monogram',
+            os: const [ManifestOS(platform: 'mac', minimumVersion: '12')],
+            software: const ManifestSoftware(minimumVersion: '6.9'),
+            actions: [
+              ManifestAction(
+                id: 'taper',
+                name: 'Taper',
+                tooltip: 'Unified Taper Action. Shows progress on keypad, and interactive dosing/history on dial.',
+                icon: 'res/images/taper_dose_mono',
+                states: const [ManifestState(image: 'res/images/taper_dose_icon')],
+                propertyInspectorPath: 'res/ui/taper.html',
+                encoder: const ManifestEncoder(
+                  triggerDescription: ManifestTriggerDescription(
+                    rotate: 'Set dose / Scroll',
+                    push: 'Log dose / Toggle history',
+                    touch: 'Unit (L) / Route (R)',
+                  ),
                 ),
+                build: (context) => const TaperAction(),
               ),
-              build: (context) => const TaperAction(),
-            ),
-            ManifestAction(
-              id: 'desk-height',
-              name: 'Desk - Height',
-              tooltip: 'Shows current desk height. Rotate to set target, press to move, tap to sit/stand.',
-              icon: 'res/images/desk_mono',
-              states: const [ManifestState(image: 'res/images/desk_icon')],
-              encoder: const ManifestEncoder(
-                triggerDescription: ManifestTriggerDescription(
-                  rotate: 'Set target height',
-                  push: 'Move desk',
-                  touch: 'Sit / Stand preset',
+              ManifestAction(
+                id: 'desk-height',
+                name: 'Desk - Height',
+                tooltip: 'Shows current desk height. Rotate to set target, press to move, tap to sit/stand.',
+                icon: 'res/images/desk_mono',
+                states: const [ManifestState(image: 'res/images/desk_icon')],
+                encoder: const ManifestEncoder(
+                  triggerDescription: ManifestTriggerDescription(
+                    rotate: 'Set target height',
+                    push: 'Move desk',
+                    touch: 'Sit / Stand preset',
+                  ),
                 ),
+                build: (context) => const DeskHeightAction(),
               ),
-              build: (context) => const DeskHeightAction(),
-            ),
-            ManifestAction(
-              id: 'air-conditioner',
-              name: 'Air Conditioner',
-              tooltip: 'Control the AC. Rotate to adjust temp, push to cycle fan speed, touch for power/mode. Key toggles power.',
-              icon: 'res/images/ac_mono',
-              states: const [ManifestState(image: 'res/images/ac_icon')],
-              propertyInspectorPath: 'res/ui/air_conditioner.html',
-              encoder: const ManifestEncoder(
-                triggerDescription: ManifestTriggerDescription(
-                  rotate: 'Adjust temperature',
-                  push: 'Cycle fan speed',
-                  touch: 'Power (L) / Mode (R)',
+              ManifestAction(
+                id: 'air-conditioner',
+                name: 'Air Conditioner',
+                tooltip:
+                    'Control the AC. Rotate to adjust temp, push to cycle fan speed, touch for power/mode. Key toggles power.',
+                icon: 'res/images/ac_mono',
+                states: const [ManifestState(image: 'res/images/ac_icon')],
+                propertyInspectorPath: 'res/ui/air_conditioner.html',
+                encoder: const ManifestEncoder(
+                  triggerDescription: ManifestTriggerDescription(
+                    rotate: 'Adjust temperature',
+                    push: 'Cycle fan speed',
+                    touch: 'Power (L) / Mode (R)',
+                  ),
                 ),
+                build: (context) => const AirConditionerAction(),
               ),
-              build: (context) => const AirConditionerAction(),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

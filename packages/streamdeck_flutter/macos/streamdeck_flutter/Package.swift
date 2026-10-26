@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
   name: "streamdeck_flutter",
-  platforms: [.macOS(.v10_15)],
+  platforms: [.macOS(.v12)],
   products: [
     .library(
       name: "streamdeck-flutter",
