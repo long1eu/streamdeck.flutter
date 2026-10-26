@@ -8,14 +8,14 @@ import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
-import 'package:streamdeck_flutter/src/jpeg_worker.dart';
+import 'package:streamdeck_flutter/src/png_worker.dart';
 import 'package:streamdeck_flutter/src/task.dart';
 import 'package:streamdeck_flutter/src/timing.dart';
 
 final _logRaster = Logger('Raster');
 
 class Raster {
-  Raster({this.maxFps = HeadlessBinding.frameRate, this.pixelRatio = 1.0, this.jpegQuality = 85});
+  Raster({this.maxFps = HeadlessBinding.frameRate, this.pixelRatio = 1.0});
 
   /// Capture rate, matching the native frame tick (which paces the throttled
   /// event loop on the hidden window). Defaults to [HeadlessBinding.frameRate],
@@ -27,14 +27,11 @@ class Raster {
   /// no visible gain since the panel can't display beyond its native res.
   final double pixelRatio;
 
-  /// JPEG quality (0–100) for the tiles sent to the device.
-  final int jpegQuality;
-
   /// MIME type of the bytes produced for each tile.
-  String get mimeType => 'image/jpeg';
+  String get mimeType => 'image/png';
 
-  /// Encodes tiles off the UI isolate so JPEG work doesn't block rendering.
-  late final JpegWorker _worker = JpegWorker(jpegQuality);
+  /// Encodes tiles off the UI isolate so encoding doesn't block rendering.
+  final _worker = PngWorker();
 
   final _tasks = <String, RenderTask>{};
   final _tasksSubject = PublishSubject<RenderTask>();
@@ -191,8 +188,7 @@ class Raster {
     _tasks.update(frame.action.context, (frame) => frame.copyWith(hash: hash));
 
     // Encode from the raw RGBA we already read (avoids a second GPU readback).
-    // JPEG is much smaller than PNG for gradient-heavy tiles. Only changed
-    // actions reach here.
+    // Only changed actions reach here.
     final width = image.width;
     final height = image.height;
     image.dispose();

@@ -1,7 +1,7 @@
 # streamdeck_flutter
 
 A Flutter framework for building Elgato Stream Deck plugins. Renders Flutter UI headless (no on-screen window),
-captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 JPEG via the Stream
+captures each action's region as a key-sized tile or touchscreen strip, and pushes them as base64 PNG via the Stream
 Deck WebSocket protocol. Input events from the Stream Deck arrive as a typed event stream, surfaced through
 `StreamDeckAction` callbacks.
 
@@ -227,14 +227,14 @@ Stream Deck App (WS Server)
 Flutter macOS App (WS Client / Plugin)
     |-- StreamDeckPlugin      -> top-level widget, manifest, per-action build dispatch
     |-- Client                -> connects, registers, sends setImage/setFeedback
-    |-- Raster                -> captures each RepaintBoundary, change detection, JPEG encode
+    |-- Raster                -> captures each RepaintBoundary, change detection, PNG encode
     '-- StreamDeckAction      -> maps the SD event stream to Flutter callbacks
 ```
 
 `runHeadless` mounts the plugin in a detached render tree (its own `RenderView`/`PipelineOwner`) flushed every frame,
 so the macOS window is never shown. Each action's `RepaintBoundary` is captured independently at the device's reported
 pixel ratio (the Stream Deck + reports `1.0`). Only changed tiles are sent (FNV hash comparison) to minimize WebSocket
-traffic, and JPEG encoding runs on a background isolate to keep the heavy work off the render thread.
+traffic, and PNG encoding runs on a background isolate to keep it off the render thread.
 
 The `manifest.json` is generated automatically by the plugin on startup from the `Manifest` Dart object. Action UUIDs
 use short IDs (e.g. `'counter'`) that are auto-prefixed with the plugin UUID (e.g. `com.example.my-plugin.counter`).
