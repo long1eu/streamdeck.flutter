@@ -2,6 +2,7 @@
 
 ### Breaking
 - Tiles are sent as lossless PNG (`Raster.mimeType` is `image/png`) instead of JPEG, and `Raster.jpegQuality` is removed. Alpha is dropped (the panel is opaque) and zlib level 1 is used: ~9× faster to encode than JPEG q85 in `package:image`, at ~3.5× the bytes over localhost.
+- The macOS plugin (`Package.swift`) requires macOS 12, the minimum Xcode 27 builds for. Host apps must target macOS 12 or later; the `build` command's bootstrap `manifest.json` declares `MinimumVersion` `12`.
 
 ### Changed
 - `JpegWorker` is replaced by `PngWorker` (`lib/src/png_worker.dart`), the same long-lived background isolate encoding PNG.

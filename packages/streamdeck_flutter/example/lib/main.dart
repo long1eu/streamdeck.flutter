@@ -58,7 +58,7 @@ class ExampleApp extends StatelessWidget {
         version: '0.4.0.0',
         codePath: '$_binaryName.app/Contents/MacOS/$_binaryName',
         codePathMac: '$_binaryName.app/Contents/MacOS/$_binaryName',
-        os: const [ManifestOS(platform: 'mac', minimumVersion: '10.15')],
+        os: const [ManifestOS(platform: 'mac', minimumVersion: '12')],
         software: const ManifestSoftware(minimumVersion: '6.9'),
         actions: [
           ManifestAction(
@@ -113,11 +113,7 @@ class ExampleApp extends StatelessWidget {
             tooltip: 'A simple tap counter. Press key or rotate dial to count, press dial or touch to reset.',
             icon: 'assets/imgs/hello_world',
             encoder: const ManifestEncoder(
-              triggerDescription: ManifestTriggerDescription(
-                rotate: 'Count',
-                push: 'Reset',
-                touch: 'Reset',
-              ),
+              triggerDescription: ManifestTriggerDescription(rotate: 'Count', push: 'Reset', touch: 'Reset'),
             ),
             states: const [ManifestState(image: 'assets/imgs/hello_world')],
             build: (context) => HelloWorldAction(),

@@ -122,7 +122,7 @@ class BuildCommand extends Command<void> {
         '"Icon":"$appName/Contents/Frameworks/App.framework/Versions/A/Resources/flutter_assets/${assetPaths.where((p) => !p.startsWith('packages/')).firstOrNull ?? 'icon'}",'
         '"CodePath":"$appName/Contents/MacOS/$packageName",'
         '"SDKVersion":2,'
-        '"OS":[{"Platform":"mac","MinimumVersion":"10.15"}],'
+        '"OS":[{"Platform":"mac","MinimumVersion":"12"}],'
         '"Software":{"MinimumVersion":"6.9"},'
         '"Actions":[]}\n',
       );
