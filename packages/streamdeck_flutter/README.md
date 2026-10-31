@@ -222,7 +222,12 @@ flutter pub run streamdeck_flutter run -i com.example.my-plugin
 
 # Unlink before building (clean install)
 flutter pub run streamdeck_flutter run -i com.example.my-plugin -u
+
+# Assemble the bundle only, leaving the Stream Deck app alone
+flutter pub run streamdeck_flutter build -i com.example.my-plugin -m release --no-link
 ```
+
+To test a plugin without hardware, run that last bundle in [`streamdeck_simulator`](../streamdeck_simulator/).
 
 ## Architecture
 

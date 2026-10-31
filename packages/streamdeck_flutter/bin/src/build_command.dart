@@ -16,7 +16,12 @@ class BuildCommand extends Command<void> {
         allowed: ['debug', 'profile', 'release'],
         help: 'Build mode.',
       )
-      ..addFlag('no-restart', negatable: false, help: 'Skip restarting the Stream Deck app.');
+      ..addFlag('no-restart', negatable: false, help: 'Skip restarting the Stream Deck app.')
+      ..addFlag(
+        'no-link',
+        negatable: false,
+        help: 'Only assemble the bundle: leave the Stream Deck app alone. Use this to run it in the simulator.',
+      );
   }
 
   @override
@@ -30,6 +35,7 @@ class BuildCommand extends Command<void> {
     final pluginId = argResults!['uuid'] as String;
     final mode = argResults!['mode'] as String;
     final noRestart = argResults!.flag('no-restart');
+    final noLink = argResults!.flag('no-link');
 
     if (!File('pubspec.yaml').existsSync()) {
       stderr.writeln('Error: No pubspec.yaml found. Run from project root.');
@@ -125,6 +131,11 @@ class BuildCommand extends Command<void> {
         '"Software":{"MinimumVersion":"6.9"},'
         '"Actions":[]}\n',
       );
+    }
+
+    if (noLink) {
+      step('Done: ${outDir.absolute.path}');
+      return;
     }
 
     // Link and restart.

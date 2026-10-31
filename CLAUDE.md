@@ -14,6 +14,8 @@ Flutter macOS App (WS Client / Plugin)
     ├── streamdeck_flutter     → Flutter: headless render, tile slicing, PNG encode
     ├── streamdeck_flutter/example/  → demo plugin with 5 actions
     └── long1eu/               → personal plugin (taper, desk, air conditioner)
+
+streamdeck_simulator           → stands in for the Stream Deck app and a Stream Deck +, launches a plugin to test it
 ```
 
 ## Monorepo Structure
@@ -89,6 +91,14 @@ packages/
         animation/             # Size-aware painters
         widgets/               # Shared widgets
     res/{images,ui}/           # Icons + property inspector HTML
+
+  streamdeck_simulator/        # macOS app: tests a plugin without hardware (see its README)
+    lib/src/
+      simulator.dart           # Simulator: launches the plugin, speaks the protocol, warns about suspect commands
+      plugin_bundle.dart       # PluginBundle: reads a .sdPlugin's manifest
+      slot.dart                # Slot: one key or dial, what's placed on it and what it shows
+      control_server.dart      # ControlServer: HTTP API that does everything the window can
+      deck_view.dart           # The window
 ```
 
 ## Package Dependency Graph
@@ -99,7 +109,7 @@ example/           → streamdeck_flutter          (workspace member)
 long1eu/           → streamdeck_flutter + client (workspace member)
 ```
 
-The root `pubspec.yaml` is a Dart workspace (`streamdeck_workspace`) managed with melos. All four packages — `streamdeck_client`, `streamdeck_flutter`, `streamdeck_flutter/example`, and `long1eu` — are members, sharing one lockfile and resolving each other locally (members depend on siblings with `any`, no path/overrides). `melos run analyze`/`test` cover them all.
+The root `pubspec.yaml` is a Dart workspace (`streamdeck_workspace`) managed with melos. All five packages — `streamdeck_client`, `streamdeck_flutter`, `streamdeck_flutter/example`, `long1eu`, and `streamdeck_simulator` — are members, sharing one lockfile and resolving each other locally (members depend on siblings with `any`, no path/overrides). `melos run analyze`/`test` cover them all.
 
 ## Stream Deck Protocol
 
@@ -140,6 +150,9 @@ cd packages/streamdeck_flutter && flutter test && flutter analyze
 flutter pub run streamdeck_flutter build -i eu.long1.streamdeck.flutter -m release
 flutter pub run streamdeck_flutter build -i com.example.streamdesk-flutter --no-restart
 
+# Assemble the bundle only, leaving the Stream Deck app alone (for the simulator)
+flutter pub run streamdeck_flutter build -i com.example.flutter -m release --no-link
+
 # Dev loop: build, link, restart, and attach for hot reload
 flutter pub run streamdeck_flutter run -i eu.long1.streamdeck.flutter        # -m debug default
 flutter pub run streamdeck_flutter run -i eu.long1.streamdeck.flutter -u     # --unlink first
@@ -168,6 +181,12 @@ FLUTTER_XCODE_ARCHS=arm64 FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter pub run str
 - **Action context tracking**: `willAppear`/`willDisappear` events maintain a map of active action contexts with their controller type and grid position. Tile regions are rebuilt when contexts change.
 - **Input**: `StreamDeckAction` subscribes to the typed event stream (`client.eventsFor(context)`) and surfaces `onKeyDown`/`onKeyUp`/`onDialRotate`/`onDialDown`/`onDialUp`/`onTouchTap`/`onSettings` callbacks. (The older gesture-injection path in `registration.dart` — synthesizing pointer events into the widget tree — is bypassed under headless rendering, since the detached tree isn't in the binding's hit-test pipeline.)
 - **Manifest from code**: `StreamDeckPlugin` takes a single `Manifest`. Each `ManifestAction.builder` is the `WidgetBuilder` that renders it (excluded from JSON), so `Manifest.actions` is the one source for both the serialized `manifest.json` and the event→widget dispatch. At startup the running plugin generates the full `manifest.json` from the `Manifest`; the `build` command only writes a minimal *bootstrap* manifest on first install so the SD app can launch the plugin, then the plugin overwrites it and the SD app restarts on the change. Action UUIDs use short IDs auto-prefixed with the plugin UUID; dispatch matches `ActionInfo.id` (the short id) against `ManifestAction.id`.
+
+## Simulator
+
+`streamdeck_simulator` launches a plugin the way the Stream Deck app does and plays a Stream Deck +, so a plugin can be tested with no hardware, by clicking in its window or over its HTTP API. It runs the plugin for real, so don't drive actions that control real devices (`long1eu`'s desk and AC) unless you mean to.
+
+It builds events from the types in Elgato's `@elgato/streamdeck` SDK and doesn't use `streamdeck_client`, so its tests catch mismatches in the client. It warns about commands the real app might treat differently, such as a global command with an action's context. It can't show that the real app accepts a manifest, so test on a device before a release.
 
 ## SD Plugin Bundle
 

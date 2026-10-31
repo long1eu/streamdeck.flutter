@@ -15,6 +15,9 @@
 - Tiles are sent as lossless PNG (`Raster.mimeType` is `image/png`) instead of JPEG, and `Raster.jpegQuality` is removed. Alpha is dropped (the panel is opaque) and zlib level 1 is used: ~9× faster to encode than JPEG q85 in `package:image`, at ~3.5× the bytes over localhost.
 - The macOS plugin (`Package.swift`) requires macOS 12, the minimum Xcode 27 builds for. Host apps must target macOS 12 or later; the `build` command's bootstrap `manifest.json` declares `MinimumVersion` `12`.
 
+### Added
+- `build --no-link` assembles the plugin bundle without touching the Stream Deck app, for use with `streamdeck_simulator`.
+
 ### Fixed
 - Stream Deck + tiles were captured at 114×114 and 196×96 and scaled up by the deck. A 2 px border sat outside the captured area, and the key size was wrong. They are now captured at 120×120 and 200×100.
 - `animating: false` was ignored, so every visible tile was captured 16 times a second. Tiles are now captured only after they repaint. Idle CPU went from 10.12% to 0.97% of one core, and memory from 294 MB to 66 MB.
