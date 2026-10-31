@@ -5,6 +5,9 @@ captures each action's region as a key-sized tile or touchscreen strip, and push
 Deck WebSocket protocol. Input events from the Stream Deck arrive as a typed event stream, surfaced through
 `StreamDeckAction` callbacks.
 
+Animated examples, with the code behind them, are in the
+[repository README](../../README.md#flutter-animations-on-the-deck).
+
 **Platform:** macOS only.
 
 ## Requirements
