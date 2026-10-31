@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -78,4 +80,61 @@ void main() {
     expect(frames, hasLength(2), reason: 'one change must send exactly one frame');
     expect(frames.last.bytes, isNot(frames.first.bytes));
   });
+
+  testWidgets('tiles are captured at the full size of a Stream Deck + display', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final client = MockClient();
+    stubStreamDeckDefaults(client, MockRaster());
+    final raster = Raster();
+    final frames = <Tile>[];
+    final subscription = raster.frames.listen(frames.add);
+    const uuid = 'com.test.tile';
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StreamDeckDeviceWidget(
+          device: const DeviceInfo(
+            id: 'device',
+            name: 'Deck',
+            size: DeviceSize(columns: 4, rows: 2),
+            type: DeviceType.streamDeckPlus,
+          ),
+          layout: Layout.sdPlus(),
+          raster: raster,
+          client: client,
+          actions: [
+            keypadActionInfo(actionUuid: uuid, instanceId: 'key'),
+            encoderActionInfo(actionUuid: uuid, instanceId: 'dial'),
+          ],
+          actionsById: {
+            'tile': ManifestAction(
+              id: 'tile',
+              name: 'Tile',
+              states: const [ManifestState(image: 'x')],
+              builder: (_) => StreamDeckAction(builder: (_) => const ColoredBox(color: Colors.red)),
+            ),
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.runAsync(() async {
+      raster.start();
+      await _waitForFrames(frames, 2);
+      await subscription.cancel();
+      raster.dispose();
+    });
+
+    final sizes = {for (final frame in frames) frame.action.context: _pngSize(frame.bytes)};
+    expect(sizes['key'], (120, 120));
+    expect(sizes['dial'], (200, 100));
+  });
+}
+
+(int, int) _pngSize(List<int> png) {
+  final data = ByteData.sublistView(Uint8List.fromList(png));
+  return (data.getUint32(16), data.getUint32(20));
 }

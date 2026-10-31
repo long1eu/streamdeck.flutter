@@ -23,21 +23,17 @@ class _DialState extends State<Dial> with StreamDeckMixin {
       animating: widget.animating,
       boundaryKey: boundaryKey,
       builder: (BuildContext context) {
-        return Container(
-          decoration: BoxDecoration(border: Border.all(color: Colors.white24, width: 2)),
-          clipBehavior: Clip.hardEdge,
-          child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(size: Size(layout.touchWidth, layout.touchHeight)),
-            child: CaptureBoundary(
-              key: boundaryKey,
-              child: DefaultTextStyle(
-                style: TextStyle(color: action!.payload.state == 0 ? Colors.green : Colors.red),
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: Builder(builder: widget.builder)),
-                    if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
-                  ],
-                ),
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(size: Size(layout.touchWidth, layout.touchHeight)),
+          child: CaptureBoundary(
+            key: boundaryKey,
+            child: DefaultTextStyle(
+              style: TextStyle(color: action!.payload.state == 0 ? Colors.green : Colors.red),
+              child: Stack(
+                children: [
+                  Positioned.fill(child: Builder(builder: widget.builder)),
+                  if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
+                ],
               ),
             ),
           ),

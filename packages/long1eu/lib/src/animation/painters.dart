@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 /// Nine size-aware animation painters. Each takes a looping phase `t` in
 /// `[0,1)` and adapts to its canvas, so the same action renders well on both
-/// square keys (118²) and the wide encoder strip (200×100).
+/// square keys (120²) and the wide encoder strip (200×100).
 
 const _bg = Color(0xFF0A0A0A);
 const _c1 = Color(0xFFFF00BF);
