@@ -8,7 +8,6 @@ workspace:
   - packages/streamdeck_client
   - packages/streamdeck_flutter
   - packages/streamdeck_flutter/example
-  - packages/long1eu
   - packages/streamdeck_simulator
 
 dev_dependencies:

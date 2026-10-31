@@ -21,10 +21,6 @@ jobs:
           channel: stable
           flutter-version: 3.41.6
       - run: flutter pub get
-      # Only long1eu gitignores its generated code; the other packages commit
-      # theirs. Generate it before analysis (its committed deps are present).
-      - working-directory: packages/long1eu
-        run: dart run build_runner build --delete-conflicting-outputs
       - run: dart pub global activate melos
       - run: melos run analyze --no-select
 
