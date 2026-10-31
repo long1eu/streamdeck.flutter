@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
+import 'package:streamdeck_flutter/src/boundary.dart';
 import 'package:streamdeck_flutter/src/png_worker.dart';
 import 'package:streamdeck_flutter/src/tile.dart';
 import 'package:streamdeck_flutter/src/timing.dart';
@@ -28,6 +29,9 @@ class Raster {
   final _worker = PngWorker();
 
   final _tiles = <String, Tile>{};
+
+  /// What each tile's layers looked like at the last check. See [_markRepaintedTiles].
+  final _layerSignatures = <String, int>{};
   final _framesSubject = PublishSubject<Tile>();
 
   bool _disposed = false;
@@ -50,6 +54,7 @@ class Raster {
 
   void unregisterAction(String context) {
     _tiles.remove(context);
+    _layerSignatures.remove(context);
     _logRaster.fine('unregisterAction: $context');
   }
 
@@ -109,6 +114,8 @@ class Raster {
   }
 
   Future<void> _doCaptureFrame() async {
+    _markRepaintedTiles();
+
     // Mark animating actions as dirty so they're always captured.
     for (final entry in _tiles.entries) {
       if (entry.value.animating) {
@@ -142,6 +149,21 @@ class Raster {
       _totalFrameUs = 0;
       _totalBytes = 0;
       _lastSummary = now;
+    }
+  }
+
+  /// Marks tiles that have something inside them repainted.
+  ///
+  /// [CaptureBoundary] only sees the tile itself repaint. A nested [RepaintBoundary] paints into its own
+  /// layer without the tile repainting.
+  void _markRepaintedTiles() {
+    for (final MapEntry(key: context, value: tile) in _tiles.entries) {
+      final boundary = _findBoundary(tile.boundary);
+      final signature = boundary is RenderCaptureBoundary ? boundary.layerSignature : null;
+      if (signature != null && _layerSignatures[context] != signature) {
+        _layerSignatures[context] = signature;
+        _tiles[context] = tile.copyWith(dirty: true);
+      }
     }
   }
 

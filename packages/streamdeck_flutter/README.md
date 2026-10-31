@@ -184,10 +184,10 @@ StreamDeckAction(
 )
 ```
 
-A tile is captured only after it repaints, so an idle deck does no GPU work. Set `animating: true` if pixels change
-without the tile repainting: a `FadeTransition`, an `Opacity` or a nested `RepaintBoundary` updates its own layer, so
-the tile would never be marked dirty. Animations that repaint, such as `TweenAnimationBuilder` or a `CustomPainter`,
-don't need it.
+A tile is captured only after something inside it repaints, nested `RepaintBoundary`s included, so an idle deck does
+no GPU work. Set `animating: true` if pixels change without anything repainting: a `FadeTransition` or an `Opacity`
+only updates its layer's opacity, so the tile would never be marked dirty. Animations that repaint, such as
+`TweenAnimationBuilder` or a `CustomPainter`, don't need it.
 
 ## Settings
 

@@ -34,6 +34,23 @@ class RenderCaptureBoundary extends RenderRepaintBoundary {
 
   VoidCallback onPaint;
 
+  /// Changes when anything below this boundary repaints, a nested [RepaintBoundary] included, because
+  /// painting always makes new layers. Null before the first paint.
+  int? get layerSignature {
+    final root = layer;
+    return root == null ? null : _signature(root);
+  }
+
+  static int _signature(Layer layer) {
+    var signature = identityHashCode(layer);
+    if (layer is ContainerLayer) {
+      for (var child = layer.firstChild; child != null; child = child.nextSibling) {
+        signature = Object.hash(signature, _signature(child));
+      }
+    }
+    return signature;
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     super.paint(context, offset);
