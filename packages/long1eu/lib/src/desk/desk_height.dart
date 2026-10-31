@@ -199,7 +199,6 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
       );
     }
 
-    final glow = Color.lerp(color, Colors.black, 0.5)!;
     final Widget left;
     final Widget right;
 
@@ -210,7 +209,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
           '${_settings.target.toStringAsFixed(0)} cm',
           style: TextStyle(
             color: color,
-            fontSize: 30,
+            fontSize: 24,
             fontWeight: FontWeight.w500,
             letterSpacing: 0.5,
           ),
@@ -229,7 +228,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
           '${_settings.target.toStringAsFixed(0)} cm',
           style: TextStyle(
             color: color,
-            fontSize: 30,
+            fontSize: 24,
             fontWeight: FontWeight.w500,
             letterSpacing: 0.5,
           ),
@@ -248,7 +247,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
           '${height.toStringAsFixed(0)} cm',
           style: TextStyle(
             color: color,
-            fontSize: 30,
+            fontSize: 24,
             fontWeight: FontWeight.w500,
             letterSpacing: 0.5,
           ),
@@ -273,12 +272,23 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
       child: Stack(
         fit: StackFit.expand,
         children: [
+          // Two white corner glows, matching the Figma "Tile" component
+          // (top-left + bottom-right radial white over the near-black base).
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 center: const Alignment(-0.6, -0.4),
                 radius: 1.2,
-                colors: [glow.withValues(alpha: style.bgGlow * 0.5), Colors.transparent],
+                colors: [Colors.white.withValues(alpha: style.bgGlow * 0.5), Colors.transparent],
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: const Alignment(0.85, 0.95),
+                radius: 1.1,
+                colors: [Colors.white.withValues(alpha: style.bgGlow * 0.5), Colors.transparent],
               ),
             ),
           ),
@@ -288,7 +298,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
               settings: style.settings,
               child: Row(
                 children: [
-                  _cell(left, style),
+                  _cell(left, style, alignment: Alignment.centerLeft),
                   const SizedBox(width: 8),
                   _cell(right, style),
                 ],
@@ -300,12 +310,12 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
     );
   }
 
-  Widget _cell(Widget child, GlassStyle style) => Expanded(
+  Widget _cell(Widget child, GlassStyle style, {Alignment alignment = Alignment.center}) => Expanded(
     child: lg.LiquidGlass(
       shape: lg.LiquidRoundedSuperellipse(borderRadius: style.radius),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Center(child: child),
+        child: Align(alignment: alignment, child: child),
       ),
     ),
   );
