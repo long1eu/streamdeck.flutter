@@ -6,7 +6,7 @@ import 'package:streamdeck_client/streamdeck_client.dart';
 ///
 /// Pure data (logical pixels), with no Flutter/`dart:ui` dependency so the
 /// client stays usable outside Flutter. The rendering layer maps these
-/// numbers onto `Size`/`EdgeInsets`/`BorderRadius`.
+/// numbers onto `Size` and `EdgeInsets`.
 ///
 /// Use [Layout.forDevice] to get the layout for a specific device type, or
 /// create a custom layout manually.
@@ -20,7 +20,6 @@ class Layout {
     this.touchWidth = 0,
     this.touchHeight = 0,
     this.margin = 16,
-    this.cornerRadius = 8,
   });
 
   /// Creates a layout from a connected device's reported data.
@@ -36,7 +35,6 @@ class Layout {
       keyWidth: defaults.keyWidth,
       keyHeight: defaults.keyHeight,
       margin: defaults.margin,
-      cornerRadius: defaults.cornerRadius,
       encoders: defaults.encoders,
       touchWidth: defaults.touchWidth,
       touchHeight: defaults.touchHeight,
@@ -79,24 +77,22 @@ class Layout {
     };
   }
 
-  /// Stream Deck + layout: 4×2 keys at 118px, 4 encoder strips.
+  /// Stream Deck + layout: 4×2 keys at 120×120, and 4 encoders sharing an 800×100 touch strip.
   const Layout.sdPlus()
     : columns = 4,
       rows = 2,
-      keyWidth = 118,
-      keyHeight = 118,
+      keyWidth = 120,
+      keyHeight = 120,
       encoders = 4,
       touchWidth = 200,
       touchHeight = 100,
-      margin = 16,
-      cornerRadius = 8;
+      margin = 16;
 
   final int columns;
   final int rows;
   final double keyWidth;
   final double keyHeight;
   final double margin;
-  final double cornerRadius;
   final double touchWidth;
   final double touchHeight;
   final int encoders;
@@ -125,10 +121,8 @@ class Layout {
       encoders == other.encoders &&
       touchWidth == other.touchWidth &&
       touchHeight == other.touchHeight &&
-      margin == other.margin &&
-      cornerRadius == other.cornerRadius;
+      margin == other.margin;
 
   @override
-  int get hashCode =>
-      Object.hash(columns, rows, keyWidth, keyHeight, encoders, touchWidth, touchHeight, margin, cornerRadius);
+  int get hashCode => Object.hash(columns, rows, keyWidth, keyHeight, encoders, touchWidth, touchHeight, margin);
 }

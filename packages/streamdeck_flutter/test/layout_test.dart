@@ -8,7 +8,7 @@ void main() {
     test('has correct key grid dimensions', () {
       expect(layout.columns, 4);
       expect(layout.rows, 2);
-      expect(layout.keyWidth, 118);
+      expect(layout.keyWidth, 120);
     });
 
     test('has correct encoder dimensions', () {

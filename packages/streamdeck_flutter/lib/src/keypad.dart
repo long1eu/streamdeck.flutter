@@ -24,22 +24,15 @@ class _KeypadState extends State<Keypad> {
       animating: widget.animating,
       boundaryKey: boundaryKey,
       builder: (BuildContext context) {
-        return Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.white24, width: 2),
-            borderRadius: BorderRadius.circular(layout.cornerRadius),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(size: Size(layout.keyWidth, layout.keyHeight)),
-            child: CaptureBoundary(
-              key: boundaryKey,
-              child: Stack(
-                children: [
-                  Positioned.fill(child: Builder(builder: widget.builder)),
-                  if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
-                ],
-              ),
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(size: Size(layout.keyWidth, layout.keyHeight)),
+          child: CaptureBoundary(
+            key: boundaryKey,
+            child: Stack(
+              children: [
+                Positioned.fill(child: Builder(builder: widget.builder)),
+                if (kDebugMode) const Positioned(right: 2, top: 2, child: FpsOverlay()),
+              ],
             ),
           ),
         );

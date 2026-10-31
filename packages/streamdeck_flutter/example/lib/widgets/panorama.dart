@@ -28,7 +28,7 @@ final Map<String, PanoramaPainterBuilder> kPanoramaStyles = {
 
 // --- Physical panel geometry -------------------------------------------------
 // `Layout` packs a "preview" canvas (keys stretched to the strip width, dial
-// segments gapped, and key:dial sized by their logical capture ratio 118:200).
+// segments gapped, and key:dial sized by their logical capture ratio 120:200).
 // That's fine for a horizontal gradient but breaks radial styles. So the
 // panorama models the device's real proportions, measured off the Stream Deck
 // preview: key gaps ≈ 0.3 of a key, the dial strip is one contiguous bar the
