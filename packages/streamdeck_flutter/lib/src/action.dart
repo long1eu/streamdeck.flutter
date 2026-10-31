@@ -20,6 +20,11 @@ class StreamDeckAction extends StatefulWidget {
     required this.builder,
   });
 
+  /// Captures this tile on every frame instead of only after it repaints.
+  ///
+  /// Leave this off unless pixels change without the tile repainting: a
+  /// [FadeTransition], an [Opacity] or a nested [RepaintBoundary] updates its
+  /// own layer, so the tile is never marked dirty.
   final bool animating;
   final VoidCallback? onKeyDown;
   final VoidCallback? onKeyUp;

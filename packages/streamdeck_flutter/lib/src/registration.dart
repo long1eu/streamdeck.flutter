@@ -25,7 +25,6 @@ class ActionRegistrationWidget extends StatefulWidget {
 class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
   StreamSubscription<CommonReceivedEvent>? _sub;
   ActionInfo? _action;
-  final bool _animating = true;
   Raster? _raster;
   int _pointerIdCounter = 0;
 
@@ -60,18 +59,18 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
       _raster!.registerAction(action, widget.boundaryKey);
       _registered = true;
       markDirty();
-      if (_animating) {
+      if (widget.animating) {
         _raster!.startAnimating(action.context);
       }
     }
   }
 
   void didUpdateActionAnimating(bool oldAnimating) {
-    if (oldAnimating == _animating) return;
+    if (oldAnimating == widget.animating) return;
 
     if (_action == null || _raster == null) return;
 
-    if (_animating) {
+    if (widget.animating) {
       _raster!.startAnimating(_action!.context);
     } else {
       _raster!.stopAnimating(_action!.context);

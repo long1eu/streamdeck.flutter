@@ -288,4 +288,107 @@ void main() {
       verify(() => capture.unregisterAction('ctx_dial_unreg')).called(1);
     });
   });
+
+  group('Capture scheduling', () {
+    late MockClient client;
+    late MockRaster capture;
+
+    setUp(() {
+      client = MockClient();
+      capture = MockRaster();
+      stubDefaults(client, capture);
+    });
+
+    Future<void> pumpKeypad(WidgetTester tester, {required bool animating, WidgetBuilder? builder}) async {
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: _keyAction('ctx'),
+          children: [Keypad(animating: animating, builder: builder ?? (_) => const SizedBox())],
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('a keypad tile is not captured continuously by default', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: _keyAction('ctx'),
+          children: [Keypad(builder: (_) => const SizedBox())],
+        ),
+      );
+      await tester.pump();
+
+      verifyNever(() => capture.startAnimating(any()));
+    });
+
+    testWidgets('a dial tile is not captured continuously by default', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          client: client,
+          capture: capture,
+          action: _encoderAction('ctx'),
+          children: [Dial(builder: (_) => const SizedBox())],
+        ),
+      );
+      await tester.pump();
+
+      verifyNever(() => capture.startAnimating(any()));
+    });
+
+    testWidgets('animating: true captures continuously', (tester) async {
+      await pumpKeypad(tester, animating: true);
+
+      verify(() => capture.startAnimating('ctx')).called(1);
+    });
+
+    testWidgets('turning animating off stops continuous capture', (tester) async {
+      await pumpKeypad(tester, animating: true);
+
+      await pumpKeypad(tester, animating: false);
+
+      verify(() => capture.stopAnimating('ctx')).called(1);
+    });
+
+    testWidgets('turning animating on starts continuous capture', (tester) async {
+      await pumpKeypad(tester, animating: false);
+      verifyNever(() => capture.startAnimating(any()));
+
+      await pumpKeypad(tester, animating: true);
+
+      verify(() => capture.startAnimating('ctx')).called(1);
+    });
+
+    testWidgets('a repaint marks a non-animating tile dirty', (tester) async {
+      final color = ValueNotifier<Color>(Colors.red);
+      addTearDown(color.dispose);
+      await pumpKeypad(
+        tester,
+        animating: false,
+        builder: (_) => ValueListenableBuilder<Color>(
+          valueListenable: color,
+          builder: (_, value, _) => ColoredBox(color: value),
+        ),
+      );
+      clearInteractions(capture);
+
+      color.value = Colors.blue;
+      await tester.pump();
+
+      verify(() => capture.markDirty('ctx')).called(1);
+    });
+
+    testWidgets('an idle frame does not mark a non-animating tile dirty', (tester) async {
+      await pumpKeypad(tester, animating: false);
+      clearInteractions(capture);
+
+      await tester.pump();
+      await tester.pump();
+
+      verifyNever(() => capture.markDirty(any()));
+    });
+  });
 }
