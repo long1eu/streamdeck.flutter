@@ -29,6 +29,7 @@ class _PulseAnimationState extends State<PulseAnimation> with SingleTickerProvid
     super.didUpdateWidget(old);
     if (old.speed != widget.speed) {
       _ctrl.duration = Duration(milliseconds: (2000 / widget.speed).round());
+      _ctrl.repeat();
     }
   }
 

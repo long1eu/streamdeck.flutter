@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
@@ -39,6 +38,7 @@ class _DialDrivenAnimationState extends State<DialDrivenAnimation> with SingleTi
     setState(() {
       _autoPlay = !_autoPlay;
       if (_autoPlay) {
+        _ctrl.value = _progress;
         _ctrl.repeat();
       } else {
         _ctrl.stop();
@@ -49,25 +49,11 @@ class _DialDrivenAnimationState extends State<DialDrivenAnimation> with SingleTi
   @override
   Widget build(BuildContext context) {
     return StreamDeckAction(
-      animating: true,
-      builder: (context) {
-        final canvas = _AnimationCanvas(progress: _progress, color: widget.color, autoPlay: _autoPlay);
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
-        if (isEncoder) {
-          return Listener(
-            onPointerSignal: (event) {
-              if (event is PointerScrollEvent) {
-                setState(() {
-                  _progress = (_progress + event.scrollDelta.dy / 400) % 1.0;
-                  if (_progress < 0) _progress += 1.0;
-                });
-              }
-            },
-            child: GestureDetector(onTap: _toggleAutoPlay, child: canvas),
-          );
-        }
-        return GestureDetector(onTap: _toggleAutoPlay, child: canvas);
-      },
+      onDialRotate: (ticks) => setState(() => _progress = (_progress + ticks / 20) % 1.0),
+      onDialDown: _toggleAutoPlay,
+      onTouchTap: (_) => _toggleAutoPlay(),
+      onKeyDown: _toggleAutoPlay,
+      builder: (context) => _AnimationCanvas(progress: _progress, color: widget.color, autoPlay: _autoPlay),
     );
   }
 }
