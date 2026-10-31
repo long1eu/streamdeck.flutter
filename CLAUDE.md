@@ -12,8 +12,7 @@ Stream Deck App (WS Server)
 Flutter macOS App (WS Client / Plugin)
     ├── streamdeck_client      → pure Dart: connects, registers, sends commands, events
     ├── streamdeck_flutter     → Flutter: headless render, tile slicing, PNG encode
-    ├── streamdeck_flutter/example/  → demo plugin with 5 actions
-    └── long1eu/               → personal plugin (taper, desk, air conditioner)
+    └── streamdeck_flutter/example/  → demo plugin with 5 actions
 
 streamdeck_simulator           → stands in for the Stream Deck app and a Stream Deck +, launches a plugin to test it
 ```
@@ -80,18 +79,6 @@ packages/
         layouts/canvas.json    # Encoder touchscreen layout
         ui/tapper.html         # Property inspector UI
 
-  long1eu/                     # Personal plugin (UUID eu.long1.streamdeck.flutter)
-    lib/
-      main.dart                # Plugin entry (runStreamDeckPlugin): 3 actions
-      src/                     # one folder per category, action file at the folder root
-        air/                   # AirConditionerAction
-        desk/                  # DeskHeightAction, widgets: display / editing / mode / saved
-        ha/                    # HaosClient: Home Assistant WebSocket client (+ models)
-        taper/                 # TaperAction, provider (shared state), data/ (api + models), widgets/
-        animation/             # Size-aware painters
-        widgets/               # Shared widgets
-    res/{images,ui}/           # Icons + property inspector HTML
-
   streamdeck_simulator/        # macOS app: tests a plugin without hardware (see its README)
     lib/src/
       simulator.dart           # Simulator: launches the plugin, speaks the protocol, warns about suspect commands
@@ -101,15 +88,16 @@ packages/
       deck_view.dart           # The window
 ```
 
+The author's personal plugin lives in its own private repo, [`long1eu/long1eu_stream_desk`](https://github.com/long1eu/long1eu_stream_desk), and depends on this one through pinned git dependencies. Changes here don't reach it until its `ref`s are bumped, and CI here doesn't build it.
+
 ## Package Dependency Graph
 
 ```
 streamdeck_flutter → streamdeck_client          (workspace path dependency)
 example/           → streamdeck_flutter          (workspace member)
-long1eu/           → streamdeck_flutter + client (workspace member)
 ```
 
-The root `pubspec.yaml` is a Dart workspace (`streamdeck_workspace`) managed with melos. All five packages — `streamdeck_client`, `streamdeck_flutter`, `streamdeck_flutter/example`, `long1eu`, and `streamdeck_simulator` — are members, sharing one lockfile and resolving each other locally (members depend on siblings with `any`, no path/overrides). `melos run analyze`/`test` cover them all.
+The root `pubspec.yaml` is a Dart workspace (`streamdeck_workspace`) managed with melos. All four packages — `streamdeck_client`, `streamdeck_flutter`, `streamdeck_flutter/example`, and `streamdeck_simulator` — are members, sharing one lockfile and resolving each other locally (members depend on siblings with `any`, no path/overrides). `melos run analyze`/`test` cover them all.
 
 ## Stream Deck Protocol
 
@@ -144,18 +132,18 @@ melos run format         # dart format .
 cd packages/streamdeck_client && dart test && dart analyze
 cd packages/streamdeck_flutter && flutter test && flutter analyze
 
-# Build + install a plugin (run from the plugin package dir, e.g. example/ or long1eu/)
+# Build + install a plugin (run from the plugin package dir, e.g. example/)
 #   -i / --uuid   plugin UUID (mandatory)
 #   -m / --mode   debug | profile | release
-flutter pub run streamdeck_flutter build -i eu.long1.streamdeck.flutter -m release
+flutter pub run streamdeck_flutter build -i com.example.flutter -m release
 flutter pub run streamdeck_flutter build -i com.example.streamdesk-flutter --no-restart
 
 # Assemble the bundle only, leaving the Stream Deck app alone (for the simulator)
 flutter pub run streamdeck_flutter build -i com.example.flutter -m release --no-link
 
 # Dev loop: build, link, restart, and attach for hot reload
-flutter pub run streamdeck_flutter run -i eu.long1.streamdeck.flutter        # -m debug default
-flutter pub run streamdeck_flutter run -i eu.long1.streamdeck.flutter -u     # --unlink first
+flutter pub run streamdeck_flutter run -i com.example.flutter        # -m debug default
+flutter pub run streamdeck_flutter run -i com.example.flutter -u     # --unlink first
 
 # Code generation (freezed/json_serializable)
 dart run build_runner build --delete-conflicting-outputs
@@ -164,7 +152,7 @@ dart run build_runner build --delete-conflicting-outputs
 Flutter 3.41.6 can't build a release app with Xcode 27.1, because `lipo -verify_arch` now rejects two architectures. Until the repo moves to Flutter 3.44.9 or later, force a single architecture for the build:
 
 ```bash
-FLUTTER_XCODE_ARCHS=arm64 FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter pub run streamdeck_flutter build -i eu.long1.streamdeck.flutter -m release
+FLUTTER_XCODE_ARCHS=arm64 FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter pub run streamdeck_flutter build -i com.example.flutter -m release
 ```
 
 ## Key Design Decisions
@@ -184,7 +172,7 @@ FLUTTER_XCODE_ARCHS=arm64 FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter pub run str
 
 ## Simulator
 
-`streamdeck_simulator` launches a plugin the way the Stream Deck app does and plays a Stream Deck +, so a plugin can be tested with no hardware, by clicking in its window or over its HTTP API. It runs the plugin for real, so don't drive actions that control real devices (`long1eu`'s desk and AC) unless you mean to.
+`streamdeck_simulator` launches a plugin the way the Stream Deck app does and plays a Stream Deck +, so a plugin can be tested with no hardware, by clicking in its window or over its HTTP API. It runs the plugin for real, so don't drive actions that control real devices unless you mean to.
 
 It builds events from the types in Elgato's `@elgato/streamdeck` SDK and doesn't use `streamdeck_client`, so its tests catch mismatches in the client. It warns about commands the real app might treat differently, such as a global command with an action's context. It can't show that the real app accepts a manifest, so test on a device before a release.
 
@@ -193,8 +181,8 @@ It builds events from the types in Elgato's `@elgato/streamdeck` SDK and doesn't
 The `build` subcommand runs `flutter build macos`, assembles `build/streamdeck/<uuid>.sdPlugin`, symlinks the bundle into the Stream Deck plugins directory and the plugin's assets (icons, `canvas.json`) into the bundle root, writes a bootstrap `manifest.json` on first install, and restarts the Stream Deck app:
 
 ```bash
-cd packages/long1eu   # or packages/streamdeck_flutter/example
-flutter pub run streamdeck_flutter build -i eu.long1.streamdeck.flutter -m release
+cd packages/streamdeck_flutter/example
+flutter pub run streamdeck_flutter build -i com.example.flutter -m release
 ```
 
 Pass `--no-restart` to skip the app restart. Use the `run` subcommand for an iterative debug loop with hot reload (attaches to the running plugin process).
