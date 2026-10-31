@@ -29,6 +29,7 @@ class _BounceAnimationState extends State<BounceAnimation> with SingleTickerProv
     super.didUpdateWidget(old);
     if (old.speed != widget.speed) {
       _ctrl.duration = Duration(milliseconds: (2500 / widget.speed).round());
+      _ctrl.repeat();
     }
   }
 

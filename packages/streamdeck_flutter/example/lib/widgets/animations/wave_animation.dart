@@ -29,6 +29,7 @@ class _WaveAnimationState extends State<WaveAnimation> with SingleTickerProvider
     super.didUpdateWidget(old);
     if (old.speed != widget.speed) {
       _ctrl.duration = Duration(milliseconds: (3000 / widget.speed).round());
+      _ctrl.repeat();
     }
   }
 
@@ -75,7 +76,7 @@ class _WavePainter extends CustomPainter {
         final y =
             h * 0.5 + //
             sin(norm * 2 * pi + t + layer * 1.2) * h * 0.15 + //
-            cos(norm * 3 * pi + t * 1.5 + layer) * h * 0.08;
+            cos(norm * 3 * pi + t * 2 + layer) * h * 0.08;
         path.lineTo(x, y);
       }
       path.lineTo(w, h);

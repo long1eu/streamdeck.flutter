@@ -29,6 +29,7 @@ class _SpiralAnimationState extends State<SpiralAnimation> with SingleTickerProv
     super.didUpdateWidget(old);
     if (old.speed != widget.speed) {
       _ctrl.duration = Duration(milliseconds: (5000 / widget.speed).round());
+      _ctrl.repeat();
     }
   }
 
