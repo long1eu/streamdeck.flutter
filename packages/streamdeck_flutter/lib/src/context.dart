@@ -32,11 +32,12 @@ class StreamDeck extends InheritedWidget {
     return of(context).layout;
   }
 
-  static Client clientOf(BuildContext context) {
+  /// The client for the action this [context] belongs to.
+  static ActionClient clientOf(BuildContext context) {
     final sd = of(context);
     final action = sd.action;
-    if (action == null) return sd.client;
-    return sd.client.scoped(action.context);
+    assert(action != null, 'clientOf needs a StreamDeck ancestor with an action');
+    return sd.client.forAction(action!.context);
   }
 
   static ActionInfo? actionOf(BuildContext context) {
@@ -53,7 +54,7 @@ class StreamDeck extends InheritedWidget {
 mixin StreamDeckMixin<S extends StatefulWidget> on State<S> {
   Raster get raster => StreamDeck.rasterOf(context);
 
-  Client get client => StreamDeck.clientOf(context);
+  ActionClient get client => StreamDeck.clientOf(context);
 
   Layout get layout => StreamDeck.layoutOf(context);
 

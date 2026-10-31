@@ -4,25 +4,30 @@ import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 /// Mock [Client] for testing.
 class MockClient extends Mock implements Client {}
+
+/// Mock [ActionClient] for testing.
+class MockActionClient extends Mock implements ActionClient {}
 
 /// Mock [Raster] for testing.
 class MockRaster extends Mock implements Raster {}
 
 /// Stubs common methods on [MockClient] and
 /// [MockRaster] so they don't throw on unexpected calls.
-void stubStreamDeckDefaults(MockClient client, MockRaster raster) {
-  when(() => client.scoped(any())).thenReturn(client);
-  when(
-    () => client.setSettings(
-      context: any(named: 'context'),
-      settings: any(named: 'settings'),
-    ),
-  ).thenReturn(null);
-  when(() => client.showAlert(any())).thenReturn(null);
+///
+/// Returns the [MockActionClient] that `client.forAction` hands out, whose
+/// `events` follow `client.events`.
+MockActionClient stubStreamDeckDefaults(MockClient client, MockRaster raster) {
+  final actionClient = MockActionClient();
+  when(() => client.forAction(any())).thenReturn(actionClient);
+  when(() => actionClient.plugin).thenReturn(client);
+  when(() => actionClient.events).thenAnswer((_) => client.events.whereType<ActionEvent>());
+  when(() => actionClient.setSettings(settings: any(named: 'settings'))).thenReturn(null);
+  when(() => actionClient.showAlert()).thenReturn(null);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
   when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
 
@@ -31,7 +36,8 @@ void stubStreamDeckDefaults(MockClient client, MockRaster raster) {
   when(() => raster.startAnimating(any())).thenReturn(null);
   when(() => raster.stopAnimating(any())).thenReturn(null);
   when(() => raster.markDirty(any())).thenReturn(null);
-  when(() => raster.tasks).thenAnswer((_) => const Stream.empty());
+  when(() => raster.frames).thenAnswer((_) => const Stream.empty());
+  return actionClient;
 }
 
 /// Creates an [ActionInfo] for a keypad action.
@@ -46,7 +52,7 @@ ActionInfo keypadActionInfo({
     action: actionUuid,
     context: instanceId,
     device: 'FAKE',
-    payload: ContextPayload(
+    payload: ActionPayload(
       settings: settings,
       coordinates: Coordinates(column: col, row: row),
       controller: .keypad,
@@ -65,7 +71,7 @@ ActionInfo encoderActionInfo({
     action: actionUuid,
     context: instanceId,
     device: 'FAKE',
-    payload: ContextPayload(
+    payload: ActionPayload(
       settings: settings,
       coordinates: Coordinates(column: col, row: 0),
       controller: .encoder,
@@ -78,7 +84,7 @@ final fallbackActionInfo = ActionInfo(
   action: '',
   context: '',
   device: '',
-  payload: ContextPayload(coordinates: Coordinates(column: 0, row: 0)),
+  payload: ActionPayload(coordinates: Coordinates(column: 0, row: 0)),
 );
 
 /// Wraps an action widget with the required [StreamDeck] and

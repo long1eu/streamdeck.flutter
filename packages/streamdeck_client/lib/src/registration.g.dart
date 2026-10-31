@@ -1,34 +1,34 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'connection.dart';
+part of 'registration.dart';
 
 // **************************************************************************
 // JsonSerializableGenerator
 // **************************************************************************
 
-_ConnectionInfo _$ConnectionInfoFromJson(Map<String, dynamic> json) => _ConnectionInfo(
+_RegistrationParameters _$RegistrationParametersFromJson(Map<String, dynamic> json) => _RegistrationParameters(
   port: (json['port'] as num).toInt(),
-  uuid: json['uuid'] as String,
+  pluginUuid: json['pluginUuid'] as String,
   registerEvent: json['registerEvent'] as String,
-  info: DeviceInfo.fromJson(json['info'] as Map<String, dynamic>),
+  info: RegistrationInfo.fromJson(json['info'] as Map<String, dynamic>),
 );
 
-Map<String, dynamic> _$ConnectionInfoToJson(_ConnectionInfo instance) => <String, dynamic>{
+Map<String, dynamic> _$RegistrationParametersToJson(_RegistrationParameters instance) => <String, dynamic>{
   'port': instance.port,
-  'uuid': instance.uuid,
+  'pluginUuid': instance.pluginUuid,
   'registerEvent': instance.registerEvent,
   'info': instance.info,
 };
 
-_DeviceInfo _$DeviceInfoFromJson(Map<String, dynamic> json) => _DeviceInfo(
-  application: DeviceApplication.fromJson(json['application'] as Map<String, dynamic>),
-  colors: DeviceColors.fromJson(json['colors'] as Map<String, dynamic>),
+_RegistrationInfo _$RegistrationInfoFromJson(Map<String, dynamic> json) => _RegistrationInfo(
+  application: ApplicationInfo.fromJson(json['application'] as Map<String, dynamic>),
+  colors: ThemeColors.fromJson(json['colors'] as Map<String, dynamic>),
   devicePixelRatio: (json['devicePixelRatio'] as num).toDouble(),
-  devices: (json['devices'] as List<dynamic>).map((e) => DeviceData.fromJson(e as Map<String, dynamic>)).toList(),
-  plugin: DevicePlugin.fromJson(json['plugin'] as Map<String, dynamic>),
+  devices: (json['devices'] as List<dynamic>).map((e) => DeviceInfo.fromJson(e as Map<String, dynamic>)).toList(),
+  plugin: PluginInfo.fromJson(json['plugin'] as Map<String, dynamic>),
 );
 
-Map<String, dynamic> _$DeviceInfoToJson(_DeviceInfo instance) => <String, dynamic>{
+Map<String, dynamic> _$RegistrationInfoToJson(_RegistrationInfo instance) => <String, dynamic>{
   'application': instance.application,
   'colors': instance.colors,
   'devicePixelRatio': instance.devicePixelRatio,
@@ -36,7 +36,7 @@ Map<String, dynamic> _$DeviceInfoToJson(_DeviceInfo instance) => <String, dynami
   'plugin': instance.plugin,
 };
 
-_DeviceApplication _$DeviceApplicationFromJson(Map<String, dynamic> json) => _DeviceApplication(
+_ApplicationInfo _$ApplicationInfoFromJson(Map<String, dynamic> json) => _ApplicationInfo(
   font: json['font'] as String,
   language: json['language'] as String,
   platform: json['platform'] as String,
@@ -44,7 +44,7 @@ _DeviceApplication _$DeviceApplicationFromJson(Map<String, dynamic> json) => _De
   version: json['version'] as String,
 );
 
-Map<String, dynamic> _$DeviceApplicationToJson(_DeviceApplication instance) => <String, dynamic>{
+Map<String, dynamic> _$ApplicationInfoToJson(_ApplicationInfo instance) => <String, dynamic>{
   'font': instance.font,
   'language': instance.language,
   'platform': instance.platform,
@@ -52,7 +52,7 @@ Map<String, dynamic> _$DeviceApplicationToJson(_DeviceApplication instance) => <
   'version': instance.version,
 };
 
-_DeviceColors _$DeviceColorsFromJson(Map<String, dynamic> json) => _DeviceColors(
+_ThemeColors _$ThemeColorsFromJson(Map<String, dynamic> json) => _ThemeColors(
   buttonMouseOverBackgroundColor: json['buttonMouseOverBackgroundColor'] as String?,
   buttonPressedBackgroundColor: json['buttonPressedBackgroundColor'] as String?,
   buttonPressedBorderColor: json['buttonPressedBorderColor'] as String?,
@@ -60,7 +60,7 @@ _DeviceColors _$DeviceColorsFromJson(Map<String, dynamic> json) => _DeviceColors
   highlightColor: json['highlightColor'] as String?,
 );
 
-Map<String, dynamic> _$DeviceColorsToJson(_DeviceColors instance) => <String, dynamic>{
+Map<String, dynamic> _$ThemeColorsToJson(_ThemeColors instance) => <String, dynamic>{
   'buttonMouseOverBackgroundColor': ?instance.buttonMouseOverBackgroundColor,
   'buttonPressedBackgroundColor': ?instance.buttonPressedBackgroundColor,
   'buttonPressedBorderColor': ?instance.buttonPressedBorderColor,
@@ -68,14 +68,14 @@ Map<String, dynamic> _$DeviceColorsToJson(_DeviceColors instance) => <String, dy
   'highlightColor': ?instance.highlightColor,
 };
 
-_DeviceData _$DeviceDataFromJson(Map<String, dynamic> json) => _DeviceData(
+_DeviceInfo _$DeviceInfoFromJson(Map<String, dynamic> json) => _DeviceInfo(
   id: json['id'] as String,
   name: json['name'] as String,
   size: DeviceSize.fromJson(json['size'] as Map<String, dynamic>),
   type: $enumDecode(_$DeviceTypeEnumMap, json['type'], unknownValue: DeviceType.unknown),
 );
 
-Map<String, dynamic> _$DeviceDataToJson(_DeviceData instance) => <String, dynamic>{
+Map<String, dynamic> _$DeviceInfoToJson(_DeviceInfo instance) => <String, dynamic>{
   'id': instance.id,
   'name': instance.name,
   'size': instance.size,
@@ -100,10 +100,10 @@ const _$DeviceTypeEnumMap = {
   DeviceType.unknown: -1,
 };
 
-_DevicePlugin _$DevicePluginFromJson(Map<String, dynamic> json) =>
-    _DevicePlugin(uuid: json['uuid'] as String, version: json['version'] as String);
+_PluginInfo _$PluginInfoFromJson(Map<String, dynamic> json) =>
+    _PluginInfo(uuid: json['uuid'] as String, version: json['version'] as String);
 
-Map<String, dynamic> _$DevicePluginToJson(_DevicePlugin instance) => <String, dynamic>{
+Map<String, dynamic> _$PluginInfoToJson(_PluginInfo instance) => <String, dynamic>{
   'uuid': instance.uuid,
   'version': instance.version,
 };

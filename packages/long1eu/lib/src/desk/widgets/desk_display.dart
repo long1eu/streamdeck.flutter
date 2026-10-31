@@ -13,7 +13,7 @@ class DeskDisplayNow extends StatelessWidget {
     final theme = Theme.of(context);
     final countStyle = theme.textTheme.displayLarge;
 
-    if (StreamDeck.actionOf(context)?.payload.controller == ActionType.keypad) {
+    if (StreamDeck.actionOf(context)?.payload.controller == Controller.keypad) {
       return FittedBox(
         fit: BoxFit.scaleDown,
         child: Text.rich(

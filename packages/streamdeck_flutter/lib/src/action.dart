@@ -20,6 +20,11 @@ class StreamDeckAction extends StatefulWidget {
     required this.builder,
   });
 
+  /// Captures this tile on every frame instead of only after it repaints.
+  ///
+  /// Leave this off unless pixels change without the tile repainting: a
+  /// [FadeTransition], an [Opacity] or a nested [RepaintBoundary] updates its
+  /// own layer, so the tile is never marked dirty.
   final bool animating;
   final VoidCallback? onKeyDown;
   final VoidCallback? onKeyUp;
@@ -35,7 +40,7 @@ class StreamDeckAction extends StatefulWidget {
 }
 
 class _StreamDeckActionState extends State<StreamDeckAction> with StreamDeckMixin {
-  StreamSubscription<CommonReceivedEvent>? _eventSub;
+  StreamSubscription<ActionEvent>? _eventSub;
   String? _lastContext;
 
   @override
@@ -46,11 +51,11 @@ class _StreamDeckActionState extends State<StreamDeckAction> with StreamDeckMixi
     if (_lastContext != ctx) {
       _lastContext = ctx;
       _eventSub?.cancel();
-      _eventSub = client.eventsFor(ctx).listen(_handleEvent);
+      _eventSub = client.events.listen(_handleEvent);
     }
   }
 
-  void _handleEvent(CommonReceivedEvent event) {
+  void _handleEvent(ActionEvent event) {
     switch (event) {
       case KeyDownEvent():
         widget.onKeyDown?.call();
@@ -64,11 +69,16 @@ class _StreamDeckActionState extends State<StreamDeckAction> with StreamDeckMixi
         widget.onDialUp?.call();
       case TouchTapEvent():
         widget.onTouchTap?.call(Offset(event.payload.tapPos[0].toDouble(), event.payload.tapPos[1].toDouble()));
-      case ActionInfo():
+      case WillAppearEvent():
         widget.onSettings?.call(event.payload.settings);
       case DidReceiveSettingsEvent():
         widget.onSettings?.call(event.payload.settings);
-      default:
+      case WillDisappearEvent():
+      case TitleParametersDidChangeEvent():
+      case PropertyInspectorDidAppearEvent():
+      case PropertyInspectorDidDisappearEvent():
+      case DidReceiveResourcesEvent():
+      case SendToPluginEvent():
         break;
     }
   }
@@ -82,7 +92,7 @@ class _StreamDeckActionState extends State<StreamDeckAction> with StreamDeckMixi
   @override
   Widget build(BuildContext context) {
     final action = StreamDeck.actionOf(context)!;
-    if (action.payload.controller == ActionType.encoder) {
+    if (action.payload.controller == Controller.encoder) {
       return Dial(
         key: ValueKey(action.context), //
         animating: widget.animating,

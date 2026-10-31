@@ -214,12 +214,12 @@ class _TapperActionState extends State<TapperAction> with StreamDeckMixin {
         _saveSettings(_settings.copyWith(lastDose: _settings.defaultDose));
         _fetchTrigger.add(null);
       } else {
-        client.showAlert(action!.context);
+        client.showAlert();
       }
     } on Exception catch (error, stackTrace) {
       _log.warning('POST failed: ', error, stackTrace);
       if (mounted) {
-        client.showAlert(action!.context);
+        client.showAlert();
       }
     } finally {
       if (mounted) {
@@ -273,7 +273,7 @@ class _TapperActionState extends State<TapperAction> with StreamDeckMixin {
         _saveSettings(_settings.copyWith(display: _settings.display.next));
       },
       builder: (context) {
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
         if (isEncoder) {
           return _TapperDialFill(
             settings: _settings,

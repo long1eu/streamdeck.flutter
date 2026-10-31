@@ -12,7 +12,7 @@ import 'package:streamdeck_client/streamdeck_client.dart';
 /// create a custom layout manually.
 class Layout {
   const Layout({
-    required this.cols,
+    required this.columns,
     required this.rows,
     required this.keyWidth,
     required this.keyHeight,
@@ -27,11 +27,11 @@ class Layout {
   ///
   /// Uses the device's actual grid size (columns × rows) and looks
   /// up key pixel size and encoder info from the device type.
-  static Layout? fromDevice(DeviceData device) {
+  static Layout? fromDevice(DeviceInfo device) {
     final defaults = Layout.forDevice(device.type);
     if (defaults == null) return null;
     return Layout(
-      cols: device.size.columns,
+      columns: device.size.columns,
       rows: device.size.rows,
       keyWidth: defaults.keyWidth,
       keyHeight: defaults.keyHeight,
@@ -49,16 +49,16 @@ class Layout {
   /// Voyager, SCUF Controller, Stream Deck Pedal).
   static Layout? forDevice(DeviceType type) {
     return switch (type) {
-      DeviceType.streamDeck => const Layout(cols: 5, rows: 3, keyWidth: 72, keyHeight: 72),
-      DeviceType.streamDeckMini => const Layout(cols: 3, rows: 2, keyWidth: 80, keyHeight: 80),
-      DeviceType.streamDeckXL => const Layout(cols: 8, rows: 4, keyWidth: 96, keyHeight: 96),
-      DeviceType.streamDeckMobile => const Layout(cols: 8, rows: 8, keyWidth: 72, keyHeight: 72),
+      DeviceType.streamDeck => const Layout(columns: 5, rows: 3, keyWidth: 72, keyHeight: 72),
+      DeviceType.streamDeckMini => const Layout(columns: 3, rows: 2, keyWidth: 80, keyHeight: 80),
+      DeviceType.streamDeckXL => const Layout(columns: 8, rows: 4, keyWidth: 96, keyHeight: 96),
+      DeviceType.streamDeckMobile => const Layout(columns: 8, rows: 8, keyWidth: 72, keyHeight: 72),
       DeviceType.streamDeckPlus => Layout.sdPlus(),
-      DeviceType.streamDeckNeo => const Layout(cols: 4, rows: 2, keyWidth: 72, keyHeight: 72),
-      DeviceType.streamDeckStudio => const Layout(cols: 8, rows: 4, keyWidth: 96, keyHeight: 96, encoders: 2),
-      DeviceType.virtualStreamDeck => const Layout(cols: 5, rows: 3, keyWidth: 72, keyHeight: 72),
+      DeviceType.streamDeckNeo => const Layout(columns: 4, rows: 2, keyWidth: 72, keyHeight: 72),
+      DeviceType.streamDeckStudio => const Layout(columns: 8, rows: 4, keyWidth: 96, keyHeight: 96, encoders: 2),
+      DeviceType.virtualStreamDeck => const Layout(columns: 5, rows: 3, keyWidth: 72, keyHeight: 72),
       DeviceType.galleon100SD => const Layout(
-        cols: 3,
+        columns: 3,
         rows: 4,
         keyWidth: 72,
         keyHeight: 72,
@@ -67,7 +67,7 @@ class Layout {
         touchHeight: 100,
       ),
       DeviceType.streamDeckPlusXL => const Layout(
-        cols: 9,
+        columns: 9,
         rows: 4,
         keyWidth: 92,
         keyHeight: 92,
@@ -81,7 +81,7 @@ class Layout {
 
   /// Stream Deck + layout: 4×2 keys at 118px, 4 encoder strips.
   const Layout.sdPlus()
-    : cols = 4,
+    : columns = 4,
       rows = 2,
       keyWidth = 118,
       keyHeight = 118,
@@ -91,7 +91,7 @@ class Layout {
       margin = 16,
       cornerRadius = 8;
 
-  final int cols;
+  final int columns;
   final int rows;
   final double keyWidth;
   final double keyHeight;
@@ -105,7 +105,7 @@ class Layout {
 
   /// Packed canvas width including margins and gaps.
   double get width {
-    final keyTotal = cols * (keyWidth + 2 * margin);
+    final keyTotal = columns * (keyWidth + 2 * margin);
     final encodersTotal = touchWidth * encoders + 2 * margin;
     return max(keyTotal, encodersTotal);
   }
@@ -118,7 +118,7 @@ class Layout {
   @override
   bool operator ==(Object other) =>
       other is Layout &&
-      cols == other.cols &&
+      columns == other.columns &&
       rows == other.rows &&
       keyWidth == other.keyWidth &&
       keyHeight == other.keyHeight &&
@@ -130,5 +130,5 @@ class Layout {
 
   @override
   int get hashCode =>
-      Object.hash(cols, rows, keyWidth, keyHeight, encoders, touchWidth, touchHeight, margin, cornerRadius);
+      Object.hash(columns, rows, keyWidth, keyHeight, encoders, touchWidth, touchHeight, margin, cornerRadius);
 }

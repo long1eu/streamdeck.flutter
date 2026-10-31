@@ -6,14 +6,14 @@ part of 'protocol.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_ActionInfo _$ActionInfoFromJson(Map<String, dynamic> json) => _ActionInfo(
+_WillAppearEvent _$WillAppearEventFromJson(Map<String, dynamic> json) => _WillAppearEvent(
   action: json['action'] as String,
   context: json['context'] as String,
   device: json['device'] as String,
-  payload: ContextPayload.fromJson(json['payload'] as Map<String, dynamic>),
+  payload: ActionPayload.fromJson(json['payload'] as Map<String, dynamic>),
 );
 
-Map<String, dynamic> _$ActionInfoToJson(_ActionInfo instance) => <String, dynamic>{
+Map<String, dynamic> _$WillAppearEventToJson(_WillAppearEvent instance) => <String, dynamic>{
   'action': instance.action,
   'context': instance.context,
   'device': instance.device,
@@ -24,7 +24,7 @@ _WillDisappearEvent _$WillDisappearEventFromJson(Map<String, dynamic> json) => _
   action: json['action'] as String,
   context: json['context'] as String,
   device: json['device'] as String,
-  payload: ContextPayload.fromJson(json['payload'] as Map<String, dynamic>),
+  payload: ActionPayload.fromJson(json['payload'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$WillDisappearEventToJson(_WillDisappearEvent instance) => <String, dynamic>{
@@ -38,7 +38,7 @@ _DidReceiveSettingsEvent _$DidReceiveSettingsEventFromJson(Map<String, dynamic> 
   action: json['action'] as String,
   context: json['context'] as String,
   device: json['device'] as String,
-  payload: ContextPayload.fromJson(json['payload'] as Map<String, dynamic>),
+  payload: ActionPayload.fromJson(json['payload'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$DidReceiveSettingsEventToJson(_DidReceiveSettingsEvent instance) => <String, dynamic>{
@@ -172,7 +172,7 @@ _DidReceiveResourcesEvent _$DidReceiveResourcesEventFromJson(Map<String, dynamic
   action: json['action'] as String,
   context: json['context'] as String,
   device: json['device'] as String,
-  payload: ContextPayload.fromJson(json['payload'] as Map<String, dynamic>),
+  payload: ActionPayload.fromJson(json['payload'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$DidReceiveResourcesEventToJson(_DidReceiveResourcesEvent instance) => <String, dynamic>{
@@ -255,6 +255,20 @@ Map<String, dynamic> _$DidReceiveSecretsEventToJson(_DidReceiveSecretsEvent inst
   'payload': instance.payload,
 };
 
+_ActionInfo _$ActionInfoFromJson(Map<String, dynamic> json) => _ActionInfo(
+  action: json['action'] as String,
+  context: json['context'] as String,
+  device: json['device'] as String,
+  payload: ActionPayload.fromJson(json['payload'] as Map<String, dynamic>),
+);
+
+Map<String, dynamic> _$ActionInfoToJson(_ActionInfo instance) => <String, dynamic>{
+  'action': instance.action,
+  'context': instance.context,
+  'device': instance.device,
+  'payload': instance.payload,
+};
+
 _Coordinates _$CoordinatesFromJson(Map<String, dynamic> json) =>
     _Coordinates(column: (json['column'] as num).toInt(), row: (json['row'] as num).toInt());
 
@@ -263,25 +277,25 @@ Map<String, dynamic> _$CoordinatesToJson(_Coordinates instance) => <String, dyna
   'row': instance.row,
 };
 
-_ContextPayload _$ContextPayloadFromJson(Map<String, dynamic> json) => _ContextPayload(
+_ActionPayload _$ActionPayloadFromJson(Map<String, dynamic> json) => _ActionPayload(
   settings: json['settings'] as Map<String, dynamic>? ?? const {},
   coordinates: Coordinates.fromJson(json['coordinates'] as Map<String, dynamic>),
   state: (json['state'] as num?)?.toInt() ?? 0,
   isInMultiAction: json['isInMultiAction'] as bool? ?? false,
-  controller: $enumDecodeNullable(_$ActionTypeEnumMap, json['controller']),
+  controller: $enumDecodeNullable(_$ControllerEnumMap, json['controller']),
   resources: (json['resources'] as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as String)) ?? const {},
 );
 
-Map<String, dynamic> _$ContextPayloadToJson(_ContextPayload instance) => <String, dynamic>{
+Map<String, dynamic> _$ActionPayloadToJson(_ActionPayload instance) => <String, dynamic>{
   'settings': instance.settings,
   'coordinates': instance.coordinates,
   'state': instance.state,
   'isInMultiAction': instance.isInMultiAction,
-  'controller': ?_$ActionTypeEnumMap[instance.controller],
+  'controller': ?_$ControllerEnumMap[instance.controller],
   'resources': instance.resources,
 };
 
-const _$ActionTypeEnumMap = {ActionType.keypad: 'Keypad', ActionType.encoder: 'Encoder'};
+const _$ControllerEnumMap = {Controller.keypad: 'Keypad', Controller.encoder: 'Encoder'};
 
 _KeyPayload _$KeyPayloadFromJson(Map<String, dynamic> json) => _KeyPayload(
   settings: json['settings'] as Map<String, dynamic>? ?? const {},

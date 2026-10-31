@@ -3,19 +3,19 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' hide KeyDownEvent, KeyUpEvent;
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
 import 'package:streamdeck_flutter/src/context.dart';
+import 'package:streamdeck_flutter/src/frame_sender.dart';
 import 'package:streamdeck_flutter/src/grid.dart';
+import 'package:streamdeck_flutter/src/headless.dart';
 import 'package:streamdeck_flutter/src/layout.dart';
 import 'package:streamdeck_flutter/src/manifest.dart';
 import 'package:streamdeck_flutter/src/raster.dart';
-import 'package:streamdeck_flutter/src/task.dart';
+import 'package:streamdeck_flutter/src/tile.dart';
 
 final _logPlugin = Logger('StreamDeckPlugin');
 
@@ -51,13 +51,22 @@ dynamic _cleanManifest(dynamic value) {
   return value;
 }
 
+/// Runs a Stream Deck plugin from the [args] the Stream Deck app launched it
+/// with, rendering headless. Call this from `main`.
+///
+/// Use [wrap] to put widgets such as a theme or shared state around the plugin.
+void runStreamDeckPlugin(List<String> args, {required Manifest manifest, Widget Function(Widget child)? wrap}) {
+  HeadlessBinding.ensureInitialized();
+  final plugin = StreamDeckPlugin(client: Client(RegistrationParameters.fromArgs(args)), manifest: manifest);
+  runHeadless(wrap?.call(plugin) ?? plugin);
+}
+
 class StreamDeckPlugin extends StatefulWidget {
   StreamDeckPlugin({
     super.key,
-    required this.connection,
+    required this.client,
     required this.manifest,
-    this.layouts,
-    this.maxReconnectAttempts = 5,
+    @visibleForTesting this.exitProcess = exit,
   }) : assert(() {
          // Validate unique action IDs.
          final ids = manifest.actions.map((a) => a.id).toList();
@@ -66,63 +75,50 @@ class StreamDeckPlugin extends StatefulWidget {
            throw FlutterError('Duplicate action IDs: ${dupes.join(', ')}');
          }
          // Validate every action has a builder.
-         final missing = manifest.actions.where((a) => a.build == null).map((a) => a.id);
+         final missing = manifest.actions.where((a) => a.builder == null).map((a) => a.id);
          if (missing.isNotEmpty) {
-           throw FlutterError('Actions missing a build callback: ${missing.join(', ')}');
-         }
-         // Validate HeadlessBinding is initialized.
-         if (WidgetsBinding.instance is! HeadlessBinding) {
-           throw FlutterError(
-             'Call HeadlessBinding.ensureInitialized() '
-             'before runApp().',
-           );
+           throw FlutterError('Actions missing a builder: ${missing.join(', ')}');
          }
          return true;
        }());
 
-  final ConnectionInfo connection;
+  /// The client for this plugin's connection. The plugin connects and disposes
+  /// it.
+  final Client client;
 
-  /// The plugin manifest. Each [ManifestAction.build] renders that action, and
+  /// The plugin manifest. Each [ManifestAction.builder] renders that action, and
   /// the same action list drives both `manifest.json` and event dispatch.
   final Manifest manifest;
-  final Map<DeviceType, Layout>? layouts;
-  final int maxReconnectAttempts;
+
+  /// Ends the plugin process when the connection is lost. The Stream Deck app
+  /// relaunches the plugin with a fresh port.
+  final void Function(int code) exitProcess;
 
   @override
   State<StreamDeckPlugin> createState() => _StreamDeckPluginState();
 }
 
 class _StreamDeckPluginState extends State<StreamDeckPlugin> {
-  late final _raster = Raster(pixelRatio: widget.connection.info.devicePixelRatio);
+  late final _client = widget.client;
+  late final _raster = Raster(pixelRatio: _client.registration.info.devicePixelRatio);
   late final Map<String, ManifestAction> _actionsById = {
     for (final action in widget.manifest.actions) action.id: action,
   };
 
-  Layout? _layoutFor(DeviceData device) {
-    return widget.layouts?[device.type] ?? Layout.fromDevice(device);
-  }
-
-  late final _client = Client(widget.connection, maxReconnectAttempts: widget.maxReconnectAttempts);
-  StreamSubscription<RenderTask>? _frames;
-  StreamSubscription<Connection>? _connectionSub;
+  late final _sender = FrameSender(_client, mimeType: _raster.mimeType);
+  StreamSubscription<Tile>? _frames;
+  StreamSubscription<ClientState>? _stateSub;
 
   bool _disposed = false;
+  bool _wasConnected = false;
 
-  /// Latest captured frame per action context, awaiting send. Keyed by context
-  /// so a new frame overwrites the previous one — under lag only the newest is
-  /// ever sent (coalesced), never a backlog of stale frames.
-  final Map<String, RenderTask> _pending = {};
-
-  /// Round-trip latency to the SD app (ms), measured by a periodic
-  /// getGlobalSettings ping. Rises when the pipe is backed up — whether the
-  /// device can't keep up or the OS is starving our process — since the ping
-  /// queues behind our setImage backlog and is timed in wall-clock.
-  double _rttMs = 0;
-
-  /// Above this RTT we treat the pipe as congested and hold frames (coalescing)
-  /// instead of sending, until latency recovers.
-  static const double _congestedRttMs = 20;
-  static const Duration _probeInterval = Duration(milliseconds: 250);
+  /// The `.sdPlugin` bundle this process runs from, or null when it runs
+  /// anywhere else (tests, `flutter run`), where nothing should be written.
+  Directory? get _pluginDir {
+    // Binary is at .sdPlugin/<app>.app/Contents/MacOS/<binary>
+    final dir = File(Platform.resolvedExecutable).parent.parent.parent.parent;
+    return dir.path.endsWith('.sdPlugin') ? dir : null;
+  }
 
   @override
   void initState() {
@@ -144,11 +140,10 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
           '${uri.path}ws',
         );
         // Write VM URL to a file so the CLI run command can attach.
+        final pluginDir = _pluginDir;
+        if (pluginDir == null) return;
         try {
-          final binary = File(Platform.resolvedExecutable);
-          // .sdPlugin dir → parent is build/streamdeck/
-          final sdDir = binary.parent.parent.parent.parent.parent;
-          File('${sdDir.path}/.vm_service').writeAsStringSync('$uri');
+          File('${pluginDir.parent.path}/.vm_service').writeAsStringSync('$uri');
         } on Exception catch (_) {}
       }
     });
@@ -157,11 +152,9 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
   /// Writes manifest.json next to the running binary so the
   /// SD plugin bundle always has an up-to-date manifest.
   void _writeManifest() {
+    final pluginDir = _pluginDir;
+    if (pluginDir == null) return;
     try {
-      final binary = File(Platform.resolvedExecutable);
-      // Binary is at .sdPlugin/<app>.app/Contents/MacOS/<binary>
-      // Manifest goes at .sdPlugin/manifest.json
-      final pluginDir = binary.parent.parent.parent.parent;
       final manifestFile = File('${pluginDir.path}/manifest.json');
 
       final json = jsonDecode(jsonEncode(widget.manifest.toJson())) as Map<String, dynamic>;
@@ -204,81 +197,34 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
     // Attach the frame consumer first; the connection handler is the single
     // authority that starts/stops capture (on connected/disconnected), so we
     // don't start it here and double up.
-    _frames = _raster.tasks.listen(_onFrame);
-    _rttProbeLoop();
+    _frames = _raster.frames.listen(_sender.add);
 
     _logPlugin.info('Listen for Stream Deck connection changes');
-    _connectionSub = _client.connection.listen(_onConnectionChanged);
+    _stateSub = _client.state.listen(_onStateChanged);
 
     _logPlugin.info('Setting up StreamDeckPlugin...');
     try {
       await _client.connect();
     } on Exception catch (error, stackTrace) {
       _logPlugin.severe('Connection failed: ', error, stackTrace);
+      widget.exitProcess(1);
       return;
     }
-    _logPlugin.info('Connected: ${_client.info.info}');
+    _logPlugin.info('Connected: ${_client.registration.info}');
   }
 
-  void _onFrame(RenderTask event) {
-    // Coalesce: keep only the latest frame per context. Flush now if the pipe
-    // is healthy; under lag, hold so newer frames overwrite this one.
-    _pending[event.action.context] = event;
-    if (_rttMs < _congestedRttMs) _flushPending();
-  }
-
-  void _flushPending() {
-    if (_pending.isEmpty || _rttMs >= _congestedRttMs) return;
-    final frames = _pending.values.toList();
-    _pending.clear();
-    for (final event in frames) {
-      if (event.action.payload.controller == .keypad) {
-        _client.setImage(
-          context: event.action.context,
-          data: Uint8List.fromList(event.bytes),
-          mimeType: _raster.mimeType,
-        );
-      } else {
-        _client.setFeedback(
-          context: event.action.context,
-          data: Uint8List.fromList(event.bytes),
-          mimeType: _raster.mimeType,
-        );
-      }
-    }
-  }
-
-  /// Periodically pings the SD app (getGlobalSettings round-trip) to track
-  /// latency, then flushes any coalesced frames once the pipe has recovered.
-  Future<void> _rttProbeLoop() async {
-    while (!_disposed) {
-      await Future<void>.delayed(_probeInterval);
-      if (_disposed) break;
-      if (_client.isConnected) {
-        final sw = Stopwatch()..start();
-        try {
-          await _client.getGlobalSettings().timeout(const Duration(seconds: 3));
-          _rttMs = sw.elapsedMilliseconds.toDouble();
-        } on Exception catch (_) {
-          _rttMs = 9999; // timeout/error: treat as heavily congested
-        }
-      }
-      _flushPending();
-    }
-  }
-
-  void _onConnectionChanged(Connection state) {
+  void _onStateChanged(ClientState state) {
     switch (state) {
-      case Connection.disconnected:
-      case Connection.reconnecting:
-      case Connection.failed:
-        _logPlugin.warning('Stream Deck $state, stopping capture');
+      case ClientState.disconnected:
+        _logPlugin.warning('Stream Deck disconnected, stopping capture');
         _raster.stop();
-        _pending.clear();
-      case Connection.connected:
+        _sender.clear();
+        if (_wasConnected) widget.exitProcess(1);
+      case ClientState.connected:
         _logPlugin.info('Stream Deck connected, starting capture');
+        _wasConnected = true;
         _raster.start();
-      case Connection.connecting:
+      case ClientState.connecting:
         break;
     }
   }
@@ -289,8 +235,9 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
       return;
     }
     _disposed = true;
-    _connectionSub?.cancel();
+    _stateSub?.cancel();
     _frames?.cancel();
+    _sender.dispose();
     _raster.dispose();
     _client.dispose();
     super.dispose();
@@ -306,16 +253,16 @@ class _StreamDeckPluginState extends State<StreamDeckPlugin> {
           stream: Rx.combineLatest2(
             _client.devices,
             _client.actions,
-            (Map<String, DeviceData> d, Map<String, ActionInfo> a) => (d, buildGrid(a, d)),
+            (Map<String, DeviceInfo> d, Map<String, ActionInfo> a) => (d, buildGrid(a, d)),
           ),
-          initialData: (const <String, DeviceData>{}, const <String, List<ActionInfo>>{}),
+          initialData: (const <String, DeviceInfo>{}, const <String, List<ActionInfo>>{}),
           builder: (context, snapshot) {
             final (devices, grid) = snapshot.data!;
 
             final sections = <Widget>[];
             for (final entry in grid.entries) {
               final device = devices[entry.key]!;
-              final layout = _layoutFor(device);
+              final layout = Layout.fromDevice(device);
               if (layout == null) continue;
 
               sections.add(
@@ -349,7 +296,7 @@ class StreamDeckDeviceWidget extends StatelessWidget {
     required this.actionsById,
   });
 
-  final DeviceData device;
+  final DeviceInfo device;
   final Layout layout;
   final List<ActionInfo> actions;
   final Raster raster;
@@ -408,7 +355,7 @@ class StreamDeckDeviceWidget extends StatelessWidget {
                                   )
                                 : Builder(
                                     builder: (context) =>
-                                        actionsById[action.id]?.build?.call(context) ?? const SizedBox.shrink(),
+                                        actionsById[action.id]?.builder?.call(context) ?? const SizedBox.shrink(),
                                   ),
                           ),
                         ),
@@ -442,7 +389,7 @@ class _DeviceGridDelegate extends MultiChildLayoutDelegate {
         : 0.0;
 
     // Key gap: distribute keys evenly across the full width.
-    final keyGap = layout.cols > 0 ? (totalW - keyW * layout.cols) / (layout.cols + 1) : 0.0;
+    final keyGap = layout.columns > 0 ? (totalW - keyW * layout.columns) / (layout.columns + 1) : 0.0;
 
     // Total height of keys area, encoder strip sits below.
     final encoderH = layout.hasEncoders ? layout.touchHeight : 0.0;

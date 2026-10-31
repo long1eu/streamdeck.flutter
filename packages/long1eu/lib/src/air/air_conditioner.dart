@@ -51,7 +51,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
     client.getSettings();
 
     // Listen to global settings changes.
-    client.events
+    client.plugin.events
         .whereType<DidReceiveGlobalSettingsEvent>()
         .takeWhile((_) => mounted)
         .listen((event) {
@@ -66,7 +66,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
 
     // Request global settings and wait for them to load.
     try {
-      final globalSettingsEvent = await client.getGlobalSettings().timeout(const Duration(seconds: 1));
+      final globalSettingsEvent = await client.plugin.getGlobalSettings().timeout(const Duration(seconds: 1));
       final settings = globalSettingsEvent.settings;
       final url = settings['haUrl'] as String?;
       final token = settings['haToken'] as String?;
@@ -77,7 +77,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
       // Timeout or error: proceed with hardcoded fallback.
     }
 
-    client.eventsFor().takeWhile((_) => mounted).listen(_onSdEvent).addTo(_sub);
+    client.events.takeWhile((_) => mounted).listen(_onSdEvent).addTo(_sub);
 
     // Listen to connection changes to update state when ready.
     ha.connection
@@ -125,7 +125,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
         lastActiveMode: hvacMode != 'off' ? hvacMode : _settings.lastActiveMode,
       );
     });
-    client.setSettings(settings: _settings);
+    client.setSettings(settings: _settings.toJson());
   }
 
   double? _attr(Entity e, String key) {
@@ -135,7 +135,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
 
   // --- Stream Deck → AC --------------------------------------------------
 
-  void _onSdEvent(CommonReceivedEvent event) {
+  void _onSdEvent(ActionEvent event) {
     switch (event) {
       case DidReceiveSettingsEvent(:final payload):
         if (payload.settings.isNotEmpty) {
@@ -174,7 +174,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
       _settings = _settings.copyWith(fan: fan);
     });
     ha.callService(domain: 'climate', service: 'set_fan_mode', entityId: acEntity, data: {'fan_mode': fan});
-    client.setSettings(settings: _settings);
+    client.setSettings(settings: _settings.toJson());
   }
 
   void _cycleMode() {
@@ -187,7 +187,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
       );
     });
     ha.callService(domain: 'climate', service: 'set_hvac_mode', entityId: acEntity, data: {'hvac_mode': mode});
-    client.setSettings(settings: _settings);
+    client.setSettings(settings: _settings.toJson());
   }
 
   void _togglePower() {
@@ -200,7 +200,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
       );
     });
     ha.callService(domain: 'climate', service: 'set_hvac_mode', entityId: acEntity, data: {'hvac_mode': mode});
-    client.setSettings(settings: _settings);
+    client.setSettings(settings: _settings.toJson());
   }
 
   // --- Commit (debounced) ------------------------------------------------
@@ -219,7 +219,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
 
   void _commit() {
     ha.callService(domain: 'climate', service: 'set_temperature', entityId: acEntity, data: {'temperature': _settings.targetTemp});
-    client.setSettings(settings: _settings);
+    client.setSettings(settings: _settings.toJson());
   }
 
   @override
@@ -233,7 +233,7 @@ class _AirConditionerActionState extends State<AirConditionerAction> with Stream
   Widget build(BuildContext context) {
     return StreamDeckAction(
       builder: (context) {
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
         return isEncoder
             ? AcStatus(settings: _settings)
             : AcPowerKey(settings: _settings);

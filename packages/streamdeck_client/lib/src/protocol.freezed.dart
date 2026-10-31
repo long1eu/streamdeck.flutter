@@ -13,57 +13,57 @@ part of 'protocol.dart';
 T _$identity<T>(T value) => value;
 
 /// @nodoc
-mixin _$ActionInfo {
+mixin _$WillAppearEvent {
 
- String get id; String get action; String get context; String get device; ContextPayload get payload;
-/// Create a copy of ActionInfo
+ String get action; String get context; String get device; ActionPayload get payload;
+/// Create a copy of WillAppearEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$ActionInfoCopyWith<ActionInfo> get copyWith => _$ActionInfoCopyWithImpl<ActionInfo>(this as ActionInfo, _$identity);
+$WillAppearEventCopyWith<WillAppearEvent> get copyWith => _$WillAppearEventCopyWithImpl<WillAppearEvent>(this as WillAppearEvent, _$identity);
 
-  /// Serializes this ActionInfo to a JSON map.
+  /// Serializes this WillAppearEvent to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionInfo&&(identical(other.id, id) || other.id == id)&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.payload, payload) || other.payload == payload));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WillAppearEvent&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.payload, payload) || other.payload == payload));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,action,context,device,payload);
+int get hashCode => Object.hash(runtimeType,action,context,device,payload);
 
 @override
 String toString() {
-  return 'ActionInfo(id: $id, action: $action, context: $context, device: $device, payload: $payload)';
+  return 'WillAppearEvent(action: $action, context: $context, device: $device, payload: $payload)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $ActionInfoCopyWith<$Res>  {
-  factory $ActionInfoCopyWith(ActionInfo value, $Res Function(ActionInfo) _then) = _$ActionInfoCopyWithImpl;
+abstract mixin class $WillAppearEventCopyWith<$Res>  {
+  factory $WillAppearEventCopyWith(WillAppearEvent value, $Res Function(WillAppearEvent) _then) = _$WillAppearEventCopyWithImpl;
 @useResult
 $Res call({
- String action, String context, String device, ContextPayload payload
+ String action, String context, String device, ActionPayload payload
 });
 
 
-$ContextPayloadCopyWith<$Res> get payload;
+$ActionPayloadCopyWith<$Res> get payload;
 
 }
 /// @nodoc
-class _$ActionInfoCopyWithImpl<$Res>
-    implements $ActionInfoCopyWith<$Res> {
-  _$ActionInfoCopyWithImpl(this._self, this._then);
+class _$WillAppearEventCopyWithImpl<$Res>
+    implements $WillAppearEventCopyWith<$Res> {
+  _$WillAppearEventCopyWithImpl(this._self, this._then);
 
-  final ActionInfo _self;
-  final $Res Function(ActionInfo) _then;
+  final WillAppearEvent _self;
+  final $Res Function(WillAppearEvent) _then;
 
-/// Create a copy of ActionInfo
+/// Create a copy of WillAppearEvent
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? action = null,Object? context = null,Object? device = null,Object? payload = null,}) {
   return _then(_self.copyWith(
@@ -71,24 +71,24 @@ action: null == action ? _self.action : action // ignore: cast_nullable_to_non_n
 as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
 as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
 as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
-as ContextPayload,
+as ActionPayload,
   ));
 }
-/// Create a copy of ActionInfo
+/// Create a copy of WillAppearEvent
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<$Res> get payload {
+$ActionPayloadCopyWith<$Res> get payload {
   
-  return $ContextPayloadCopyWith<$Res>(_self.payload, (value) {
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
     return _then(_self.copyWith(payload: value));
   });
 }
 }
 
 
-/// Adds pattern-matching-related methods to [ActionInfo].
-extension ActionInfoPatterns on ActionInfo {
+/// Adds pattern-matching-related methods to [WillAppearEvent].
+extension WillAppearEventPatterns on WillAppearEvent {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -101,10 +101,10 @@ extension ActionInfoPatterns on ActionInfo {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ActionInfo value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _WillAppearEvent value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _ActionInfo() when $default != null:
+case _WillAppearEvent() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -123,10 +123,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ActionInfo value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _WillAppearEvent value)  $default,){
 final _that = this;
 switch (_that) {
-case _ActionInfo():
+case _WillAppearEvent():
 return $default(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -141,10 +141,10 @@ return $default(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ActionInfo value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _WillAppearEvent value)?  $default,){
 final _that = this;
 switch (_that) {
-case _ActionInfo() when $default != null:
+case _WillAppearEvent() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -162,9 +162,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ContextPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _ActionInfo() when $default != null:
+case _WillAppearEvent() when $default != null:
 return $default(_that.action,_that.context,_that.device,_that.payload);case _:
   return orElse();
 
@@ -183,9 +183,9 @@ return $default(_that.action,_that.context,_that.device,_that.payload);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ContextPayload payload)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)  $default,) {final _that = this;
 switch (_that) {
-case _ActionInfo():
+case _WillAppearEvent():
 return $default(_that.action,_that.context,_that.device,_that.payload);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -200,9 +200,9 @@ return $default(_that.action,_that.context,_that.device,_that.payload);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ContextPayload payload)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ActionPayload payload)?  $default,) {final _that = this;
 switch (_that) {
-case _ActionInfo() when $default != null:
+case _WillAppearEvent() when $default != null:
 return $default(_that.action,_that.context,_that.device,_that.payload);case _:
   return null;
 
@@ -214,29 +214,29 @@ return $default(_that.action,_that.context,_that.device,_that.payload);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _ActionInfo extends ActionInfo {
-   _ActionInfo({required this.action, required this.context, required this.device, required this.payload}): super._();
-  factory _ActionInfo.fromJson(Map<String, dynamic> json) => _$ActionInfoFromJson(json);
+class _WillAppearEvent extends WillAppearEvent {
+  const _WillAppearEvent({required this.action, required this.context, required this.device, required this.payload}): super._();
+  factory _WillAppearEvent.fromJson(Map<String, dynamic> json) => _$WillAppearEventFromJson(json);
 
 @override final  String action;
 @override final  String context;
 @override final  String device;
-@override final  ContextPayload payload;
+@override final  ActionPayload payload;
 
-/// Create a copy of ActionInfo
+/// Create a copy of WillAppearEvent
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$ActionInfoCopyWith<_ActionInfo> get copyWith => __$ActionInfoCopyWithImpl<_ActionInfo>(this, _$identity);
+_$WillAppearEventCopyWith<_WillAppearEvent> get copyWith => __$WillAppearEventCopyWithImpl<_WillAppearEvent>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$ActionInfoToJson(this, );
+  return _$WillAppearEventToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionInfo&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.payload, payload) || other.payload == payload));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WillAppearEvent&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.payload, payload) || other.payload == payload));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -245,51 +245,51 @@ int get hashCode => Object.hash(runtimeType,action,context,device,payload);
 
 @override
 String toString() {
-  return 'ActionInfo(action: $action, context: $context, device: $device, payload: $payload)';
+  return 'WillAppearEvent(action: $action, context: $context, device: $device, payload: $payload)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$ActionInfoCopyWith<$Res> implements $ActionInfoCopyWith<$Res> {
-  factory _$ActionInfoCopyWith(_ActionInfo value, $Res Function(_ActionInfo) _then) = __$ActionInfoCopyWithImpl;
+abstract mixin class _$WillAppearEventCopyWith<$Res> implements $WillAppearEventCopyWith<$Res> {
+  factory _$WillAppearEventCopyWith(_WillAppearEvent value, $Res Function(_WillAppearEvent) _then) = __$WillAppearEventCopyWithImpl;
 @override @useResult
 $Res call({
- String action, String context, String device, ContextPayload payload
+ String action, String context, String device, ActionPayload payload
 });
 
 
-@override $ContextPayloadCopyWith<$Res> get payload;
+@override $ActionPayloadCopyWith<$Res> get payload;
 
 }
 /// @nodoc
-class __$ActionInfoCopyWithImpl<$Res>
-    implements _$ActionInfoCopyWith<$Res> {
-  __$ActionInfoCopyWithImpl(this._self, this._then);
+class __$WillAppearEventCopyWithImpl<$Res>
+    implements _$WillAppearEventCopyWith<$Res> {
+  __$WillAppearEventCopyWithImpl(this._self, this._then);
 
-  final _ActionInfo _self;
-  final $Res Function(_ActionInfo) _then;
+  final _WillAppearEvent _self;
+  final $Res Function(_WillAppearEvent) _then;
 
-/// Create a copy of ActionInfo
+/// Create a copy of WillAppearEvent
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? action = null,Object? context = null,Object? device = null,Object? payload = null,}) {
-  return _then(_ActionInfo(
+  return _then(_WillAppearEvent(
 action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
 as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
 as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
-as ContextPayload,
+as ActionPayload,
   ));
 }
 
-/// Create a copy of ActionInfo
+/// Create a copy of WillAppearEvent
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<$Res> get payload {
+$ActionPayloadCopyWith<$Res> get payload {
   
-  return $ContextPayloadCopyWith<$Res>(_self.payload, (value) {
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
     return _then(_self.copyWith(payload: value));
   });
 }
@@ -299,7 +299,7 @@ $ContextPayloadCopyWith<$Res> get payload {
 /// @nodoc
 mixin _$WillDisappearEvent {
 
- String get action; String get context; String get device; ContextPayload get payload;
+ String get action; String get context; String get device; ActionPayload get payload;
 /// Create a copy of WillDisappearEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -332,11 +332,11 @@ abstract mixin class $WillDisappearEventCopyWith<$Res>  {
   factory $WillDisappearEventCopyWith(WillDisappearEvent value, $Res Function(WillDisappearEvent) _then) = _$WillDisappearEventCopyWithImpl;
 @useResult
 $Res call({
- String action, String context, String device, ContextPayload payload
+ String action, String context, String device, ActionPayload payload
 });
 
 
-$ContextPayloadCopyWith<$Res> get payload;
+$ActionPayloadCopyWith<$Res> get payload;
 
 }
 /// @nodoc
@@ -355,16 +355,16 @@ action: null == action ? _self.action : action // ignore: cast_nullable_to_non_n
 as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
 as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
 as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
-as ContextPayload,
+as ActionPayload,
   ));
 }
 /// Create a copy of WillDisappearEvent
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<$Res> get payload {
+$ActionPayloadCopyWith<$Res> get payload {
   
-  return $ContextPayloadCopyWith<$Res>(_self.payload, (value) {
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
     return _then(_self.copyWith(payload: value));
   });
 }
@@ -446,7 +446,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ContextPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WillDisappearEvent() when $default != null:
 return $default(_that.action,_that.context,_that.device,_that.payload);case _:
@@ -467,7 +467,7 @@ return $default(_that.action,_that.context,_that.device,_that.payload);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ContextPayload payload)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)  $default,) {final _that = this;
 switch (_that) {
 case _WillDisappearEvent():
 return $default(_that.action,_that.context,_that.device,_that.payload);}
@@ -484,7 +484,7 @@ return $default(_that.action,_that.context,_that.device,_that.payload);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ContextPayload payload)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ActionPayload payload)?  $default,) {final _that = this;
 switch (_that) {
 case _WillDisappearEvent() when $default != null:
 return $default(_that.action,_that.context,_that.device,_that.payload);case _:
@@ -505,7 +505,7 @@ class _WillDisappearEvent extends WillDisappearEvent {
 @override final  String action;
 @override final  String context;
 @override final  String device;
-@override final  ContextPayload payload;
+@override final  ActionPayload payload;
 
 /// Create a copy of WillDisappearEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -540,11 +540,11 @@ abstract mixin class _$WillDisappearEventCopyWith<$Res> implements $WillDisappea
   factory _$WillDisappearEventCopyWith(_WillDisappearEvent value, $Res Function(_WillDisappearEvent) _then) = __$WillDisappearEventCopyWithImpl;
 @override @useResult
 $Res call({
- String action, String context, String device, ContextPayload payload
+ String action, String context, String device, ActionPayload payload
 });
 
 
-@override $ContextPayloadCopyWith<$Res> get payload;
+@override $ActionPayloadCopyWith<$Res> get payload;
 
 }
 /// @nodoc
@@ -563,7 +563,7 @@ action: null == action ? _self.action : action // ignore: cast_nullable_to_non_n
 as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
 as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
 as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
-as ContextPayload,
+as ActionPayload,
   ));
 }
 
@@ -571,9 +571,9 @@ as ContextPayload,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<$Res> get payload {
+$ActionPayloadCopyWith<$Res> get payload {
   
-  return $ContextPayloadCopyWith<$Res>(_self.payload, (value) {
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
     return _then(_self.copyWith(payload: value));
   });
 }
@@ -583,7 +583,7 @@ $ContextPayloadCopyWith<$Res> get payload {
 /// @nodoc
 mixin _$DidReceiveSettingsEvent {
 
- String get action; String get context; String get device; ContextPayload get payload;
+ String get action; String get context; String get device; ActionPayload get payload;
 /// Create a copy of DidReceiveSettingsEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -616,11 +616,11 @@ abstract mixin class $DidReceiveSettingsEventCopyWith<$Res>  {
   factory $DidReceiveSettingsEventCopyWith(DidReceiveSettingsEvent value, $Res Function(DidReceiveSettingsEvent) _then) = _$DidReceiveSettingsEventCopyWithImpl;
 @useResult
 $Res call({
- String action, String context, String device, ContextPayload payload
+ String action, String context, String device, ActionPayload payload
 });
 
 
-$ContextPayloadCopyWith<$Res> get payload;
+$ActionPayloadCopyWith<$Res> get payload;
 
 }
 /// @nodoc
@@ -639,16 +639,16 @@ action: null == action ? _self.action : action // ignore: cast_nullable_to_non_n
 as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
 as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
 as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
-as ContextPayload,
+as ActionPayload,
   ));
 }
 /// Create a copy of DidReceiveSettingsEvent
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<$Res> get payload {
+$ActionPayloadCopyWith<$Res> get payload {
   
-  return $ContextPayloadCopyWith<$Res>(_self.payload, (value) {
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
     return _then(_self.copyWith(payload: value));
   });
 }
@@ -730,7 +730,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ContextPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DidReceiveSettingsEvent() when $default != null:
 return $default(_that.action,_that.context,_that.device,_that.payload);case _:
@@ -751,7 +751,7 @@ return $default(_that.action,_that.context,_that.device,_that.payload);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ContextPayload payload)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)  $default,) {final _that = this;
 switch (_that) {
 case _DidReceiveSettingsEvent():
 return $default(_that.action,_that.context,_that.device,_that.payload);}
@@ -768,7 +768,7 @@ return $default(_that.action,_that.context,_that.device,_that.payload);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ContextPayload payload)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ActionPayload payload)?  $default,) {final _that = this;
 switch (_that) {
 case _DidReceiveSettingsEvent() when $default != null:
 return $default(_that.action,_that.context,_that.device,_that.payload);case _:
@@ -789,7 +789,7 @@ class _DidReceiveSettingsEvent extends DidReceiveSettingsEvent {
 @override final  String action;
 @override final  String context;
 @override final  String device;
-@override final  ContextPayload payload;
+@override final  ActionPayload payload;
 
 /// Create a copy of DidReceiveSettingsEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -824,11 +824,11 @@ abstract mixin class _$DidReceiveSettingsEventCopyWith<$Res> implements $DidRece
   factory _$DidReceiveSettingsEventCopyWith(_DidReceiveSettingsEvent value, $Res Function(_DidReceiveSettingsEvent) _then) = __$DidReceiveSettingsEventCopyWithImpl;
 @override @useResult
 $Res call({
- String action, String context, String device, ContextPayload payload
+ String action, String context, String device, ActionPayload payload
 });
 
 
-@override $ContextPayloadCopyWith<$Res> get payload;
+@override $ActionPayloadCopyWith<$Res> get payload;
 
 }
 /// @nodoc
@@ -847,7 +847,7 @@ action: null == action ? _self.action : action // ignore: cast_nullable_to_non_n
 as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
 as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
 as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
-as ContextPayload,
+as ActionPayload,
   ));
 }
 
@@ -855,9 +855,9 @@ as ContextPayload,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<$Res> get payload {
+$ActionPayloadCopyWith<$Res> get payload {
   
-  return $ContextPayloadCopyWith<$Res>(_self.payload, (value) {
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
     return _then(_self.copyWith(payload: value));
   });
 }
@@ -3381,7 +3381,7 @@ as String,
 /// @nodoc
 mixin _$DidReceiveResourcesEvent {
 
- String get action; String get context; String get device; ContextPayload get payload;
+ String get action; String get context; String get device; ActionPayload get payload;
 /// Create a copy of DidReceiveResourcesEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3414,11 +3414,11 @@ abstract mixin class $DidReceiveResourcesEventCopyWith<$Res>  {
   factory $DidReceiveResourcesEventCopyWith(DidReceiveResourcesEvent value, $Res Function(DidReceiveResourcesEvent) _then) = _$DidReceiveResourcesEventCopyWithImpl;
 @useResult
 $Res call({
- String action, String context, String device, ContextPayload payload
+ String action, String context, String device, ActionPayload payload
 });
 
 
-$ContextPayloadCopyWith<$Res> get payload;
+$ActionPayloadCopyWith<$Res> get payload;
 
 }
 /// @nodoc
@@ -3437,16 +3437,16 @@ action: null == action ? _self.action : action // ignore: cast_nullable_to_non_n
 as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
 as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
 as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
-as ContextPayload,
+as ActionPayload,
   ));
 }
 /// Create a copy of DidReceiveResourcesEvent
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<$Res> get payload {
+$ActionPayloadCopyWith<$Res> get payload {
   
-  return $ContextPayloadCopyWith<$Res>(_self.payload, (value) {
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
     return _then(_self.copyWith(payload: value));
   });
 }
@@ -3528,7 +3528,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ContextPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DidReceiveResourcesEvent() when $default != null:
 return $default(_that.action,_that.context,_that.device,_that.payload);case _:
@@ -3549,7 +3549,7 @@ return $default(_that.action,_that.context,_that.device,_that.payload);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ContextPayload payload)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)  $default,) {final _that = this;
 switch (_that) {
 case _DidReceiveResourcesEvent():
 return $default(_that.action,_that.context,_that.device,_that.payload);}
@@ -3566,7 +3566,7 @@ return $default(_that.action,_that.context,_that.device,_that.payload);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ContextPayload payload)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ActionPayload payload)?  $default,) {final _that = this;
 switch (_that) {
 case _DidReceiveResourcesEvent() when $default != null:
 return $default(_that.action,_that.context,_that.device,_that.payload);case _:
@@ -3587,7 +3587,7 @@ class _DidReceiveResourcesEvent extends DidReceiveResourcesEvent {
 @override final  String action;
 @override final  String context;
 @override final  String device;
-@override final  ContextPayload payload;
+@override final  ActionPayload payload;
 
 /// Create a copy of DidReceiveResourcesEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -3622,11 +3622,11 @@ abstract mixin class _$DidReceiveResourcesEventCopyWith<$Res> implements $DidRec
   factory _$DidReceiveResourcesEventCopyWith(_DidReceiveResourcesEvent value, $Res Function(_DidReceiveResourcesEvent) _then) = __$DidReceiveResourcesEventCopyWithImpl;
 @override @useResult
 $Res call({
- String action, String context, String device, ContextPayload payload
+ String action, String context, String device, ActionPayload payload
 });
 
 
-@override $ContextPayloadCopyWith<$Res> get payload;
+@override $ActionPayloadCopyWith<$Res> get payload;
 
 }
 /// @nodoc
@@ -3645,7 +3645,7 @@ action: null == action ? _self.action : action // ignore: cast_nullable_to_non_n
 as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
 as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
 as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
-as ContextPayload,
+as ActionPayload,
   ));
 }
 
@@ -3653,9 +3653,9 @@ as ContextPayload,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<$Res> get payload {
+$ActionPayloadCopyWith<$Res> get payload {
   
-  return $ContextPayloadCopyWith<$Res>(_self.payload, (value) {
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
     return _then(_self.copyWith(payload: value));
   });
 }
@@ -6266,6 +6266,290 @@ as Map<String, Object?>,
 
 
 /// @nodoc
+mixin _$ActionInfo {
+
+ String get id; String get action; String get context; String get device; ActionPayload get payload;
+/// Create a copy of ActionInfo
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ActionInfoCopyWith<ActionInfo> get copyWith => _$ActionInfoCopyWithImpl<ActionInfo>(this as ActionInfo, _$identity);
+
+  /// Serializes this ActionInfo to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionInfo&&(identical(other.id, id) || other.id == id)&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.payload, payload) || other.payload == payload));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,id,action,context,device,payload);
+
+@override
+String toString() {
+  return 'ActionInfo(id: $id, action: $action, context: $context, device: $device, payload: $payload)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ActionInfoCopyWith<$Res>  {
+  factory $ActionInfoCopyWith(ActionInfo value, $Res Function(ActionInfo) _then) = _$ActionInfoCopyWithImpl;
+@useResult
+$Res call({
+ String action, String context, String device, ActionPayload payload
+});
+
+
+$ActionPayloadCopyWith<$Res> get payload;
+
+}
+/// @nodoc
+class _$ActionInfoCopyWithImpl<$Res>
+    implements $ActionInfoCopyWith<$Res> {
+  _$ActionInfoCopyWithImpl(this._self, this._then);
+
+  final ActionInfo _self;
+  final $Res Function(ActionInfo) _then;
+
+/// Create a copy of ActionInfo
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? action = null,Object? context = null,Object? device = null,Object? payload = null,}) {
+  return _then(_self.copyWith(
+action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
+as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
+as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
+as ActionPayload,
+  ));
+}
+/// Create a copy of ActionInfo
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionPayloadCopyWith<$Res> get payload {
+  
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
+    return _then(_self.copyWith(payload: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [ActionInfo].
+extension ActionInfoPatterns on ActionInfo {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ActionInfo value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ActionInfo() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ActionInfo value)  $default,){
+final _that = this;
+switch (_that) {
+case _ActionInfo():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ActionInfo value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ActionInfo() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ActionInfo() when $default != null:
+return $default(_that.action,_that.context,_that.device,_that.payload);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String action,  String context,  String device,  ActionPayload payload)  $default,) {final _that = this;
+switch (_that) {
+case _ActionInfo():
+return $default(_that.action,_that.context,_that.device,_that.payload);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String action,  String context,  String device,  ActionPayload payload)?  $default,) {final _that = this;
+switch (_that) {
+case _ActionInfo() when $default != null:
+return $default(_that.action,_that.context,_that.device,_that.payload);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ActionInfo extends ActionInfo {
+   _ActionInfo({required this.action, required this.context, required this.device, required this.payload}): super._();
+  factory _ActionInfo.fromJson(Map<String, dynamic> json) => _$ActionInfoFromJson(json);
+
+@override final  String action;
+@override final  String context;
+@override final  String device;
+@override final  ActionPayload payload;
+
+/// Create a copy of ActionInfo
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ActionInfoCopyWith<_ActionInfo> get copyWith => __$ActionInfoCopyWithImpl<_ActionInfo>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ActionInfoToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionInfo&&(identical(other.action, action) || other.action == action)&&(identical(other.context, context) || other.context == context)&&(identical(other.device, device) || other.device == device)&&(identical(other.payload, payload) || other.payload == payload));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => Object.hash(runtimeType,action,context,device,payload);
+
+@override
+String toString() {
+  return 'ActionInfo(action: $action, context: $context, device: $device, payload: $payload)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ActionInfoCopyWith<$Res> implements $ActionInfoCopyWith<$Res> {
+  factory _$ActionInfoCopyWith(_ActionInfo value, $Res Function(_ActionInfo) _then) = __$ActionInfoCopyWithImpl;
+@override @useResult
+$Res call({
+ String action, String context, String device, ActionPayload payload
+});
+
+
+@override $ActionPayloadCopyWith<$Res> get payload;
+
+}
+/// @nodoc
+class __$ActionInfoCopyWithImpl<$Res>
+    implements _$ActionInfoCopyWith<$Res> {
+  __$ActionInfoCopyWithImpl(this._self, this._then);
+
+  final _ActionInfo _self;
+  final $Res Function(_ActionInfo) _then;
+
+/// Create a copy of ActionInfo
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? action = null,Object? context = null,Object? device = null,Object? payload = null,}) {
+  return _then(_ActionInfo(
+action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
+as String,context: null == context ? _self.context : context // ignore: cast_nullable_to_non_nullable
+as String,device: null == device ? _self.device : device // ignore: cast_nullable_to_non_nullable
+as String,payload: null == payload ? _self.payload : payload // ignore: cast_nullable_to_non_nullable
+as ActionPayload,
+  ));
+}
+
+/// Create a copy of ActionInfo
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ActionPayloadCopyWith<$Res> get payload {
+  
+  return $ActionPayloadCopyWith<$Res>(_self.payload, (value) {
+    return _then(_self.copyWith(payload: value));
+  });
+}
+}
+
+
+/// @nodoc
 mixin _$Coordinates {
 
  int get column; int get row;
@@ -6526,22 +6810,22 @@ as int,
 
 
 /// @nodoc
-mixin _$ContextPayload {
+mixin _$ActionPayload {
 
- Map<String, Object?> get settings; Coordinates get coordinates; int get state; bool get isInMultiAction; ActionType? get controller; Map<String, String> get resources;
-/// Create a copy of ContextPayload
+ Map<String, Object?> get settings; Coordinates get coordinates; int get state; bool get isInMultiAction; Controller? get controller; Map<String, String> get resources;
+/// Create a copy of ActionPayload
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$ContextPayloadCopyWith<ContextPayload> get copyWith => _$ContextPayloadCopyWithImpl<ContextPayload>(this as ContextPayload, _$identity);
+$ActionPayloadCopyWith<ActionPayload> get copyWith => _$ActionPayloadCopyWithImpl<ActionPayload>(this as ActionPayload, _$identity);
 
-  /// Serializes this ContextPayload to a JSON map.
+  /// Serializes this ActionPayload to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ContextPayload&&const DeepCollectionEquality().equals(other.settings, settings)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.state, state) || other.state == state)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&(identical(other.controller, controller) || other.controller == controller)&&const DeepCollectionEquality().equals(other.resources, resources));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionPayload&&const DeepCollectionEquality().equals(other.settings, settings)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.state, state) || other.state == state)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&(identical(other.controller, controller) || other.controller == controller)&&const DeepCollectionEquality().equals(other.resources, resources));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6550,18 +6834,18 @@ int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(
 
 @override
 String toString() {
-  return 'ContextPayload(settings: $settings, coordinates: $coordinates, state: $state, isInMultiAction: $isInMultiAction, controller: $controller, resources: $resources)';
+  return 'ActionPayload(settings: $settings, coordinates: $coordinates, state: $state, isInMultiAction: $isInMultiAction, controller: $controller, resources: $resources)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $ContextPayloadCopyWith<$Res>  {
-  factory $ContextPayloadCopyWith(ContextPayload value, $Res Function(ContextPayload) _then) = _$ContextPayloadCopyWithImpl;
+abstract mixin class $ActionPayloadCopyWith<$Res>  {
+  factory $ActionPayloadCopyWith(ActionPayload value, $Res Function(ActionPayload) _then) = _$ActionPayloadCopyWithImpl;
 @useResult
 $Res call({
- Map<String, Object?> settings, Coordinates coordinates, int state, bool isInMultiAction, ActionType? controller, Map<String, String> resources
+ Map<String, Object?> settings, Coordinates coordinates, int state, bool isInMultiAction, Controller? controller, Map<String, String> resources
 });
 
 
@@ -6569,14 +6853,14 @@ $CoordinatesCopyWith<$Res> get coordinates;
 
 }
 /// @nodoc
-class _$ContextPayloadCopyWithImpl<$Res>
-    implements $ContextPayloadCopyWith<$Res> {
-  _$ContextPayloadCopyWithImpl(this._self, this._then);
+class _$ActionPayloadCopyWithImpl<$Res>
+    implements $ActionPayloadCopyWith<$Res> {
+  _$ActionPayloadCopyWithImpl(this._self, this._then);
 
-  final ContextPayload _self;
-  final $Res Function(ContextPayload) _then;
+  final ActionPayload _self;
+  final $Res Function(ActionPayload) _then;
 
-/// Create a copy of ContextPayload
+/// Create a copy of ActionPayload
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? settings = null,Object? coordinates = null,Object? state = null,Object? isInMultiAction = null,Object? controller = freezed,Object? resources = null,}) {
   return _then(_self.copyWith(
@@ -6585,11 +6869,11 @@ as Map<String, Object?>,coordinates: null == coordinates ? _self.coordinates : c
 as Coordinates,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as int,isInMultiAction: null == isInMultiAction ? _self.isInMultiAction : isInMultiAction // ignore: cast_nullable_to_non_nullable
 as bool,controller: freezed == controller ? _self.controller : controller // ignore: cast_nullable_to_non_nullable
-as ActionType?,resources: null == resources ? _self.resources : resources // ignore: cast_nullable_to_non_nullable
+as Controller?,resources: null == resources ? _self.resources : resources // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,
   ));
 }
-/// Create a copy of ContextPayload
+/// Create a copy of ActionPayload
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -6602,8 +6886,8 @@ $CoordinatesCopyWith<$Res> get coordinates {
 }
 
 
-/// Adds pattern-matching-related methods to [ContextPayload].
-extension ContextPayloadPatterns on ContextPayload {
+/// Adds pattern-matching-related methods to [ActionPayload].
+extension ActionPayloadPatterns on ActionPayload {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -6616,10 +6900,10 @@ extension ContextPayloadPatterns on ContextPayload {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ContextPayload value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ActionPayload value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _ContextPayload() when $default != null:
+case _ActionPayload() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -6638,10 +6922,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ContextPayload value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ActionPayload value)  $default,){
 final _that = this;
 switch (_that) {
-case _ContextPayload():
+case _ActionPayload():
 return $default(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -6656,10 +6940,10 @@ return $default(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ContextPayload value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ActionPayload value)?  $default,){
 final _that = this;
 switch (_that) {
-case _ContextPayload() when $default != null:
+case _ActionPayload() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -6677,9 +6961,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller,  Map<String, String> resources)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  Controller? controller,  Map<String, String> resources)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _ContextPayload() when $default != null:
+case _ActionPayload() when $default != null:
 return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller,_that.resources);case _:
   return orElse();
 
@@ -6698,9 +6982,9 @@ return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiActi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller,  Map<String, String> resources)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  Controller? controller,  Map<String, String> resources)  $default,) {final _that = this;
 switch (_that) {
-case _ContextPayload():
+case _ActionPayload():
 return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller,_that.resources);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -6715,9 +6999,9 @@ return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiActi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  ActionType? controller,  Map<String, String> resources)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, Object?> settings,  Coordinates coordinates,  int state,  bool isInMultiAction,  Controller? controller,  Map<String, String> resources)?  $default,) {final _that = this;
 switch (_that) {
-case _ContextPayload() when $default != null:
+case _ActionPayload() when $default != null:
 return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiAction,_that.controller,_that.resources);case _:
   return null;
 
@@ -6729,9 +7013,9 @@ return $default(_that.settings,_that.coordinates,_that.state,_that.isInMultiActi
 /// @nodoc
 @JsonSerializable()
 
-class _ContextPayload extends ContextPayload {
-  const _ContextPayload({final  Map<String, Object?> settings = const {}, required this.coordinates, this.state = 0, this.isInMultiAction = false, this.controller, final  Map<String, String> resources = const {}}): _settings = settings,_resources = resources,super._();
-  factory _ContextPayload.fromJson(Map<String, dynamic> json) => _$ContextPayloadFromJson(json);
+class _ActionPayload extends ActionPayload {
+  const _ActionPayload({final  Map<String, Object?> settings = const {}, required this.coordinates, this.state = 0, this.isInMultiAction = false, this.controller, final  Map<String, String> resources = const {}}): _settings = settings,_resources = resources,super._();
+  factory _ActionPayload.fromJson(Map<String, dynamic> json) => _$ActionPayloadFromJson(json);
 
  final  Map<String, Object?> _settings;
 @override@JsonKey() Map<String, Object?> get settings {
@@ -6743,7 +7027,7 @@ class _ContextPayload extends ContextPayload {
 @override final  Coordinates coordinates;
 @override@JsonKey() final  int state;
 @override@JsonKey() final  bool isInMultiAction;
-@override final  ActionType? controller;
+@override final  Controller? controller;
  final  Map<String, String> _resources;
 @override@JsonKey() Map<String, String> get resources {
   if (_resources is EqualUnmodifiableMapView) return _resources;
@@ -6752,20 +7036,20 @@ class _ContextPayload extends ContextPayload {
 }
 
 
-/// Create a copy of ContextPayload
+/// Create a copy of ActionPayload
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$ContextPayloadCopyWith<_ContextPayload> get copyWith => __$ContextPayloadCopyWithImpl<_ContextPayload>(this, _$identity);
+_$ActionPayloadCopyWith<_ActionPayload> get copyWith => __$ActionPayloadCopyWithImpl<_ActionPayload>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$ContextPayloadToJson(this, );
+  return _$ActionPayloadToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ContextPayload&&const DeepCollectionEquality().equals(other._settings, _settings)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.state, state) || other.state == state)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&(identical(other.controller, controller) || other.controller == controller)&&const DeepCollectionEquality().equals(other._resources, _resources));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionPayload&&const DeepCollectionEquality().equals(other._settings, _settings)&&(identical(other.coordinates, coordinates) || other.coordinates == coordinates)&&(identical(other.state, state) || other.state == state)&&(identical(other.isInMultiAction, isInMultiAction) || other.isInMultiAction == isInMultiAction)&&(identical(other.controller, controller) || other.controller == controller)&&const DeepCollectionEquality().equals(other._resources, _resources));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6774,18 +7058,18 @@ int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(
 
 @override
 String toString() {
-  return 'ContextPayload(settings: $settings, coordinates: $coordinates, state: $state, isInMultiAction: $isInMultiAction, controller: $controller, resources: $resources)';
+  return 'ActionPayload(settings: $settings, coordinates: $coordinates, state: $state, isInMultiAction: $isInMultiAction, controller: $controller, resources: $resources)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$ContextPayloadCopyWith<$Res> implements $ContextPayloadCopyWith<$Res> {
-  factory _$ContextPayloadCopyWith(_ContextPayload value, $Res Function(_ContextPayload) _then) = __$ContextPayloadCopyWithImpl;
+abstract mixin class _$ActionPayloadCopyWith<$Res> implements $ActionPayloadCopyWith<$Res> {
+  factory _$ActionPayloadCopyWith(_ActionPayload value, $Res Function(_ActionPayload) _then) = __$ActionPayloadCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, Object?> settings, Coordinates coordinates, int state, bool isInMultiAction, ActionType? controller, Map<String, String> resources
+ Map<String, Object?> settings, Coordinates coordinates, int state, bool isInMultiAction, Controller? controller, Map<String, String> resources
 });
 
 
@@ -6793,28 +7077,28 @@ $Res call({
 
 }
 /// @nodoc
-class __$ContextPayloadCopyWithImpl<$Res>
-    implements _$ContextPayloadCopyWith<$Res> {
-  __$ContextPayloadCopyWithImpl(this._self, this._then);
+class __$ActionPayloadCopyWithImpl<$Res>
+    implements _$ActionPayloadCopyWith<$Res> {
+  __$ActionPayloadCopyWithImpl(this._self, this._then);
 
-  final _ContextPayload _self;
-  final $Res Function(_ContextPayload) _then;
+  final _ActionPayload _self;
+  final $Res Function(_ActionPayload) _then;
 
-/// Create a copy of ContextPayload
+/// Create a copy of ActionPayload
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? settings = null,Object? coordinates = null,Object? state = null,Object? isInMultiAction = null,Object? controller = freezed,Object? resources = null,}) {
-  return _then(_ContextPayload(
+  return _then(_ActionPayload(
 settings: null == settings ? _self._settings : settings // ignore: cast_nullable_to_non_nullable
 as Map<String, Object?>,coordinates: null == coordinates ? _self.coordinates : coordinates // ignore: cast_nullable_to_non_nullable
 as Coordinates,state: null == state ? _self.state : state // ignore: cast_nullable_to_non_nullable
 as int,isInMultiAction: null == isInMultiAction ? _self.isInMultiAction : isInMultiAction // ignore: cast_nullable_to_non_nullable
 as bool,controller: freezed == controller ? _self.controller : controller // ignore: cast_nullable_to_non_nullable
-as ActionType?,resources: null == resources ? _self._resources : resources // ignore: cast_nullable_to_non_nullable
+as Controller?,resources: null == resources ? _self._resources : resources // ignore: cast_nullable_to_non_nullable
 as Map<String, String>,
   ));
 }
 
-/// Create a copy of ContextPayload
+/// Create a copy of ActionPayload
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

@@ -13,8 +13,8 @@ _ManifestAction _$ManifestActionFromJson(Map<String, dynamic> json) => _Manifest
   icon: json['Icon'] as String?,
   tooltip: json['Tooltip'] as String?,
   controllers:
-      (json['Controllers'] as List<dynamic>?)?.map((e) => $enumDecode(_$ControllerTypeEnumMap, e)).toList() ??
-      const <ControllerType>[.keypad, .encoder],
+      (json['Controllers'] as List<dynamic>?)?.map((e) => $enumDecode(_$ControllerEnumMap, e)).toList() ??
+      const <Controller>[.keypad, .encoder],
   propertyInspectorPath: json['PropertyInspectorPath'] as String?,
   supportedInMultiActions: json['SupportedInMultiActions'] as bool? ?? true,
   disableCaching: json['DisableCaching'] as bool? ?? false,
@@ -33,7 +33,7 @@ Map<String, dynamic> _$ManifestActionToJson(_ManifestAction instance) => <String
   'States': instance.states,
   'Icon': ?instance.icon,
   'Tooltip': ?instance.tooltip,
-  'Controllers': instance.controllers.map((e) => _$ControllerTypeEnumMap[e]!).toList(),
+  'Controllers': instance.controllers.map((e) => _$ControllerEnumMap[e]!).toList(),
   'PropertyInspectorPath': ?instance.propertyInspectorPath,
   'SupportedInMultiActions': instance.supportedInMultiActions,
   'DisableCaching': instance.disableCaching,
@@ -46,7 +46,7 @@ Map<String, dynamic> _$ManifestActionToJson(_ManifestAction instance) => <String
   'SupportURL': ?instance.supportUrl,
 };
 
-const _$ControllerTypeEnumMap = {ControllerType.keypad: 'Keypad', ControllerType.encoder: 'Encoder'};
+const _$ControllerEnumMap = {Controller.keypad: 'Keypad', Controller.encoder: 'Encoder'};
 
 _ManifestApplicationsToMonitor _$ManifestApplicationsToMonitorFromJson(Map<String, dynamic> json) =>
     _ManifestApplicationsToMonitor(

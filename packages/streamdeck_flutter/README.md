@@ -43,49 +43,46 @@ const _binary = 'my_plugin';
 const _uuid = 'com.example.my-plugin';
 
 void main(List<String> args) {
-  HeadlessBinding.ensureInitialized();
-  runHeadless(MyPlugin(connection: ConnectionInfo.fromArgs(args)));
+  runStreamDeckPlugin(args, manifest: _manifest);
 }
 
-class MyPlugin extends StatelessWidget {
-  const MyPlugin({super.key, required this.connection});
+final _manifest = Manifest(
+  uuid: _uuid,
+  name: 'My Plugin',
+  author: 'Your Name',
+  description: 'A Stream Deck plugin built with Flutter.',
+  icon: 'assets/imgs/plugin-icon',
+  version: '1.0.0.0',
+  codePath: '$_binary.app/Contents/MacOS/$_binary',
+  actions: [
+    ManifestAction(
+      id: 'counter',
+      name: 'Counter',
+      tooltip: 'A simple tap counter.',
+      icon: 'assets/imgs/action-icon',
+      states: const [ManifestState(image: 'assets/imgs/action-icon')],
+      builder: (context) => const CounterAction(),
+    ),
+  ],
+  os: const [ManifestOS(platform: 'mac', minimumVersion: '12')],
+  software: const ManifestSoftware(minimumVersion: '6.9'),
+);
+```
 
-  final ConnectionInfo connection;
+To put widgets around the whole plugin, such as a theme or shared state, pass `wrap`:
 
-  @override
-  Widget build(BuildContext context) {
-    return StreamDeckPlugin(
-      connection: connection,
-      manifest: Manifest(
-        uuid: _uuid,
-        name: 'My Plugin',
-        author: 'Your Name',
-        description: 'A Stream Deck plugin built with Flutter.',
-        icon: 'assets/imgs/plugin-icon',
-        version: '1.0.0.0',
-        codePath: '$_binary.app/Contents/MacOS/$_binary',
-        actions: [
-          ManifestAction(
-            id: 'counter',
-            name: 'Counter',
-            tooltip: 'A simple tap counter.',
-            icon: 'assets/imgs/action-icon',
-            states: const [ManifestState(image: 'assets/imgs/action-icon')],
-            build: (context) => const CounterAction(),
-          ),
-        ],
-        os: const [ManifestOS(platform: 'mac', minimumVersion: '10.15')],
-        software: const ManifestSoftware(minimumVersion: '6.9'),
-      ),
-    );
-  }
-}
+```dart
+runStreamDeckPlugin(
+  args,
+  manifest: _manifest,
+  wrap: (child) => Theme(data: ThemeData.dark(), child: child),
+);
 ```
 
 ### 3. Create an action widget
 
-Each `ManifestAction.build` is the `WidgetBuilder` for that action — the Stream Deck event for an action context is
-dispatched to its `build`. Inside, the action info is available via `StreamDeck.actionOf(context)`. Use
+Each `ManifestAction.builder` is the `WidgetBuilder` for that action — the Stream Deck event for an action context is
+dispatched to its `builder`. Inside, the action info is available via `StreamDeck.actionOf(context)`. Use
 `StreamDeckAction` to wrap your UI — it handles routing to `Keypad` or `Dial` based on the controller type.
 
 ```dart
@@ -106,7 +103,7 @@ class _CounterActionState extends State<CounterAction> {
       onDialRotate: (ticks) => setState(() => _count += ticks),
       onDialDown: () => setState(() => _count = 0),
       builder: (context) {
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
         return Container(
           color: Colors.black,
           child: Center(
@@ -187,6 +184,11 @@ StreamDeckAction(
 )
 ```
 
+A tile is captured only after it repaints, so an idle deck does no GPU work. Set `animating: true` if pixels change
+without the tile repainting: a `FadeTransition`, an `Opacity` or a nested `RepaintBoundary` updates its own layer, so
+the tile would never be marked dirty. Animations that repaint, such as `TweenAnimationBuilder` or a `CustomPainter`,
+don't need it.
+
 ## Settings
 
 Access action settings:
@@ -202,6 +204,9 @@ Persist settings:
 final client = StreamDeck.clientOf(context);
 client.setSettings(settings: {'color': '#FF0000'});
 ```
+
+`StreamDeck.clientOf`, and `client` from `StreamDeckMixin`, return an `ActionClient` for the current action. Plugin-wide
+calls are on `client.plugin`, for example `client.plugin.getGlobalSettings()`.
 
 ## CLI Commands
 
@@ -225,16 +230,19 @@ flutter pub run streamdeck_flutter run -i com.example.my-plugin -u
 Stream Deck App (WS Server)
     |  WebSocket JSON
 Flutter macOS App (WS Client / Plugin)
-    |-- StreamDeckPlugin      -> top-level widget, manifest, per-action build dispatch
-    |-- Client                -> connects, registers, sends setImage/setFeedback
-    |-- Raster                -> captures each RepaintBoundary, change detection, PNG encode
+    |-- StreamDeckPlugin      -> top-level widget, manifest, per-action builder dispatch
+    |-- Client / ActionClient -> connects, registers, sends setImage/setFeedback
+    |-- Raster                -> captures each repainted tile, change detection, PNG encode
+    |-- FrameSender           -> sends frames, holds them back while the app falls behind
     '-- StreamDeckAction      -> maps the SD event stream to Flutter callbacks
 ```
 
-`runHeadless` mounts the plugin in a detached render tree (its own `RenderView`/`PipelineOwner`) flushed every frame,
+`runStreamDeckPlugin` mounts the plugin in a detached render tree (its own `RenderView`/`PipelineOwner`) flushed every frame,
 so the macOS window is never shown. Each action's `RepaintBoundary` is captured independently at the device's reported
 pixel ratio (the Stream Deck + reports `1.0`). Only changed tiles are sent (FNV hash comparison) to minimize WebSocket
 traffic, and PNG encoding runs on a background isolate to keep it off the render thread.
+
+The plugin exits when its connection is lost, and the Stream Deck app relaunches it with a fresh port.
 
 The `manifest.json` is generated automatically by the plugin on startup from the `Manifest` Dart object. Action UUIDs
 use short IDs (e.g. `'counter'`) that are auto-prefixed with the plugin UUID (e.g. `com.example.my-plugin.counter`).
@@ -242,8 +250,8 @@ use short IDs (e.g. `'counter'`) that are auto-prefixed with the plugin UUID (e.
 ## Encoder Layout (canvas.json)
 
 The framework renders encoder touchscreen strips as pixel data using a `canvas.json` layout file bundled as a package
-asset. The manifest encoder block is generated automatically with the correct path. You do not need to call
-`setFeedbackLayout` at runtime — the Stream Deck app reads the layout from the manifest.
+asset. The manifest encoder block is generated automatically with the correct path, and the Stream Deck app reads the
+layout from the manifest.
 
 Assets (icons, layouts, UI files) are discovered automatically from the built app's `AssetManifest.bin` and symlinked
 into the plugin bundle. No manual asset copying is needed.

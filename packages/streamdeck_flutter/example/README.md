@@ -76,7 +76,7 @@ flutter pub run streamdeck_flutter run -i com.example.flutter
 
 ```
 lib/
-  main.dart                          # Plugin entry (runHeadless): manifest + per-action builders
+  main.dart                          # Plugin entry (runStreamDeckPlugin): manifest + per-action builders
   logger.dart                        # Logging setup
   widgets/
     tapper.dart                      # Tapper action (REST polling, dose logging)

@@ -23,9 +23,8 @@ class ActionRegistrationWidget extends StatefulWidget {
 }
 
 class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
-  StreamSubscription<CommonReceivedEvent>? _sub;
+  StreamSubscription<ActionEvent>? _sub;
   ActionInfo? _action;
-  final bool _animating = true;
   Raster? _raster;
   int _pointerIdCounter = 0;
 
@@ -53,37 +52,35 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
     }
 
     _action = action;
-    _sub ??= StreamDeck.clientOf(context).eventsFor(action.context).listen(onActionEvent);
+    _sub ??= StreamDeck.of(context).client.eventsFor(action.context).listen(onActionEvent);
 
     if (!_registered) {
       _raster = StreamDeck.rasterOf(context);
       _raster!.registerAction(action, widget.boundaryKey);
       _registered = true;
       markDirty();
-      if (_animating) {
+      if (widget.animating) {
         _raster!.startAnimating(action.context);
       }
     }
   }
 
   void didUpdateActionAnimating(bool oldAnimating) {
-    if (oldAnimating == _animating) return;
+    if (oldAnimating == widget.animating) return;
 
     if (_action == null || _raster == null) return;
 
-    if (_animating) {
+    if (widget.animating) {
       _raster!.startAnimating(_action!.context);
     } else {
       _raster!.stopAnimating(_action!.context);
     }
   }
 
-  void onActionEvent(CommonReceivedEvent event) {
+  void onActionEvent(ActionEvent event) {
     switch (event) {
-      case ActionInfo():
+      case WillAppearEvent():
         updateRegistration();
-      case DidReceiveSettingsEvent():
-        break;
       case WillDisappearEvent():
         // SD frequently fires willDisappear immediately followed by willAppear
         // for the same context (paste/select). Drop the raster registration but
@@ -99,6 +96,15 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
         _injectTap(localX: event.payload.tapPos[0].toDouble(), localY: event.payload.tapPos[1].toDouble());
       case DialRotateEvent():
         _injectScroll(event.payload.ticks);
+      case DidReceiveSettingsEvent():
+      case KeyUpEvent():
+      case DialUpEvent():
+      case TitleParametersDidChangeEvent():
+      case PropertyInspectorDidAppearEvent():
+      case PropertyInspectorDidDisappearEvent():
+      case DidReceiveResourcesEvent():
+      case SendToPluginEvent():
+        break;
     }
   }
 

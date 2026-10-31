@@ -3,16 +3,16 @@ import 'package:flutter/widgets.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 
-part 'task.freezed.dart';
+part 'tile.freezed.dart';
 
 @freezed
-sealed class RenderTask with _$RenderTask {
-  const factory RenderTask({
+sealed class Tile with _$Tile {
+  const factory Tile({
     required ActionInfo action,
     required GlobalKey boundary,
     @Default(-1) int hash,
     @Default(true) bool dirty,
     @Default(false) bool animating,
     @Default([]) List<int> bytes,
-  }) = _RenderTask;
+  }) = _Tile;
 }

@@ -46,7 +46,7 @@ class _HelloWorldActionState extends State<HelloWorldAction> with StreamDeckMixi
         _save();
       },
       builder: (context) {
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
         return Container(
           color: Colors.black,
           child: Center(

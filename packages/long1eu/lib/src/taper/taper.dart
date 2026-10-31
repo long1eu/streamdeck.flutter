@@ -32,7 +32,7 @@ class _TaperActionState extends State<TaperAction> with StreamDeckMixin {
   // UI state
   TaperDisplayMode _mode = TaperDisplayMode.resting;
   Timer? _resetTimer;
-  StreamSubscription<CommonReceivedEvent>? _sub;
+  StreamSubscription<ActionEvent>? _sub;
 
   // History state
   final _entries = <HistoryEntry>[];
@@ -46,7 +46,7 @@ class _TaperActionState extends State<TaperAction> with StreamDeckMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_sub == null) {
-      _sub = client.eventsFor().listen(_onEvent);
+      _sub = client.events.listen(_onEvent);
       client.getSettings();
       _fetchInitialHistory();
     }
@@ -96,7 +96,7 @@ class _TaperActionState extends State<TaperAction> with StreamDeckMixin {
     _loadingMore = false;
   }
 
-  void _onEvent(CommonReceivedEvent event) {
+  void _onEvent(ActionEvent event) {
     switch (event) {
       case DidReceiveSettingsEvent(:final payload):
         final sourceRaw = payload.settings['source'] as String?;
@@ -179,7 +179,7 @@ class _TaperActionState extends State<TaperAction> with StreamDeckMixin {
           });
         }
       case TouchTapEvent(:final payload):
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
         if (!isEncoder) {
           // Keypad force refresh
           _fetchInitialHistory();
@@ -509,7 +509,7 @@ class _TaperActionState extends State<TaperAction> with StreamDeckMixin {
     return StreamDeckAction(
       builder: (context) {
         final status = TaperProvider.statusOf(context);
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
         final color = routeColor(_route);
 
         if (status == null) {

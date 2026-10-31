@@ -27,7 +27,7 @@ class HeadlessBinding extends WidgetsFlutterBinding {
   @internal
   static const int frameRate = 16;
 
-  static const _tickChannel = MethodChannel('com.example.flutter/streamdeck.tick');
+  static const _tickChannel = MethodChannel('eu.long1.streamdeck/tick');
 
   static HeadlessBinding? _instance;
   final _stopwatch = Stopwatch()..start();

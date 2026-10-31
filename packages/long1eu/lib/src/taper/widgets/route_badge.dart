@@ -20,19 +20,27 @@ class RouteBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final badgeColor = color ?? routeColor(route);
 
+    // Fixed frame so every route badge is the same size regardless of label
+    // length (sized to the widest label, ORAL). FittedBox guards against a
+    // label rendering wider than the frame.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      width: 63,
+      height: 26,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         border: Border.all(color: badgeColor.withValues(alpha: 0.5), width: 1.2),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
-        route.label.toUpperCase(),
-        style: TextStyle(
-          color: badgeColor,
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.5,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          route.label.toUpperCase(),
+          style: TextStyle(
+            color: badgeColor,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.5,
+          ),
         ),
       ),
     );

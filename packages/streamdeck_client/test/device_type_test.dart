@@ -8,7 +8,7 @@ void main() {
     test('an unknown device type decodes to DeviceType.unknown instead of throwing', () {
       // The Stream Deck app reports newer virtual devices (e.g. "MCP Actions",
       // type 14) that this enum predates. Parsing must not crash the plugin.
-      final device = DeviceData.fromJson({
+      final device = DeviceInfo.fromJson({
         'id': 'abc',
         'name': 'MCP Actions',
         'size': {'columns': 8, 'rows': 4},
@@ -17,7 +17,7 @@ void main() {
       expect(device.type, DeviceType.unknown);
     });
 
-    test('ConnectionInfo.fromArgs tolerates a device with an unknown type', () {
+    test('RegistrationParameters.fromArgs tolerates a device with an unknown type', () {
       final info = {
         'application': {
           'font': '.AppleSystemUIFont',
@@ -45,7 +45,7 @@ void main() {
         'plugin': {'uuid': 'eu.long1.test', 'version': '0.0.0.0'},
       };
       final args = ['-port', '1', '-pluginUUID', 'x', '-registerEvent', 'registerPlugin', '-info', jsonEncode(info)];
-      expect(ConnectionInfo.fromArgs(args).info.devices.map((d) => d.type), [
+      expect(RegistrationParameters.fromArgs(args).info.devices.map((d) => d.type), [
         DeviceType.streamDeckPlus,
         DeviceType.unknown,
       ]);
