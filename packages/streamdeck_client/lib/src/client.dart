@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:logging/logging.dart';
@@ -16,7 +15,7 @@ final _contextMissingError = ArgumentError(
 );
 
 /// Connection state of the Stream Deck WebSocket.
-enum Connection { disconnected, connecting, connected, reconnecting, failed }
+enum Connection { disconnected, connecting, connected }
 
 /// WebSocket client for the Elgato Stream Deck plugin protocol.
 ///
@@ -41,26 +40,18 @@ enum Connection { disconnected, connecting, connected, reconnecting, failed }
 /// ```
 ///
 /// The client automatically tracks active actions via [actions] and
-/// connected devices via [devices]. On disconnect, it reconnects with
-/// exponential backoff up to [maxReconnectAttempts].
+/// connected devices via [devices].
+///
+/// There is no reconnection: the Stream Deck app gives a plugin its port at
+/// launch and relaunches the plugin when needed, so a plugin should exit once
+/// [connection] reports [Connection.disconnected].
 class Client {
-  factory Client(ConnectionInfo info, {int maxReconnectAttempts = 10, String? context}) {
-    if (context != null) {
-      return Client._(info, maxReconnectAttempts: maxReconnectAttempts, context: context);
-    }
-    return _cache.putIfAbsent(info.port, () => Client._(info, maxReconnectAttempts: maxReconnectAttempts));
-  }
+  Client(this.info) : context = null;
 
-  Client._(this.info, {this.maxReconnectAttempts = 10, this.context});
-
-  static final _cache = <int, Client>{};
+  Client._scoped(this.info, String this.context);
 
   /// Connection parameters received from the Stream Deck app at launch.
   final ConnectionInfo info;
-
-  /// Maximum reconnection attempts before giving up. Uses exponential
-  /// backoff capped at 30 seconds between attempts.
-  final int maxReconnectAttempts;
 
   /// Default action context for send methods. When set, methods like
   /// [setImage], [setSettings], etc. use this context if none is specified.
@@ -79,18 +70,13 @@ class Client {
   final _connection = BehaviorSubject.seeded(Connection.disconnected);
 
   bool _disposed = false;
-  bool _shouldReconnect = true;
-  int _reconnectAttempts = 0;
-  Timer? _reconnectTimer;
-  static const _maxBackoff = Duration(seconds: 30);
 
   /// All raw WebSocket events from the Stream Deck application.
   Stream<SdEvent> get events => _events.stream;
 
   /// Connection lifecycle: [Connection.disconnected] → [Connection.connecting]
-  /// → [Connection.connected]. Emits [Connection.reconnecting] during
-  /// automatic reconnection and [Connection.failed] when attempts are
-  /// exhausted.
+  /// → [Connection.connected], and back to [Connection.disconnected] when the
+  /// socket closes.
   ValueStream<Connection> get connection => _connection.stream;
 
   /// Current connection state (synchronous read).
@@ -128,7 +114,8 @@ class Client {
   /// Opens the WebSocket, sends the registration message, seeds the
   /// device map, and starts listening for incoming events.
   ///
-  /// Throws [SocketException] if the initial connection fails.
+  /// Rethrows whatever [WebSocket.connect] throws, leaving the client
+  /// [Connection.disconnected] so that connecting can be retried.
   /// Does nothing if already connected or connecting.
   Future<void> connect() async {
     if (_connection.value == Connection.connected || _connection.value == Connection.connecting) {
@@ -136,19 +123,17 @@ class Client {
       return;
     }
 
-    _shouldReconnect = true;
     _logClient.info('Connecting to ws://localhost:${info.port}');
     _connection.value = Connection.connecting;
     try {
       _socket = await WebSocket.connect('ws://localhost:${info.port}');
-    } on SocketException catch (e) {
+    } on Exception catch (e) {
       _logClient.severe('Connection failed: $e');
       _connection.value = Connection.disconnected;
       rethrow;
     }
     _logClient.info('Connected to Stream Deck on port ${info.port}');
     _connection.value = Connection.connected;
-    _reconnectAttempts = 0;
 
     _socket!.add(jsonEncode({'event': info.registerEvent, 'uuid': info.uuid}));
     _logClient.info('Sent registration: ${info.registerEvent}');
@@ -167,12 +152,8 @@ class Client {
     );
   }
 
-  /// Closes the WebSocket and stops automatic reconnection.
-  /// Active actions are cleared.
+  /// Closes the WebSocket. Active actions are cleared.
   Future<void> disconnect() async {
-    _shouldReconnect = false;
-    _reconnectTimer?.cancel();
-    _reconnectTimer = null;
     await _socket?.close();
     _socket = null;
     if (!_disposed) {
@@ -185,7 +166,6 @@ class Client {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
-    _cache.remove(info.port);
     await disconnect();
     _events.close();
     _actions.close();
@@ -259,10 +239,10 @@ class Client {
   }
 
   /// Persists global [settings] shared across all actions of this plugin.
-  void setGlobalSettings({String? context, required dynamic settings}) {
+  void setGlobalSettings({required dynamic settings}) {
     _send({
       'event': 'setGlobalSettings',
-      'context': context ?? info.uuid,
+      'context': info.uuid,
       'payload': settings is Map ? settings : settings.toJson(),
     });
   }
@@ -270,7 +250,7 @@ class Client {
   /// Requests global settings and waits for the response.
   Future<DidReceiveGlobalSettingsEvent> getGlobalSettings() {
     final result = events.whereType<DidReceiveGlobalSettingsEvent>().first;
-    _send({'event': 'getGlobalSettings', 'context': context ?? info.uuid});
+    _send({'event': 'getGlobalSettings', 'context': info.uuid});
     return result;
   }
 
@@ -287,13 +267,9 @@ class Client {
   }
 
   /// Requests the plugin secrets and waits for the response.
-  Future<DidReceiveSecretsEvent> getSecrets([String? context]) {
-    context ??= this.context;
-    if (context == null) {
-      return Future.error(_contextMissingError);
-    }
-    final result = eventsFor(context).whereType<DidReceiveSecretsEvent>().first;
-    _send({'event': 'getSecrets', 'context': context});
+  Future<DidReceiveSecretsEvent> getSecrets() {
+    final result = events.whereType<DidReceiveSecretsEvent>().first;
+    _send({'event': 'getSecrets', 'context': info.uuid});
     return result;
   }
 
@@ -315,10 +291,10 @@ class Client {
 
   /// Switches the Stream Deck [device] to a pre-defined [profile].
   /// Pass `null` for [profile] to switch back to the previous profile.
-  void switchToProfile({String? context, required String device, String? profile, int? page}) {
+  void switchToProfile({required String device, String? profile, int? page}) {
     _send({
       'event': 'switchToProfile',
-      'context': context,
+      'context': info.uuid,
       'device': device,
       'payload': {'profile': ?profile, 'page': ?page},
     });
@@ -432,6 +408,7 @@ class Client {
     'switchToProfile',
     'setGlobalSettings',
     'getGlobalSettings',
+    'getSecrets',
   };
 
   static bool _requiresContext(String? event) {
@@ -494,39 +471,13 @@ class Client {
     if (_disposed) return;
     _actions.add({});
     _connection.value = Connection.disconnected;
-    if (_shouldReconnect) {
-      _scheduleReconnect();
-    }
-  }
-
-  void _scheduleReconnect() {
-    if (_reconnectAttempts >= maxReconnectAttempts) {
-      _logClient.severe('Max reconnect attempts ($maxReconnectAttempts) exceeded');
-      _connection.value = Connection.failed;
-      return;
-    }
-    final delay = Duration(seconds: min(pow(2, _reconnectAttempts).toInt(), _maxBackoff.inSeconds));
-    _reconnectAttempts++;
-    _connection.value = Connection.reconnecting;
-    _logClient.info('Reconnecting in ${delay.inSeconds}s (attempt $_reconnectAttempts)');
-    _reconnectTimer = Timer(delay, _reconnect);
-  }
-
-  Future<void> _reconnect() async {
-    try {
-      await connect();
-      _logClient.info('Reconnected successfully');
-    } on SocketException {
-      _logClient.warning('Reconnect failed, will retry');
-      _scheduleReconnect();
-    }
   }
 }
 
 /// A lightweight wrapper around [Client] that auto-fills [context] on
 /// all send methods while sharing the parent's WebSocket and streams.
 class _ScopedClient extends Client {
-  _ScopedClient(this._parent, String actionContext) : super._(_parent.info, context: actionContext);
+  _ScopedClient(this._parent, String actionContext) : super._scoped(_parent.info, actionContext);
 
   final Client _parent;
 

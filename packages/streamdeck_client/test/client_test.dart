@@ -5,10 +5,12 @@ import 'dart:io';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:test/test.dart';
 
+const _launchUuid = 'launch-uuid';
+
 ConnectionInfo _makeInfo(int port) {
   return ConnectionInfo(
     port: port,
-    uuid: 'com.test.plugin',
+    uuid: _launchUuid,
     registerEvent: 'registerPlugin',
     info: const DeviceInfo(
       application: DeviceApplication(
@@ -48,7 +50,7 @@ void main() {
       serverReady.complete();
     });
 
-    client = Client(_makeInfo(server.port), maxReconnectAttempts: 0);
+    client = Client(_makeInfo(server.port));
     await client.connect();
     await serverReady.future;
 
@@ -57,6 +59,13 @@ void main() {
     final regJson = jsonDecode(reg) as Map<String, dynamic>;
     expect(regJson['event'], 'registerPlugin');
   });
+
+  Future<Map<String, dynamic>> nextSent(String event) {
+    return serverMessages.stream
+        .map((raw) => jsonDecode(raw) as Map<String, dynamic>)
+        .firstWhere((msg) => msg['event'] == event)
+        .timeout(const Duration(seconds: 2));
+  }
 
   tearDown(() async {
     // Disconnect client first to avoid writing to closed subjects
@@ -164,6 +173,81 @@ void main() {
 
     test('errors when no context provided and not scoped', () {
       expect(client.getSettings(), throwsA(isA<ArgumentError>()));
+    });
+  });
+
+  group('plugin-wide commands sent through a scoped client', () {
+    test('getGlobalSettings uses the plugin UUID, not the action context', () async {
+      final sent = nextSent('getGlobalSettings');
+      client.scoped('action-ctx').getGlobalSettings().ignore();
+      expect((await sent)['context'], _launchUuid);
+    });
+
+    test('setGlobalSettings uses the plugin UUID, not the action context', () async {
+      final sent = nextSent('setGlobalSettings');
+      client.scoped('action-ctx').setGlobalSettings(settings: {'a': 1});
+      expect((await sent)['context'], _launchUuid);
+    });
+
+    test('switchToProfile uses the plugin UUID, not the action context', () async {
+      final sent = nextSent('switchToProfile');
+      client.scoped('action-ctx').switchToProfile(device: 'dev1', profile: 'p');
+      expect((await sent)['context'], _launchUuid);
+    });
+
+    test('getSecrets uses the plugin UUID and completes on the reply', () async {
+      final sent = nextSent('getSecrets');
+      final result = client.scoped('action-ctx').getSecrets();
+      expect((await sent)['context'], _launchUuid);
+
+      serverWs.add(
+        jsonEncode({
+          'event': 'didReceiveSecrets',
+          'payload': {
+            'secrets': {'key': 'value'},
+          },
+        }),
+      );
+
+      expect((await result.timeout(const Duration(seconds: 2))).secrets, {'key': 'value'});
+    });
+  });
+
+  group('connection lifecycle', () {
+    test('a failed connect can be retried instead of staying connecting', () async {
+      final plainHttp = await HttpServer.bind('localhost', 0);
+      addTearDown(() => plainHttp.close(force: true));
+      plainHttp.listen((request) {
+        request.response.statusCode = HttpStatus.ok;
+        request.response.close();
+      });
+      final refused = Client(_makeInfo(plainHttp.port));
+      addTearDown(refused.dispose);
+
+      await expectLater(refused.connect(), throwsA(isA<WebSocketException>()));
+      expect(refused.connection.value, Connection.disconnected);
+
+      await expectLater(refused.connect(), throwsA(isA<WebSocketException>()));
+    });
+
+    test('the socket closing reports disconnected and clears actions', () async {
+      serverWs.add(
+        jsonEncode({
+          'event': 'willAppear',
+          'action': 'com.test.action',
+          'context': 'ctx1',
+          'device': 'dev1',
+          'payload': {
+            'coordinates': {'column': 0, 'row': 0},
+          },
+        }),
+      );
+      await client.actions.firstWhere((a) => a.containsKey('ctx1')).timeout(const Duration(seconds: 2));
+
+      await serverWs.close();
+
+      await client.connection.firstWhere((s) => s == Connection.disconnected).timeout(const Duration(seconds: 2));
+      expect(client.actions.value, isEmpty);
     });
   });
 }
