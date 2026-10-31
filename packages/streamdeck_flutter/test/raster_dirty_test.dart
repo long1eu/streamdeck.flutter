@@ -7,7 +7,7 @@ ActionInfo _fakeContext(String id) {
     action: 'com.test.action',
     context: id,
     device: 'device1',
-    payload: ContextPayload(coordinates: Coordinates(column: 0, row: 0)),
+    payload: ActionPayload(coordinates: Coordinates(column: 0, row: 0)),
   );
 }
 
@@ -66,12 +66,12 @@ void main() {
     });
 
     test('dispose prevents further frame emission', () async {
-      final frames = <RenderTask>[];
-      service.tasks.listen(frames.add);
+      final frames = <Tile>[];
+      service.frames.listen(frames.add);
       service.dispose();
 
       // Stream should be closed after dispose.
-      await expectLater(service.tasks, emitsDone);
+      await expectLater(service.frames, emitsDone);
     });
 
     test('double dispose is safe', () {

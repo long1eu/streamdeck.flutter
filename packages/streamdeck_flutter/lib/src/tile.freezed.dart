@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'task.dart';
+part of 'tile.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -12,26 +12,26 @@ part of 'task.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$RenderTask implements DiagnosticableTreeMixin {
+mixin _$Tile implements DiagnosticableTreeMixin {
 
  ActionInfo get action; GlobalKey get boundary; int get hash; bool get dirty; bool get animating; List<int> get bytes;
-/// Create a copy of RenderTask
+/// Create a copy of Tile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$RenderTaskCopyWith<RenderTask> get copyWith => _$RenderTaskCopyWithImpl<RenderTask>(this as RenderTask, _$identity);
+$TileCopyWith<Tile> get copyWith => _$TileCopyWithImpl<Tile>(this as Tile, _$identity);
 
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
-    ..add(DiagnosticsProperty('type', 'RenderTask'))
+    ..add(DiagnosticsProperty('type', 'Tile'))
     ..add(DiagnosticsProperty('action', action))..add(DiagnosticsProperty('boundary', boundary))..add(DiagnosticsProperty('hash', hash))..add(DiagnosticsProperty('dirty', dirty))..add(DiagnosticsProperty('animating', animating))..add(DiagnosticsProperty('bytes', bytes));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RenderTask&&(identical(other.action, action) || other.action == action)&&(identical(other.boundary, boundary) || other.boundary == boundary)&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.dirty, dirty) || other.dirty == dirty)&&(identical(other.animating, animating) || other.animating == animating)&&const DeepCollectionEquality().equals(other.bytes, bytes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tile&&(identical(other.action, action) || other.action == action)&&(identical(other.boundary, boundary) || other.boundary == boundary)&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.dirty, dirty) || other.dirty == dirty)&&(identical(other.animating, animating) || other.animating == animating)&&const DeepCollectionEquality().equals(other.bytes, bytes));
 }
 
 
@@ -40,15 +40,15 @@ int get hashCode => Object.hash(runtimeType,action,boundary,hash,dirty,animating
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'RenderTask(action: $action, boundary: $boundary, hash: $hash, dirty: $dirty, animating: $animating, bytes: $bytes)';
+  return 'Tile(action: $action, boundary: $boundary, hash: $hash, dirty: $dirty, animating: $animating, bytes: $bytes)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $RenderTaskCopyWith<$Res>  {
-  factory $RenderTaskCopyWith(RenderTask value, $Res Function(RenderTask) _then) = _$RenderTaskCopyWithImpl;
+abstract mixin class $TileCopyWith<$Res>  {
+  factory $TileCopyWith(Tile value, $Res Function(Tile) _then) = _$TileCopyWithImpl;
 @useResult
 $Res call({
  ActionInfo action, GlobalKey boundary, int hash, bool dirty, bool animating, List<int> bytes
@@ -59,14 +59,14 @@ $ActionInfoCopyWith<$Res> get action;
 
 }
 /// @nodoc
-class _$RenderTaskCopyWithImpl<$Res>
-    implements $RenderTaskCopyWith<$Res> {
-  _$RenderTaskCopyWithImpl(this._self, this._then);
+class _$TileCopyWithImpl<$Res>
+    implements $TileCopyWith<$Res> {
+  _$TileCopyWithImpl(this._self, this._then);
 
-  final RenderTask _self;
-  final $Res Function(RenderTask) _then;
+  final Tile _self;
+  final $Res Function(Tile) _then;
 
-/// Create a copy of RenderTask
+/// Create a copy of Tile
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? action = null,Object? boundary = null,Object? hash = null,Object? dirty = null,Object? animating = null,Object? bytes = null,}) {
   return _then(_self.copyWith(
@@ -79,7 +79,7 @@ as bool,bytes: null == bytes ? _self.bytes : bytes // ignore: cast_nullable_to_n
 as List<int>,
   ));
 }
-/// Create a copy of RenderTask
+/// Create a copy of Tile
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -92,8 +92,8 @@ $ActionInfoCopyWith<$Res> get action {
 }
 
 
-/// Adds pattern-matching-related methods to [RenderTask].
-extension RenderTaskPatterns on RenderTask {
+/// Adds pattern-matching-related methods to [Tile].
+extension TilePatterns on Tile {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -106,10 +106,10 @@ extension RenderTaskPatterns on RenderTask {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RenderTask value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Tile value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _RenderTask() when $default != null:
+case _Tile() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -128,10 +128,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RenderTask value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Tile value)  $default,){
 final _that = this;
 switch (_that) {
-case _RenderTask():
+case _Tile():
 return $default(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -146,10 +146,10 @@ return $default(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RenderTask value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Tile value)?  $default,){
 final _that = this;
 switch (_that) {
-case _RenderTask() when $default != null:
+case _Tile() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -169,7 +169,7 @@ return $default(_that);case _:
 
 @optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ActionInfo action,  GlobalKey boundary,  int hash,  bool dirty,  bool animating,  List<int> bytes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _RenderTask() when $default != null:
+case _Tile() when $default != null:
 return $default(_that.action,_that.boundary,_that.hash,_that.dirty,_that.animating,_that.bytes);case _:
   return orElse();
 
@@ -190,7 +190,7 @@ return $default(_that.action,_that.boundary,_that.hash,_that.dirty,_that.animati
 
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ActionInfo action,  GlobalKey boundary,  int hash,  bool dirty,  bool animating,  List<int> bytes)  $default,) {final _that = this;
 switch (_that) {
-case _RenderTask():
+case _Tile():
 return $default(_that.action,_that.boundary,_that.hash,_that.dirty,_that.animating,_that.bytes);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -207,7 +207,7 @@ return $default(_that.action,_that.boundary,_that.hash,_that.dirty,_that.animati
 
 @optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ActionInfo action,  GlobalKey boundary,  int hash,  bool dirty,  bool animating,  List<int> bytes)?  $default,) {final _that = this;
 switch (_that) {
-case _RenderTask() when $default != null:
+case _Tile() when $default != null:
 return $default(_that.action,_that.boundary,_that.hash,_that.dirty,_that.animating,_that.bytes);case _:
   return null;
 
@@ -219,8 +219,8 @@ return $default(_that.action,_that.boundary,_that.hash,_that.dirty,_that.animati
 /// @nodoc
 
 
-class _RenderTask with DiagnosticableTreeMixin implements RenderTask {
-  const _RenderTask({required this.action, required this.boundary, this.hash = -1, this.dirty = true, this.animating = false, final  List<int> bytes = const []}): _bytes = bytes;
+class _Tile with DiagnosticableTreeMixin implements Tile {
+  const _Tile({required this.action, required this.boundary, this.hash = -1, this.dirty = true, this.animating = false, final  List<int> bytes = const []}): _bytes = bytes;
   
 
 @override final  ActionInfo action;
@@ -236,23 +236,23 @@ class _RenderTask with DiagnosticableTreeMixin implements RenderTask {
 }
 
 
-/// Create a copy of RenderTask
+/// Create a copy of Tile
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$RenderTaskCopyWith<_RenderTask> get copyWith => __$RenderTaskCopyWithImpl<_RenderTask>(this, _$identity);
+_$TileCopyWith<_Tile> get copyWith => __$TileCopyWithImpl<_Tile>(this, _$identity);
 
 
 @override
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   properties
-    ..add(DiagnosticsProperty('type', 'RenderTask'))
+    ..add(DiagnosticsProperty('type', 'Tile'))
     ..add(DiagnosticsProperty('action', action))..add(DiagnosticsProperty('boundary', boundary))..add(DiagnosticsProperty('hash', hash))..add(DiagnosticsProperty('dirty', dirty))..add(DiagnosticsProperty('animating', animating))..add(DiagnosticsProperty('bytes', bytes));
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RenderTask&&(identical(other.action, action) || other.action == action)&&(identical(other.boundary, boundary) || other.boundary == boundary)&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.dirty, dirty) || other.dirty == dirty)&&(identical(other.animating, animating) || other.animating == animating)&&const DeepCollectionEquality().equals(other._bytes, _bytes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tile&&(identical(other.action, action) || other.action == action)&&(identical(other.boundary, boundary) || other.boundary == boundary)&&(identical(other.hash, hash) || other.hash == hash)&&(identical(other.dirty, dirty) || other.dirty == dirty)&&(identical(other.animating, animating) || other.animating == animating)&&const DeepCollectionEquality().equals(other._bytes, _bytes));
 }
 
 
@@ -261,15 +261,15 @@ int get hashCode => Object.hash(runtimeType,action,boundary,hash,dirty,animating
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-  return 'RenderTask(action: $action, boundary: $boundary, hash: $hash, dirty: $dirty, animating: $animating, bytes: $bytes)';
+  return 'Tile(action: $action, boundary: $boundary, hash: $hash, dirty: $dirty, animating: $animating, bytes: $bytes)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$RenderTaskCopyWith<$Res> implements $RenderTaskCopyWith<$Res> {
-  factory _$RenderTaskCopyWith(_RenderTask value, $Res Function(_RenderTask) _then) = __$RenderTaskCopyWithImpl;
+abstract mixin class _$TileCopyWith<$Res> implements $TileCopyWith<$Res> {
+  factory _$TileCopyWith(_Tile value, $Res Function(_Tile) _then) = __$TileCopyWithImpl;
 @override @useResult
 $Res call({
  ActionInfo action, GlobalKey boundary, int hash, bool dirty, bool animating, List<int> bytes
@@ -280,17 +280,17 @@ $Res call({
 
 }
 /// @nodoc
-class __$RenderTaskCopyWithImpl<$Res>
-    implements _$RenderTaskCopyWith<$Res> {
-  __$RenderTaskCopyWithImpl(this._self, this._then);
+class __$TileCopyWithImpl<$Res>
+    implements _$TileCopyWith<$Res> {
+  __$TileCopyWithImpl(this._self, this._then);
 
-  final _RenderTask _self;
-  final $Res Function(_RenderTask) _then;
+  final _Tile _self;
+  final $Res Function(_Tile) _then;
 
-/// Create a copy of RenderTask
+/// Create a copy of Tile
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? action = null,Object? boundary = null,Object? hash = null,Object? dirty = null,Object? animating = null,Object? bytes = null,}) {
-  return _then(_RenderTask(
+  return _then(_Tile(
 action: null == action ? _self.action : action // ignore: cast_nullable_to_non_nullable
 as ActionInfo,boundary: null == boundary ? _self.boundary : boundary // ignore: cast_nullable_to_non_nullable
 as GlobalKey,hash: null == hash ? _self.hash : hash // ignore: cast_nullable_to_non_nullable
@@ -301,7 +301,7 @@ as List<int>,
   ));
 }
 
-/// Create a copy of RenderTask
+/// Create a copy of Tile
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

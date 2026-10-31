@@ -47,7 +47,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
     client.getSettings();
 
     // Listen to global settings changes.
-    client.events
+    client.plugin.events
         .whereType<DidReceiveGlobalSettingsEvent>()
         .takeWhile((_) => mounted)
         .listen((event) {
@@ -62,7 +62,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
 
     // Request global settings and wait for them to load.
     try {
-      final globalSettingsEvent = await client.getGlobalSettings().timeout(const Duration(seconds: 1));
+      final globalSettingsEvent = await client.plugin.getGlobalSettings().timeout(const Duration(seconds: 1));
       final settings = globalSettingsEvent.settings;
       final url = settings['haUrl'] as String?;
       final token = settings['haToken'] as String?;
@@ -73,7 +73,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
       // Timeout or error: proceed with hardcoded fallback.
     }
 
-    client.eventsFor().takeWhile((_) => mounted).listen(_onSdEvent).addTo(_sub);
+    client.events.takeWhile((_) => mounted).listen(_onSdEvent).addTo(_sub);
 
     // Listen to connection changes.
     ha.connection
@@ -112,10 +112,10 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
         standHeight: stand ?? _settings.standHeight,
       );
     });
-    client.setSettings(settings: _settings);
+    client.setSettings(settings: _settings.toJson());
   }
 
-  void _onSdEvent(CommonReceivedEvent event) {
+  void _onSdEvent(ActionEvent event) {
     switch (event) {
       case DidReceiveSettingsEvent(:final payload):
         if (!_haReady && payload.settings.isNotEmpty) {
@@ -332,7 +332,7 @@ class _DeskHeightActionState extends State<DeskHeightAction> with StreamDeckMixi
     final style = defaultGlassStyle;
     return StreamDeckAction(
       builder: (context) {
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
         if (isEncoder) {
           return _encoderUI(color, style);
         } else {

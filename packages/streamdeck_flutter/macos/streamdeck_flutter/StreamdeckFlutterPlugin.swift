@@ -7,7 +7,7 @@ public class StreamdeckFlutterPlugin: NSObject, FlutterPlugin {
   private var tickChannel: FlutterMethodChannel?
 
   // Frame-tick interval in milliseconds. Drives the effective capture/send
-  // fps; Dart sets it from `maxFps` via the "setInterval" method. Default
+  // fps; Dart sets it from `HeadlessBinding.frameRate` via the "setInterval" method. Default
   // ~10 Hz until the plugin configures it.
   private var intervalMs: Int = 100
 
@@ -16,7 +16,7 @@ public class StreamdeckFlutterPlugin: NSObject, FlutterPlugin {
 
     // Native GCD timer drives frame pumping (see scheduleTimer).
     let tickChannel = FlutterMethodChannel(
-      name: "com.example.flutter/streamdeck.tick",
+      name: "eu.long1.streamdeck/tick",
       binaryMessenger: registrar.messenger
     )
     instance.tickChannel = tickChannel

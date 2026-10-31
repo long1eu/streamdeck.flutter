@@ -1,3 +1,20 @@
+## Unreleased
+
+### Breaking
+- Per-action commands move to the new `ActionClient`, from `client.forAction(context)`. `Client` keeps the connection and the plugin-wide commands. This replaces `client.scoped(context)` and every `context` parameter on send methods.
+- Renamed to match Elgato's SDK: `ConnectionInfo` to `RegistrationParameters` (`uuid` to `pluginUuid`), `DeviceInfo` to `RegistrationInfo`, `DeviceData` to `DeviceInfo`, `DeviceApplication` to `ApplicationInfo`, `DeviceColors` to `ThemeColors`, `DevicePlugin` to `PluginInfo`, `ActionType` to `Controller`, `ContextPayload` to `ActionPayload`.
+- `SdEvent` is now the sealed `StreamDeckEvent` and `CommonReceivedEvent` is now the sealed `ActionEvent`, so a `switch` over events is checked for exhaustiveness. `ActionEvent` no longer has `device`, and `SendToPluginEvent` is now an `ActionEvent`.
+- `ActionInfo` is no longer an event. `willAppear` arrives as the new `WillAppearEvent`, and `ActionInfo` is the state in `client.actions`.
+- `Connection` is now `ClientState` and `client.connection` is now `client.state`. `Client.info` is now `Client.registration`.
+- `setSettings` and `setGlobalSettings` take `Map<String, Object?>` instead of `dynamic`. Call `toJson()` yourself.
+- Removed automatic reconnection, `maxReconnectAttempts` and `ClientState`'s `reconnecting` and `failed` values. A plugin should exit when the socket closes; the Stream Deck app relaunches it with a fresh port.
+- Removed `connectionValue`, `actionsValue` and `devicesValue` (use `.value` on the streams), the port-keyed client cache and the `Client(info, context:)` constructor option.
+
+### Fixed
+- `getGlobalSettings`, `getSecrets` and `switchToProfile` sent the action's context from a scoped client. They now always send the plugin UUID.
+- `getSecrets` never completed, because it waited on a per-action stream that plugin-level replies never reach.
+- A connection failure other than `SocketException` left the client stuck in `connecting`, and `connect()` then refused to run again.
+
 ## 0.4.1
 
 ### Fixed

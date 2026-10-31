@@ -3,31 +3,29 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 class MockClient extends Mock implements Client {}
+
+class MockActionClient extends Mock implements ActionClient {}
 
 class MockRaster extends Mock implements Raster {}
 
 final _layout = Layout.sdPlus();
 
 void stubDefaults(MockClient client, MockRaster capture) {
-  when(() => client.scoped(any())).thenReturn(client);
+  final actionClient = MockActionClient();
+  when(() => client.forAction(any())).thenReturn(actionClient);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
   when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
-  when(
-    () => client.setSettings(
-      context: any(named: 'context'),
-      settings: any(named: 'settings'),
-    ),
-  ).thenReturn(null);
-  when(() => client.showAlert(any())).thenReturn(null);
+  when(() => actionClient.events).thenAnswer((_) => client.events.whereType<ActionEvent>());
   when(() => capture.registerAction(any(), any())).thenReturn(null);
   when(() => capture.unregisterAction(any())).thenReturn(null);
   when(() => capture.startAnimating(any())).thenReturn(null);
   when(() => capture.stopAnimating(any())).thenReturn(null);
   when(() => capture.markDirty(any())).thenReturn(null);
-  when(() => capture.tasks).thenAnswer((_) => const Stream.empty());
+  when(() => capture.frames).thenAnswer((_) => const Stream.empty());
 }
 
 Widget harness({
@@ -63,7 +61,7 @@ ActionInfo _keyAction(String contextId, {int col = 0, int row = 0}) {
     action: 'com.test',
     context: contextId,
     device: 'd1',
-    payload: ContextPayload(
+    payload: ActionPayload(
       coordinates: Coordinates(column: col, row: row),
       controller: .keypad,
     ),
@@ -75,7 +73,7 @@ ActionInfo _encoderAction(String contextId, {int col = 0}) {
     action: 'com.test',
     context: contextId,
     device: 'd1',
-    payload: ContextPayload(
+    payload: ActionPayload(
       coordinates: Coordinates(column: col, row: 0),
       controller: .encoder,
     ),
@@ -90,7 +88,7 @@ void main() {
         action: '',
         context: '',
         device: '',
-        payload: ContextPayload(coordinates: Coordinates(column: 0, row: 0)),
+        payload: ActionPayload(coordinates: Coordinates(column: 0, row: 0)),
       ),
     );
   });
@@ -156,7 +154,7 @@ void main() {
     });
 
     test('updateShouldNotify returns true when layout changes', () {
-      final layout2 = Layout(cols: 5, rows: 3, keyWidth: 100, keyHeight: 100);
+      final layout2 = Layout(columns: 5, rows: 3, keyWidth: 100, keyHeight: 100);
       final oldWidget = StreamDeck(client: client, raster: capture, layout: _layout, child: const SizedBox());
       final newWidget = StreamDeck(client: client, raster: capture, layout: layout2, child: const SizedBox());
 

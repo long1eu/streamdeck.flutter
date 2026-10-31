@@ -7,27 +7,24 @@ import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
 class MockClient extends Mock implements Client {}
 
+class MockActionClient extends Mock implements ActionClient {}
+
 class MockRaster extends Mock implements Raster {}
 
 final _layout = Layout.sdPlus();
 
 void _stubDefaults(MockClient client, MockRaster raster) {
-  when(() => client.scoped(any())).thenReturn(client);
+  final actionClient = MockActionClient();
+  when(() => client.forAction(any())).thenReturn(actionClient);
   when(() => client.events).thenAnswer((_) => const Stream.empty());
   when(() => client.eventsFor(any())).thenAnswer((_) => const Stream.empty());
-  when(
-    () => client.setSettings(
-      context: any(named: 'context'),
-      settings: any(named: 'settings'),
-    ),
-  ).thenReturn(null);
-  when(() => client.showAlert(any())).thenReturn(null);
+  when(() => actionClient.events).thenAnswer((_) => client.events.whereType<ActionEvent>());
   when(() => raster.registerAction(any(), any())).thenReturn(null);
   when(() => raster.unregisterAction(any())).thenReturn(null);
   when(() => raster.startAnimating(any())).thenReturn(null);
   when(() => raster.stopAnimating(any())).thenReturn(null);
   when(() => raster.markDirty(any())).thenReturn(null);
-  when(() => raster.tasks).thenAnswer((_) => const Stream.empty());
+  when(() => raster.frames).thenAnswer((_) => const Stream.empty());
 }
 
 ActionInfo _keyAction(String contextId, {int col = 0, int row = 0}) {
@@ -35,7 +32,7 @@ ActionInfo _keyAction(String contextId, {int col = 0, int row = 0}) {
     action: 'com.test',
     context: contextId,
     device: 'd1',
-    payload: ContextPayload(
+    payload: ActionPayload(
       coordinates: Coordinates(column: col, row: row),
       controller: .keypad,
     ),
@@ -47,7 +44,7 @@ ActionInfo _encoderAction(String contextId, {int col = 0}) {
     action: 'com.test',
     context: contextId,
     device: 'd1',
-    payload: ContextPayload(
+    payload: ActionPayload(
       coordinates: Coordinates(column: col, row: 0),
       controller: .encoder,
     ),
@@ -89,7 +86,7 @@ void main() {
         action: '',
         context: '',
         device: '',
-        payload: ContextPayload(coordinates: Coordinates(column: 0, row: 0)),
+        payload: ActionPayload(coordinates: Coordinates(column: 0, row: 0)),
       ),
     );
   });
@@ -97,17 +94,16 @@ void main() {
   group('Tap injection', () {
     late MockClient client;
     late MockRaster raster;
-    late PublishSubject<SdEvent> eventSubject;
+    late PublishSubject<StreamDeckEvent> eventSubject;
 
     setUp(() {
       client = MockClient();
       raster = MockRaster();
-      eventSubject = PublishSubject<SdEvent>();
+      eventSubject = PublishSubject<StreamDeckEvent>();
       _stubDefaults(client, raster);
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
       when(() => client.eventsFor(any())).thenAnswer(
-        (inv) =>
-            eventSubject.stream.whereType<CommonReceivedEvent>().where((e) => e.context == inv.positionalArguments[0]),
+        (inv) => eventSubject.stream.whereType<ActionEvent>().where((e) => e.context == inv.positionalArguments[0]),
       );
     });
 
@@ -254,17 +250,16 @@ void main() {
   group('Scroll injection', () {
     late MockClient client;
     late MockRaster raster;
-    late PublishSubject<SdEvent> eventSubject;
+    late PublishSubject<StreamDeckEvent> eventSubject;
 
     setUp(() {
       client = MockClient();
       raster = MockRaster();
-      eventSubject = PublishSubject<SdEvent>();
+      eventSubject = PublishSubject<StreamDeckEvent>();
       _stubDefaults(client, raster);
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
       when(() => client.eventsFor(any())).thenAnswer(
-        (inv) =>
-            eventSubject.stream.whereType<CommonReceivedEvent>().where((e) => e.context == inv.positionalArguments[0]),
+        (inv) => eventSubject.stream.whereType<ActionEvent>().where((e) => e.context == inv.positionalArguments[0]),
       );
     });
 
@@ -462,17 +457,16 @@ void main() {
   group('No injection when boundary missing', () {
     late MockClient client;
     late MockRaster raster;
-    late PublishSubject<SdEvent> eventSubject;
+    late PublishSubject<StreamDeckEvent> eventSubject;
 
     setUp(() {
       client = MockClient();
       raster = MockRaster();
-      eventSubject = PublishSubject<SdEvent>();
+      eventSubject = PublishSubject<StreamDeckEvent>();
       _stubDefaults(client, raster);
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
       when(() => client.eventsFor(any())).thenAnswer(
-        (inv) =>
-            eventSubject.stream.whereType<CommonReceivedEvent>().where((e) => e.context == inv.positionalArguments[0]),
+        (inv) => eventSubject.stream.whereType<ActionEvent>().where((e) => e.context == inv.positionalArguments[0]),
       );
     });
 

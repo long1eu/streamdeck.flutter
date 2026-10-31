@@ -41,14 +41,14 @@ const double _topMargin = 0.30; // above the top key row (× keyHeight)
 const double _keysToStrip = 0.35; // between the keys and the dial strip (× keyHeight)
 
 double _keyPitchY(Layout l) => l.keyHeight * (1 + _vGap);
-double _keyRowWidth(Layout l) => l.cols * l.keyWidth + (l.cols - 1) * _hGap * l.keyWidth;
+double _keyRowWidth(Layout l) => l.columns * l.keyWidth + (l.columns - 1) * _hGap * l.keyWidth;
 // Native dial sizes (drawn at scale 1, so grid squares match the keys). The
 // strip is one contiguous bar.
 double _stripWidth(Layout l) => l.hasEncoders ? l.touchWidth * l.encoders : _keyRowWidth(l);
 double _worldWidth(Layout l) => math.max(_keyRowWidth(l), _stripWidth(l));
 double _keyPitchX(Layout l) =>
-    l.hasEncoders && l.encoders == l.cols ? l.touchWidth : l.keyWidth * (1 + _hGap); // key over its dial column
-double _keyInset(Layout l) => (_worldWidth(l) - (_keyPitchX(l) * (l.cols - 1) + l.keyWidth)) / 2;
+    l.hasEncoders && l.encoders == l.columns ? l.touchWidth : l.keyWidth * (1 + _hGap); // key over its dial column
+double _keyInset(Layout l) => (_worldWidth(l) - (_keyPitchX(l) * (l.columns - 1) + l.keyWidth)) / 2;
 double _keysAreaHeight(Layout l) => _topMargin * l.keyHeight + (l.rows - 1) * _keyPitchY(l) + l.keyHeight;
 
 /// Size of the full-device virtual canvas the tiles slice into.
@@ -86,18 +86,18 @@ class _PanoramaActionState extends State<PanoramaAction> with SingleTickerProvid
     ..repeat();
 
   String _style = _defaultStyle;
-  StreamSubscription<CommonReceivedEvent>? _sub;
+  StreamSubscription<ActionEvent>? _sub;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_sub == null) {
-      _sub = client.eventsFor().listen(_onEvent);
+      _sub = client.events.listen(_onEvent);
       client.getSettings();
     }
   }
 
-  void _onEvent(CommonReceivedEvent event) {
+  void _onEvent(ActionEvent event) {
     if (event case DidReceiveSettingsEvent(:final payload)) {
       final style = payload.settings['style'];
       if (style is String && kPanoramaStyles.containsKey(style) && style != _style) {
@@ -117,7 +117,7 @@ class _PanoramaActionState extends State<PanoramaAction> with SingleTickerProvid
   Widget build(BuildContext context) {
     final action = StreamDeck.actionOf(context)!;
     final layout = StreamDeck.layoutOf(context);
-    final isEncoder = action.payload.controller == ActionType.encoder;
+    final isEncoder = action.payload.controller == Controller.encoder;
     final tile = tileWorldRect(layout, isEncoder, action.payload.coordinates.column, action.payload.coordinates.row);
     final world = panoramaWorld(layout);
     final paint = kPanoramaStyles[_style] ?? kPanoramaStyles[_defaultStyle]!;

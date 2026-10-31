@@ -5,142 +5,113 @@ import 'dart:typed_data';
 
 import 'package:logging/logging.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:streamdeck_client/src/connection.dart';
 import 'package:streamdeck_client/src/protocol.dart';
+import 'package:streamdeck_client/src/registration.dart';
 
 final _logClient = Logger('Client');
 
-final _contextMissingError = ArgumentError(
-  'This method requires a context — pass one explicitly or use a scoped client',
-);
-
 /// Connection state of the Stream Deck WebSocket.
-enum Connection { disconnected, connecting, connected }
+enum ClientState { disconnected, connecting, connected }
 
 /// WebSocket client for the Elgato Stream Deck plugin protocol.
 ///
-/// Connects to the Stream Deck application, registers the plugin, and
-/// manages bidirectional communication: receiving user input events
-/// and sending display updates.
+/// Connects to the Stream Deck application, registers the plugin, and manages
+/// bidirectional communication. This class holds the connection and the
+/// plugin-wide commands; use [forAction] to talk to one action.
 ///
 /// ```dart
-/// final client = Client(connectionInfo);
+/// final client = Client(RegistrationParameters.fromArgs(args));
 /// await client.connect();
 ///
-/// // React to events
-/// client.eventsFor('action-context-id').listen((event) {
+/// final action = client.forAction('action-context-id');
+/// action.events.listen((event) {
 ///   switch (event) {
-///     case KeyDownEvent(): print('Key pressed');
+///     case KeyDownEvent(): action.setImage(data: pngBytes);
 ///     case DialRotateEvent(:final payload): print('Rotated ${payload.ticks}');
+///     default: break;
 ///   }
 /// });
-///
-/// // Update display
-/// client.setImage(context: 'action-context-id', data: pngBytes);
 /// ```
 ///
-/// The client automatically tracks active actions via [actions] and
-/// connected devices via [devices].
+/// The client tracks visible actions via [actions] and connected devices via
+/// [devices].
 ///
 /// There is no reconnection: the Stream Deck app gives a plugin its port at
 /// launch and relaunches the plugin when needed, so a plugin should exit once
-/// [connection] reports [Connection.disconnected].
+/// [state] reports [ClientState.disconnected].
 class Client {
-  Client(this.info) : context = null;
-
-  Client._scoped(this.info, String this.context);
+  Client(this.registration);
 
   /// Connection parameters received from the Stream Deck app at launch.
-  final ConnectionInfo info;
+  final RegistrationParameters registration;
 
-  /// Default action context for send methods. When set, methods like
-  /// [setImage], [setSettings], etc. use this context if none is specified.
-  final String? context;
-
-  /// Returns a scoped view of this client that auto-fills [actionContext]
-  /// on all send methods. Shares the same WebSocket connection and
-  /// event streams.
-  Client scoped(String actionContext) => _ScopedClient(this, actionContext);
+  /// Returns a client for one action, identified by its context ID. It shares
+  /// this client's WebSocket and event streams.
+  ActionClient forAction(String context) => ActionClient._(this, context);
 
   WebSocket? _socket;
 
-  final _events = PublishSubject<SdEvent>();
+  final _events = PublishSubject<StreamDeckEvent>();
   final _actions = BehaviorSubject<Map<String, ActionInfo>>.seeded({});
-  final _devices = BehaviorSubject<Map<String, DeviceData>>.seeded({});
-  final _connection = BehaviorSubject.seeded(Connection.disconnected);
+  final _devices = BehaviorSubject<Map<String, DeviceInfo>>.seeded({});
+  final _state = BehaviorSubject.seeded(ClientState.disconnected);
 
   bool _disposed = false;
 
-  /// All raw WebSocket events from the Stream Deck application.
-  Stream<SdEvent> get events => _events.stream;
+  /// All events from the Stream Deck application.
+  Stream<StreamDeckEvent> get events => _events.stream;
 
-  /// Connection lifecycle: [Connection.disconnected] → [Connection.connecting]
-  /// → [Connection.connected], and back to [Connection.disconnected] when the
+  /// Connection lifecycle: [ClientState.disconnected] → [ClientState.connecting]
+  /// → [ClientState.connected], and back to [ClientState.disconnected] when the
   /// socket closes.
-  ValueStream<Connection> get connection => _connection.stream;
-
-  /// Current connection state (synchronous read).
-  Connection get connectionValue => _connection.value;
+  ValueStream<ClientState> get state => _state.stream;
 
   /// Currently visible actions keyed by their context ID. Updated on
   /// `willAppear` / `willDisappear` events and when settings or state change.
   ValueStream<Map<String, ActionInfo>> get actions => _actions.stream;
 
-  /// Current actions map (synchronous read).
-  Map<String, ActionInfo> get actionsValue => _actions.value;
-
   /// Connected Stream Deck devices keyed by device ID. Seeded from
   /// registration info and updated on `deviceDidConnect` /
   /// `deviceDidDisconnect`.
-  ValueStream<Map<String, DeviceData>> get devices => _devices.stream;
+  ValueStream<Map<String, DeviceInfo>> get devices => _devices.stream;
 
-  /// Current devices map (synchronous read).
-  Map<String, DeviceData> get devicesValue => _devices.value;
-
-  /// Returns received events filtered for a specific action context ID.
-  Stream<CommonReceivedEvent> eventsFor([String? context]) {
-    context ??= this.context;
-    if (context == null) {
-      _logClient.warning('eventsFor() called without context and no default context set');
-      return const Stream.empty();
-    }
-
-    return _events.stream.whereType<CommonReceivedEvent>().where((event) => event.context == context);
+  /// Events for the action with this [context] ID.
+  Stream<ActionEvent> eventsFor(String context) {
+    return _events.stream.whereType<ActionEvent>().where((event) => event.context == context);
   }
 
   /// Whether the WebSocket is open and the plugin is registered.
-  bool get isConnected => _socket != null && _connection.value == Connection.connected;
+  bool get isConnected => _socket != null && _state.value == ClientState.connected;
 
   /// Opens the WebSocket, sends the registration message, seeds the
   /// device map, and starts listening for incoming events.
   ///
   /// Rethrows whatever [WebSocket.connect] throws, leaving the client
-  /// [Connection.disconnected] so that connecting can be retried.
+  /// [ClientState.disconnected] so that connecting can be retried.
   /// Does nothing if already connected or connecting.
   Future<void> connect() async {
-    if (_connection.value == Connection.connected || _connection.value == Connection.connecting) {
-      _logClient.warning('connect() called while ${_connection.value.name}, ignoring');
+    if (_state.value != ClientState.disconnected) {
+      _logClient.warning('connect() called while ${_state.value.name}, ignoring');
       return;
     }
 
-    _logClient.info('Connecting to ws://localhost:${info.port}');
-    _connection.value = Connection.connecting;
+    final port = registration.port;
+    _logClient.info('Connecting to ws://localhost:$port');
+    _state.value = ClientState.connecting;
     try {
-      _socket = await WebSocket.connect('ws://localhost:${info.port}');
+      _socket = await WebSocket.connect('ws://localhost:$port');
     } on Exception catch (e) {
       _logClient.severe('Connection failed: $e');
-      _connection.value = Connection.disconnected;
+      _state.value = ClientState.disconnected;
       rethrow;
     }
-    _logClient.info('Connected to Stream Deck on port ${info.port}');
-    _connection.value = Connection.connected;
+    _logClient.info('Connected to Stream Deck on port $port');
+    _state.value = ClientState.connected;
 
-    _socket!.add(jsonEncode({'event': info.registerEvent, 'uuid': info.uuid}));
-    _logClient.info('Sent registration: ${info.registerEvent}');
+    _socket!.add(jsonEncode({'event': registration.registerEvent, 'uuid': registration.pluginUuid}));
+    _logClient.info('Sent registration: ${registration.registerEvent}');
 
-    // Seed device map from registration info.
-    final seedDevices = <String, DeviceData>{for (final d in info.info.devices) d.id: d};
-    _devices.add(seedDevices);
+    _devices.add({for (final device in registration.info.devices) device.id: device});
 
     _socket!.listen(
       _handleMessage,
@@ -158,7 +129,7 @@ class Client {
     _socket = null;
     if (!_disposed) {
       _actions.add({});
-      _connection.value = Connection.disconnected;
+      _state.value = ClientState.disconnected;
     }
   }
 
@@ -170,149 +141,59 @@ class Client {
     _events.close();
     _actions.close();
     _devices.close();
-    _connection.close();
-  }
-
-  /// Updates the key image for a keypad action. [data] is encoded image
-  /// bytes of [mimeType] (e.g. `image/png` or `image/jpeg`).
-  void setImage({String? context, required Uint8List data, String mimeType = 'image/png'}) {
-    final image = UriData.fromBytes(data, mimeType: mimeType);
-    _send({
-      'event': 'setImage',
-      'context': context,
-      'payload': {'image': '$image'},
-    });
-  }
-
-  /// Updates the encoder touchscreen canvas. [data] is encoded image
-  /// bytes of [mimeType] (e.g. `image/png` or `image/jpeg`).
-  void setFeedback({String? context, required Uint8List data, String mimeType = 'image/png'}) {
-    final image = UriData.fromBytes(data, mimeType: mimeType);
-    _send({
-      'event': 'setFeedback',
-      'context': context,
-      'payload': {'canvas': '$image'},
-    });
-  }
-
-  /// Persists [settings] for an action. Triggers a `didReceiveSettings`
-  /// event on both the plugin and the property inspector.
-  void setSettings({String? context, required dynamic settings}) {
-    _send({'event': 'setSettings', 'context': context, 'payload': settings is Map ? settings : settings.toJson()});
-  }
-
-  /// Flashes an alert icon on the action's key.
-  void showAlert([String? context]) {
-    _send({'event': 'showAlert', 'context': context});
-  }
-
-  /// Switches a multi-state action to [state] (0 or 1).
-  void setState({String? context, required int state}) {
-    _send({
-      'event': 'setState',
-      'context': context,
-      'payload': {'state': state},
-    });
-  }
-
-  /// Flashes a checkmark icon on the action's key.
-  void showOk([String? context]) {
-    _send({'event': 'showOk', 'context': context});
-  }
-
-  /// Stream Deck 7.1+: set resource image overrides for an action.
-  void setResources({String? context, required Map<String, String> resources}) {
-    _send({'event': 'setResources', 'context': context, 'payload': resources});
-  }
-
-  /// Requests the current settings for an action and waits for the
-  /// response. Returns the [DidReceiveSettingsEvent] containing the
-  /// settings payload.
-  Future<DidReceiveSettingsEvent> getSettings([String? context]) {
-    context ??= this.context;
-    if (context == null) {
-      return Future.error(_contextMissingError);
-    }
-    final result = eventsFor(context).whereType<DidReceiveSettingsEvent>().first;
-    _send({'event': 'getSettings', 'context': context});
-    return result;
+    _state.close();
   }
 
   /// Persists global [settings] shared across all actions of this plugin.
-  void setGlobalSettings({required dynamic settings}) {
-    _send({
-      'event': 'setGlobalSettings',
-      'context': info.uuid,
-      'payload': settings is Map ? settings : settings.toJson(),
-    });
+  void setGlobalSettings({required Map<String, Object?> settings}) {
+    _send('setGlobalSettings', context: registration.pluginUuid, payload: settings);
   }
 
   /// Requests global settings and waits for the response.
   Future<DidReceiveGlobalSettingsEvent> getGlobalSettings() {
     final result = events.whereType<DidReceiveGlobalSettingsEvent>().first;
-    _send({'event': 'getGlobalSettings', 'context': info.uuid});
-    return result;
-  }
-
-  /// Requests the resource overrides for an action and waits for the
-  /// response.
-  Future<DidReceiveResourcesEvent> getResources([String? context]) {
-    context ??= this.context;
-    if (context == null) {
-      return Future.error(_contextMissingError);
-    }
-    final result = eventsFor(context).whereType<DidReceiveResourcesEvent>().first;
-    _send({'event': 'getResources', 'context': context});
+    _send('getGlobalSettings', context: registration.pluginUuid);
     return result;
   }
 
   /// Requests the plugin secrets and waits for the response.
   Future<DidReceiveSecretsEvent> getSecrets() {
     final result = events.whereType<DidReceiveSecretsEvent>().first;
-    _send({'event': 'getSecrets', 'context': info.uuid});
+    _send('getSecrets', context: registration.pluginUuid);
     return result;
   }
 
   /// Opens [url] in the user's default browser.
   void openUrl(String url) {
-    _send({
-      'event': 'openUrl',
-      'payload': {'url': url},
-    });
+    _send('openUrl', payload: {'url': url});
   }
 
   /// Writes [message] to the Stream Deck application's plugin log.
   void logMessage(String message) {
-    _send({
-      'event': 'logMessage',
-      'payload': {'message': message},
-    });
+    _send('logMessage', payload: {'message': message});
   }
 
   /// Switches the Stream Deck [device] to a pre-defined [profile].
   /// Pass `null` for [profile] to switch back to the previous profile.
   void switchToProfile({required String device, String? profile, int? page}) {
-    _send({
-      'event': 'switchToProfile',
-      'context': info.uuid,
-      'device': device,
-      'payload': {'profile': ?profile, 'page': ?page},
-    });
+    _send(
+      'switchToProfile',
+      context: registration.pluginUuid,
+      device: device,
+      payload: {'profile': ?profile, 'page': ?page},
+    );
   }
 
-  /// Updates the encoder's trigger description labels shown in the
-  /// Stream Deck UI (rotate, push, touch, longTouch).
-  void setTriggerDescription({String? context, String? rotate, String? push, String? touch, String? longTouch}) {
-    _send({
-      'event': 'setTriggerDescription',
-      'context': context,
-      'payload': <String, Object?>{'rotate': ?rotate, 'push': ?push, 'touch': ?touch, 'longTouch': ?longTouch},
-    });
-  }
-
-  /// Sends a custom [payload] to the property inspector for the action.
-  void sendToPropertyInspector({String? context, required Map<String, Object?> payload}) {
-    _send({'event': 'sendToPropertyInspector', 'context': context, 'payload': payload});
+  void _send(String event, {String? context, String? device, Object? payload}) {
+    if (!isConnected) {
+      _logClient.warning('Send while disconnected: $event');
+      return;
+    }
+    try {
+      _socket!.add(jsonEncode({'event': event, 'context': ?context, 'device': ?device, 'payload': ?payload}));
+    } on StateError catch (e) {
+      _logClient.warning('Send failed ($event): $e');
+    }
   }
 
   void _handleMessage(dynamic raw) {
@@ -320,27 +201,16 @@ class Client {
     try {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final event = _parseEvent(data);
-      if (event == null) return;
-
-      switch (event.event) {
-        case 'willAppear':
-          _handleWillAppear(event as ActionInfo);
-        case 'willDisappear':
-          _handleWillDisappear(event as WillDisappearEvent);
-        case 'didReceiveSettings':
-          _handleDidReceiveSettings(event as DidReceiveSettingsEvent);
-        case 'keyUp':
-          _handleStateChange(event as KeyUpEvent);
-        case 'deviceDidConnect':
-        case 'deviceDidChange':
-          _handleDeviceConnect(data);
-        case 'deviceDidDisconnect':
-          _handleDeviceDisconnect(data);
+      if (event == null) {
+        _logClient.fine('Unhandled event: ${data['event']}');
+        return;
       }
 
-      // didReceiveGlobalSettings is used as a high-frequency latency probe, so
-      // skip logging it to keep the console readable.
-      if (event.event != 'didReceiveGlobalSettings') {
+      if (!_disposed) _updateState(event);
+
+      // didReceiveGlobalSettings doubles as a latency probe while frames are
+      // moving, so skip logging it to keep the console readable.
+      if (event is! DidReceiveGlobalSettingsEvent) {
         _logClient.fine('event(${event.event}): ${jsonEncode(event.toJson())}');
       }
       _events.add(event);
@@ -349,9 +219,8 @@ class Client {
     }
   }
 
-  SdEvent? _parseEvent(Map<String, Object?> data) {
-    final json = data.cast<String, dynamic>();
-    return switch (data['event']) {
+  StreamDeckEvent? _parseEvent(Map<String, dynamic> json) {
+    return switch (json['event']) {
       'deviceDidConnect' => DeviceDidConnectEvent.fromJson(json),
       'deviceDidDisconnect' => DeviceDidDisconnectEvent.fromJson(json),
       'deviceDidChange' => DeviceDidChangeEvent.fromJson(json),
@@ -365,7 +234,7 @@ class Client {
       'keyDown' => KeyDownEvent.fromJson(json),
       'keyUp' => KeyUpEvent.fromJson(json),
       'sendToPlugin' => SendToPluginEvent.fromJson(json),
-      'willAppear' => ActionInfo.fromJson(json),
+      'willAppear' => WillAppearEvent.fromJson(json),
       'willDisappear' => WillDisappearEvent.fromJson(json),
       'touchTap' => TouchTapEvent.fromJson(json),
       'dialDown' => DialDownEvent.fromJson(json),
@@ -375,62 +244,58 @@ class Client {
       'systemDidWakeUp' => SystemDidWakeUpEvent.fromJson(json),
       'propertyInspectorDidAppear' => PropertyInspectorDidAppearEvent.fromJson(json),
       'propertyInspectorDidDisappear' => PropertyInspectorDidDisappearEvent.fromJson(json),
-      _ => () {
-        _logClient.fine('Unhandled event: ${data['event']}');
-        return null;
-      }(),
+      _ => null,
     };
   }
 
-  void _send(Map<String, Object?> json) {
-    if (json['context'] == null) {
-      if (context != null) {
-        json['context'] = context;
-      } else if (_requiresContext(json['event'] as String?)) {
-        _logClient.warning('No context for event: ${json['event']}');
-        return;
-      }
-    }
-    if (!isConnected) {
-      _logClient.warning('Send while disconnected: ${json['event']}');
-      return;
-    }
-    try {
-      _socket!.add(jsonEncode(json));
-    } on StateError catch (e) {
-      _logClient.warning('Send failed (${json['event']}): $e');
+  void _updateState(StreamDeckEvent event) {
+    switch (event) {
+      case WillAppearEvent():
+        _handleWillAppear(event);
+      case WillDisappearEvent():
+        _handleWillDisappear(event);
+      case DidReceiveSettingsEvent():
+        _handleDidReceiveSettings(event);
+      case KeyUpEvent():
+        _handleKeyUp(event);
+      case DeviceDidConnectEvent(:final device, :final deviceInfo):
+      case DeviceDidChangeEvent(:final device, :final deviceInfo):
+        _handleDeviceConnect(device, deviceInfo);
+      case DeviceDidDisconnectEvent(:final device):
+        _handleDeviceDisconnect(device);
+      case KeyDownEvent():
+      case DialRotateEvent():
+      case DialDownEvent():
+      case DialUpEvent():
+      case TouchTapEvent():
+      case TitleParametersDidChangeEvent():
+      case PropertyInspectorDidAppearEvent():
+      case PropertyInspectorDidDisappearEvent():
+      case DidReceiveResourcesEvent():
+      case SendToPluginEvent():
+      case ApplicationDidLaunchEvent():
+      case ApplicationDidTerminateEvent():
+      case DidReceiveGlobalSettingsEvent():
+      case SystemDidWakeUpEvent():
+      case DidReceiveDeepLinkEvent():
+      case DidReceiveSecretsEvent():
+        break;
     }
   }
 
-  static const _contextFreeEvents = {
-    'openUrl',
-    'logMessage',
-    'switchToProfile',
-    'setGlobalSettings',
-    'getGlobalSettings',
-    'getSecrets',
-  };
-
-  static bool _requiresContext(String? event) {
-    return event != null && !_contextFreeEvents.contains(event);
-  }
-
-  void _handleWillAppear(ActionInfo event) {
-    if (_disposed) return;
-    _actions.add({..._actions.value, event.context: event});
+  void _handleWillAppear(WillAppearEvent event) {
+    _actions.add({..._actions.value, event.context: ActionInfo.fromEvent(event)});
     _logClient.info(
       'Action appeared: ${event.action} type: ${event.payload.controller?.name} context: ${event.context}',
     );
   }
 
   void _handleWillDisappear(WillDisappearEvent event) {
-    if (_disposed) return;
     _actions.add({..._actions.value}..remove(event.context));
     _logClient.info('Action disappeared: context: ${event.context}');
   }
 
-  void _handleStateChange(KeyUpEvent event) {
-    if (_disposed) return;
+  void _handleKeyUp(KeyUpEvent event) {
     final action = _actions.value[event.context];
     if (action == null) return;
     final newState = event.payload.state ?? action.payload.state;
@@ -440,27 +305,19 @@ class Client {
   }
 
   void _handleDidReceiveSettings(DidReceiveSettingsEvent event) {
-    if (_disposed) return;
     final action = _actions.value[event.context];
     if (action == null) return;
     _actions.add({..._actions.value, event.context: action.copyWith.payload(settings: event.payload.settings)});
     _logClient.info('Settings updated: ${event.action} context: ${event.context}');
   }
 
-  void _handleDeviceConnect(Map<String, dynamic> json) {
-    if (_disposed) return;
-    final deviceId = json['device'] as String?;
-    final info = json['deviceInfo'] as Map<String, dynamic>?;
-    if (deviceId == null || info == null) return;
-    final data = DeviceData.fromJson({...info, 'id': deviceId});
-    _devices.add({..._devices.value, deviceId: data});
-    _logClient.info('Device connected: $deviceId (${data.type.label} ${data.size.columns}x${data.size.rows})');
+  void _handleDeviceConnect(String deviceId, Map<String, dynamic> deviceInfo) {
+    final device = DeviceInfo.fromJson({...deviceInfo, 'id': deviceId});
+    _devices.add({..._devices.value, deviceId: device});
+    _logClient.info('Device connected: $deviceId (${device.type.label} ${device.size.columns}x${device.size.rows})');
   }
 
-  void _handleDeviceDisconnect(Map<String, dynamic> json) {
-    if (_disposed) return;
-    final deviceId = json['device'] as String?;
-    if (deviceId == null) return;
+  void _handleDeviceDisconnect(String deviceId) {
     _devices.add({..._devices.value}..remove(deviceId));
     _logClient.info('Device disconnected: $deviceId');
   }
@@ -470,47 +327,92 @@ class Client {
     _socket = null;
     if (_disposed) return;
     _actions.add({});
-    _connection.value = Connection.disconnected;
+    _state.value = ClientState.disconnected;
   }
 }
 
-/// A lightweight wrapper around [Client] that auto-fills [context] on
-/// all send methods while sharing the parent's WebSocket and streams.
-class _ScopedClient extends Client {
-  _ScopedClient(this._parent, String actionContext) : super._scoped(_parent.info, actionContext);
+/// Talks to one action: receives its events and sends it commands.
+///
+/// Get one from [Client.forAction]. For plugin-wide commands such as global
+/// settings, use [plugin].
+class ActionClient {
+  ActionClient._(this.plugin, this.context);
 
-  final Client _parent;
+  /// The client holding the connection and the plugin-wide commands.
+  final Client plugin;
 
-  @override
-  Stream<SdEvent> get events => _parent.events;
+  /// The context ID of this action.
+  final String context;
 
-  @override
-  ValueStream<Connection> get connection => _parent.connection;
+  /// Events for this action.
+  Stream<ActionEvent> get events => plugin.eventsFor(context);
 
-  @override
-  Connection get connectionValue => _parent.connectionValue;
+  /// Updates the key image for a keypad action. [data] is encoded image
+  /// bytes of [mimeType] (e.g. `image/png` or `image/jpeg`).
+  void setImage({required Uint8List data, String mimeType = 'image/png'}) {
+    final image = UriData.fromBytes(data, mimeType: mimeType);
+    plugin._send('setImage', context: context, payload: {'image': '$image'});
+  }
 
-  @override
-  ValueStream<Map<String, ActionInfo>> get actions => _parent.actions;
+  /// Updates the encoder touchscreen canvas. [data] is encoded image
+  /// bytes of [mimeType] (e.g. `image/png` or `image/jpeg`).
+  void setFeedback({required Uint8List data, String mimeType = 'image/png'}) {
+    final image = UriData.fromBytes(data, mimeType: mimeType);
+    plugin._send('setFeedback', context: context, payload: {'canvas': '$image'});
+  }
 
-  @override
-  Map<String, ActionInfo> get actionsValue => _parent.actionsValue;
+  /// Persists [settings] for this action. Triggers a `didReceiveSettings`
+  /// event on both the plugin and the property inspector.
+  void setSettings({required Map<String, Object?> settings}) {
+    plugin._send('setSettings', context: context, payload: settings);
+  }
 
-  @override
-  ValueStream<Map<String, DeviceData>> get devices => _parent.devices;
+  /// Requests the current settings for this action and waits for the response.
+  Future<DidReceiveSettingsEvent> getSettings() {
+    final result = events.whereType<DidReceiveSettingsEvent>().first;
+    plugin._send('getSettings', context: context);
+    return result;
+  }
 
-  @override
-  Map<String, DeviceData> get devicesValue => _parent.devicesValue;
+  /// Flashes an alert icon on the action's key.
+  void showAlert() {
+    plugin._send('showAlert', context: context);
+  }
 
-  @override
-  Stream<CommonReceivedEvent> eventsFor([String? context]) => _parent.eventsFor(context ?? this.context);
+  /// Flashes a checkmark icon on the action's key.
+  void showOk() {
+    plugin._send('showOk', context: context);
+  }
 
-  @override
-  bool get isConnected => _parent.isConnected;
+  /// Switches a multi-state action to [state] (0 or 1).
+  void setState({required int state}) {
+    plugin._send('setState', context: context, payload: {'state': state});
+  }
 
-  @override
-  void _send(Map<String, Object?> json) {
-    json['context'] ??= context;
-    _parent._send(json);
+  /// Stream Deck 7.1+: set resource image overrides for this action.
+  void setResources({required Map<String, String> resources}) {
+    plugin._send('setResources', context: context, payload: resources);
+  }
+
+  /// Requests the resource overrides for this action and waits for the response.
+  Future<DidReceiveResourcesEvent> getResources() {
+    final result = events.whereType<DidReceiveResourcesEvent>().first;
+    plugin._send('getResources', context: context);
+    return result;
+  }
+
+  /// Updates the encoder's trigger description labels shown in the
+  /// Stream Deck UI (rotate, push, touch, longTouch).
+  void setTriggerDescription({String? rotate, String? push, String? touch, String? longTouch}) {
+    plugin._send(
+      'setTriggerDescription',
+      context: context,
+      payload: {'rotate': ?rotate, 'push': ?push, 'touch': ?touch, 'longTouch': ?longTouch},
+    );
+  }
+
+  /// Sends a custom [payload] to this action's property inspector.
+  void sendToPropertyInspector({required Map<String, Object?> payload}) {
+    plugin._send('sendToPropertyInspector', context: context, payload: payload);
   }
 }

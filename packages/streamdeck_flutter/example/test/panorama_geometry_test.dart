@@ -17,7 +17,7 @@ void main() {
 
     test('every key tile is key-sized and inside the world', () {
       for (var row = 0; row < layout.rows; row++) {
-        for (var col = 0; col < layout.cols; col++) {
+        for (var col = 0; col < layout.columns; col++) {
           final r = key(col, row);
           expect(r.width, layout.keyWidth);
           expect(r.height, layout.keyHeight);
@@ -39,13 +39,13 @@ void main() {
     });
 
     test('each key column is centered over its dial column', () {
-      for (var col = 0; col < layout.cols; col++) {
+      for (var col = 0; col < layout.columns; col++) {
         expect(key(col, 0).center.dx, closeTo(dial(col).center.dx, 1e-9));
       }
     });
 
     test('keys do not overlap horizontally and ascend left to right', () {
-      for (var col = 1; col < layout.cols; col++) {
+      for (var col = 1; col < layout.columns; col++) {
         expect(key(col, 0).left, greaterThanOrEqualTo(key(col - 1, 0).right));
       }
     });

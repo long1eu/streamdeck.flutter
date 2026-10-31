@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:streamdeck_client/streamdeck_client.dart';
 
 part 'manifest.freezed.dart';
 part 'manifest.g.dart';
@@ -10,10 +11,10 @@ sealed class ManifestAction with _$ManifestAction {
     @JsonKey(name: 'UUID') required String id,
     @JsonKey(name: 'Name') required String name,
     @JsonKey(name: 'States') required List<ManifestState> states,
-    @JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? build,
+    @JsonKey(includeFromJson: false, includeToJson: false) WidgetBuilder? builder,
     @JsonKey(name: 'Icon') String? icon,
     @JsonKey(name: 'Tooltip') String? tooltip,
-    @JsonKey(name: 'Controllers') @Default(<ControllerType>[.keypad, .encoder]) List<ControllerType> controllers,
+    @JsonKey(name: 'Controllers') @Default(<Controller>[.keypad, .encoder]) List<Controller> controllers,
     @JsonKey(name: 'PropertyInspectorPath') String? propertyInspectorPath,
     @JsonKey(name: 'SupportedInMultiActions') @Default(true) bool supportedInMultiActions,
     @JsonKey(name: 'DisableCaching') @Default(false) bool disableCaching,
@@ -30,7 +31,7 @@ sealed class ManifestAction with _$ManifestAction {
     required String id,
     required String name,
     required List<ManifestState> states,
-    WidgetBuilder? build,
+    WidgetBuilder? builder,
     String? icon,
     String? tooltip,
     String? propertyInspectorPath,
@@ -38,10 +39,10 @@ sealed class ManifestAction with _$ManifestAction {
     id: id,
     name: name,
     states: states,
-    build: build,
+    builder: builder,
     icon: icon,
     tooltip: tooltip,
-    controllers: const [ControllerType.keypad],
+    controllers: const [Controller.keypad],
     propertyInspectorPath: propertyInspectorPath,
   );
 
@@ -49,7 +50,7 @@ sealed class ManifestAction with _$ManifestAction {
     required String id,
     required String name,
     required List<ManifestState> states,
-    WidgetBuilder? build,
+    WidgetBuilder? builder,
     String? icon,
     String? tooltip,
     ManifestEncoder? encoder,
@@ -58,10 +59,10 @@ sealed class ManifestAction with _$ManifestAction {
     id: id,
     name: name,
     states: states,
-    build: build,
+    builder: builder,
     icon: icon,
     tooltip: tooltip,
-    controllers: const [ControllerType.encoder],
+    controllers: const [Controller.encoder],
     encoder: encoder,
     propertyInspectorPath: propertyInspectorPath,
   );
@@ -70,9 +71,9 @@ sealed class ManifestAction with _$ManifestAction {
 
   const ManifestAction._();
 
-  bool get hasKeypad => controllers.contains(ControllerType.keypad);
+  bool get hasKeypad => controllers.contains(Controller.keypad);
 
-  bool get hasEncoder => controllers.contains(ControllerType.encoder);
+  bool get hasEncoder => controllers.contains(Controller.encoder);
 }
 
 @freezed
@@ -139,16 +140,6 @@ sealed class Manifest with _$Manifest {
   factory Manifest.fromJson(Map<String, dynamic> json) => _$ManifestFromJson(json);
 
   const Manifest._();
-}
-
-@JsonEnum(valueField: 'value')
-enum ControllerType {
-  keypad('Keypad'),
-  encoder('Encoder');
-
-  const ControllerType(this.value);
-
-  final String value;
 }
 
 @freezed

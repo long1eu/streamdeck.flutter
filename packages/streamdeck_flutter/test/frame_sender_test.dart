@@ -13,12 +13,14 @@ const _probeInterval = Duration(milliseconds: 250);
 const _probeTimeout = Duration(seconds: 3);
 const _reply = DidReceiveGlobalSettingsEvent(payload: {});
 
-RenderTask _frame(ActionInfo action, int marker) {
-  return RenderTask(action: action, boundary: GlobalKey(), bytes: [marker]);
+Tile _frame(ActionInfo action, int marker) {
+  return Tile(action: action, boundary: GlobalKey(), bytes: [marker]);
 }
 
 void main() {
   late MockClient client;
+  late MockActionClient keypadClient;
+  late MockActionClient encoderClient;
   late FrameSender sender;
   final keypad = keypadActionInfo(instanceId: 'key');
   final encoder = encoderActionInfo(instanceId: 'enc');
@@ -28,16 +30,16 @@ void main() {
   });
 
   void stubSends() {
+    when(() => client.forAction('key')).thenReturn(keypadClient);
+    when(() => client.forAction('enc')).thenReturn(encoderClient);
     when(
-      () => client.setImage(
-        context: any(named: 'context'),
+      () => keypadClient.setImage(
         data: any(named: 'data'),
         mimeType: any(named: 'mimeType'),
       ),
     ).thenReturn(null);
     when(
-      () => client.setFeedback(
-        context: any(named: 'context'),
+      () => encoderClient.setFeedback(
         data: any(named: 'data'),
         mimeType: any(named: 'mimeType'),
       ),
@@ -46,8 +48,7 @@ void main() {
 
   List<List<int>> sentImages() {
     final result = verify(
-      () => client.setImage(
-        context: any(named: 'context'),
+      () => keypadClient.setImage(
         data: captureAny(named: 'data'),
         mimeType: any(named: 'mimeType'),
       ),
@@ -57,6 +58,8 @@ void main() {
 
   setUp(() {
     client = MockClient();
+    keypadClient = MockActionClient();
+    encoderClient = MockActionClient();
     when(() => client.isConnected).thenReturn(true);
     when(() => client.getGlobalSettings()).thenAnswer((_) async => _reply);
     stubSends();
@@ -82,8 +85,7 @@ void main() {
     sender.add(_frame(encoder, 1));
 
     verify(
-      () => client.setFeedback(
-        context: 'enc',
+      () => encoderClient.setFeedback(
         data: any(named: 'data'),
         mimeType: 'image/png',
       ),
@@ -138,6 +140,7 @@ void main() {
       await tester.pump(_probeTimeout);
       await tester.pump();
       clearInteractions(client);
+      clearInteractions(keypadClient);
       stubSends();
     }
 
@@ -147,8 +150,7 @@ void main() {
       sender.add(_frame(keypad, 2));
       sender.add(_frame(keypad, 3));
       verifyNever(
-        () => client.setImage(
-          context: any(named: 'context'),
+        () => keypadClient.setImage(
           data: any(named: 'data'),
           mimeType: any(named: 'mimeType'),
         ),
@@ -171,8 +173,7 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
 
       verifyNever(
-        () => client.setImage(
-          context: any(named: 'context'),
+        () => keypadClient.setImage(
           data: any(named: 'data'),
           mimeType: any(named: 'mimeType'),
         ),
@@ -185,6 +186,7 @@ void main() {
       await tester.pump((_probeInterval + _probeTimeout) * 4);
       await tester.pump();
       clearInteractions(client);
+      clearInteractions(keypadClient);
       stubSends();
       when(() => client.getGlobalSettings()).thenAnswer((_) async => _reply);
 

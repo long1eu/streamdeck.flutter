@@ -10,7 +10,7 @@ import 'package:streamdeck_flutter/src/layout.dart';
 /// context ID. Encoder slot counts come from [Layout.forDevice]; key slots
 /// use the device-reported grid size, which reflects the grid the user
 /// actually configured (e.g. Mobile is 3×2, not 8×8).
-Map<String, List<ActionInfo>> buildGrid(Map<String, ActionInfo> actions, Map<String, DeviceData> devices) {
+Map<String, List<ActionInfo>> buildGrid(Map<String, ActionInfo> actions, Map<String, DeviceInfo> devices) {
   final byDevice = <String, List<ActionInfo>>{};
   for (final action in actions.values) {
     byDevice.putIfAbsent(action.device, () => []).add(action);
@@ -24,13 +24,13 @@ Map<String, List<ActionInfo>> buildGrid(Map<String, ActionInfo> actions, Map<Str
     final deviceActions = byDevice[deviceId] ?? [];
     final slots = <ActionInfo>[];
 
-    final cols = device.size.columns;
+    final columns = device.size.columns;
     final rows = device.size.rows;
     for (var row = 0; row < rows; row++) {
-      for (var col = 0; col < cols; col++) {
+      for (var col = 0; col < columns; col++) {
         final existing = deviceActions.cast<ActionInfo?>().firstWhere(
           (a) =>
-              a!.payload.controller != ActionType.encoder &&
+              a!.payload.controller != Controller.encoder &&
               a.payload.coordinates.column == col &&
               a.payload.coordinates.row == row,
           orElse: () => null,
@@ -41,9 +41,9 @@ Map<String, List<ActionInfo>> buildGrid(Map<String, ActionInfo> actions, Map<Str
                 action: '',
                 context: '_empty_${deviceId}_keypad_${col}_$row',
                 device: deviceId,
-                payload: ContextPayload(
+                payload: ActionPayload(
                   coordinates: Coordinates(column: col, row: row),
-                  controller: ActionType.keypad,
+                  controller: Controller.keypad,
                 ),
               ),
         );
@@ -53,7 +53,7 @@ Map<String, List<ActionInfo>> buildGrid(Map<String, ActionInfo> actions, Map<Str
     final encoderCols = layout?.encoders ?? 0;
     for (var col = 0; col < encoderCols; col++) {
       final existing = deviceActions.cast<ActionInfo?>().firstWhere(
-        (a) => a!.payload.controller == ActionType.encoder && a.payload.coordinates.column == col,
+        (a) => a!.payload.controller == Controller.encoder && a.payload.coordinates.column == col,
         orElse: () => null,
       );
       slots.add(
@@ -62,9 +62,9 @@ Map<String, List<ActionInfo>> buildGrid(Map<String, ActionInfo> actions, Map<Str
               action: '',
               context: '_empty_${deviceId}_encoder_${col}_0',
               device: deviceId,
-              payload: ContextPayload(
+              payload: ActionPayload(
                 coordinates: Coordinates(column: col, row: 0),
-                controller: ActionType.encoder,
+                controller: Controller.encoder,
               ),
             ),
       );

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:streamdeck_flutter/src/context.dart';
-import 'package:streamdeck_flutter/src/task.dart';
+import 'package:streamdeck_flutter/src/tile.dart';
 
 class FpsOverlay extends StatefulWidget {
   const FpsOverlay({super.key});
@@ -12,7 +12,7 @@ class FpsOverlay extends StatefulWidget {
 }
 
 class _FpsOverlayState extends State<FpsOverlay> with StreamDeckMixin {
-  StreamSubscription<RenderTask>? _sub;
+  StreamSubscription<Tile>? _sub;
   Timer? _timer;
   int _count = 0;
   int _fps = 0;
@@ -28,7 +28,7 @@ class _FpsOverlayState extends State<FpsOverlay> with StreamDeckMixin {
 
     if (_sub == null) {
       final ctx = action?.context;
-      _sub = raster.tasks.where((t) => t.action.context == ctx).listen((_) => _count++);
+      _sub = raster.frames.where((t) => t.action.context == ctx).listen((_) => _count++);
       _timer = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
         setState(() {

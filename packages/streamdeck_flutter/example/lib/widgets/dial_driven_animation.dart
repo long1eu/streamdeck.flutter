@@ -52,7 +52,7 @@ class _DialDrivenAnimationState extends State<DialDrivenAnimation> with SingleTi
       animating: true,
       builder: (context) {
         final canvas = _AnimationCanvas(progress: _progress, color: widget.color, autoPlay: _autoPlay);
-        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == ActionType.encoder;
+        final isEncoder = StreamDeck.actionOf(context)?.payload.controller == Controller.encoder;
         if (isEncoder) {
           return Listener(
             onPointerSignal: (event) {

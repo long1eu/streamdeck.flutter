@@ -7,7 +7,7 @@ import 'helpers.dart';
 
 const _idleWindow = Duration(milliseconds: 300);
 
-Future<void> _waitForFrames(List<RenderTask> frames, int count) async {
+Future<void> _waitForFrames(List<Tile> frames, int count) async {
   final deadline = DateTime.now().add(const Duration(seconds: 5));
   while (frames.length < count) {
     if (DateTime.now().isAfter(deadline)) {
@@ -29,8 +29,8 @@ void main() {
     final raster = Raster();
     final color = ValueNotifier<Color>(Colors.red);
     addTearDown(color.dispose);
-    final frames = <RenderTask>[];
-    final subscription = raster.tasks.listen(frames.add);
+    final frames = <Tile>[];
+    final subscription = raster.frames.listen(frames.add);
     final layout = Layout.sdPlus();
 
     await tester.pumpWidget(

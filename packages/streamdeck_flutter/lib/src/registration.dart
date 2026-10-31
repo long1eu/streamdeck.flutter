@@ -23,7 +23,7 @@ class ActionRegistrationWidget extends StatefulWidget {
 }
 
 class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
-  StreamSubscription<CommonReceivedEvent>? _sub;
+  StreamSubscription<ActionEvent>? _sub;
   ActionInfo? _action;
   Raster? _raster;
   int _pointerIdCounter = 0;
@@ -52,7 +52,7 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
     }
 
     _action = action;
-    _sub ??= StreamDeck.clientOf(context).eventsFor(action.context).listen(onActionEvent);
+    _sub ??= StreamDeck.of(context).client.eventsFor(action.context).listen(onActionEvent);
 
     if (!_registered) {
       _raster = StreamDeck.rasterOf(context);
@@ -77,12 +77,10 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
     }
   }
 
-  void onActionEvent(CommonReceivedEvent event) {
+  void onActionEvent(ActionEvent event) {
     switch (event) {
-      case ActionInfo():
+      case WillAppearEvent():
         updateRegistration();
-      case DidReceiveSettingsEvent():
-        break;
       case WillDisappearEvent():
         // SD frequently fires willDisappear immediately followed by willAppear
         // for the same context (paste/select). Drop the raster registration but
@@ -98,6 +96,15 @@ class _ActionRegistrationWidgetState extends State<ActionRegistrationWidget> {
         _injectTap(localX: event.payload.tapPos[0].toDouble(), localY: event.payload.tapPos[1].toDouble());
       case DialRotateEvent():
         _injectScroll(event.payload.ticks);
+      case DidReceiveSettingsEvent():
+      case KeyUpEvent():
+      case DialUpEvent():
+      case TitleParametersDidChangeEvent():
+      case PropertyInspectorDidAppearEvent():
+      case PropertyInspectorDidDisappearEvent():
+      case DidReceiveResourcesEvent():
+      case SendToPluginEvent():
+        break;
     }
   }
 

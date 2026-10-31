@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamdeck_flutter/streamdeck_flutter.dart';
 
-ConnectionInfo _connection() => ConnectionInfo.fromArgs([
+RegistrationParameters _registration() => RegistrationParameters.fromArgs([
   '-port',
   '1',
   '-pluginUUID',
@@ -28,17 +28,17 @@ Manifest _manifest(List<ManifestAction> actions) => Manifest(
   software: const ManifestSoftware(minimumVersion: '6.9'),
 );
 
-ManifestAction _action(String id, {WidgetBuilder? build}) => ManifestAction(
+ManifestAction _action(String id, {WidgetBuilder? builder}) => ManifestAction(
   id: id,
   name: id,
   states: const [ManifestState(image: 'x')],
-  build: build ?? (context) => const SizedBox.shrink(),
+  builder: builder ?? (context) => const SizedBox.shrink(),
 );
 
 void main() {
-  group('ManifestAction.build', () {
+  group('ManifestAction.builder', () {
     test('is retained on the instance', () {
-      expect(_action('counter').build, isNotNull);
+      expect(_action('counter').builder, isNotNull);
     });
 
     test('is excluded from JSON', () {
@@ -63,20 +63,20 @@ void main() {
   group('StreamDeckPlugin validation', () {
     test('throws on duplicate action IDs', () {
       expect(
-        () => StreamDeckPlugin(connection: _connection(), manifest: _manifest([_action('dup'), _action('dup')])),
+        () => StreamDeckPlugin(client: Client(_registration()), manifest: _manifest([_action('dup'), _action('dup')])),
         throwsA(isA<FlutterError>().having((e) => e.message, 'message', contains('Duplicate action IDs'))),
       );
     });
 
-    test('throws when an action has no build callback', () {
-      final noBuild = ManifestAction(
+    test('throws when an action has no builder', () {
+      final noBuilder = ManifestAction(
         id: 'x',
         name: 'x',
         states: const [ManifestState(image: 'x')],
       );
       expect(
-        () => StreamDeckPlugin(connection: _connection(), manifest: _manifest([noBuild])),
-        throwsA(isA<FlutterError>().having((e) => e.message, 'message', contains('missing a build callback'))),
+        () => StreamDeckPlugin(client: Client(_registration()), manifest: _manifest([noBuilder])),
+        throwsA(isA<FlutterError>().having((e) => e.message, 'message', contains('missing a builder'))),
       );
     });
   });

@@ -12,8 +12,8 @@ Stream Deck App (WS Server)
 Flutter macOS App (WS Client / Plugin)
     ├── streamdeck_client      → pure Dart: connects, registers, sends commands, events
     ├── streamdeck_flutter     → Flutter: headless render, tile slicing, PNG encode
-    ├── streamdeck_flutter/example/  → demo plugin with 4 actions
-    └── long1eu/               → personal plugin (counter, taper, desk, animations)
+    ├── streamdeck_flutter/example/  → demo plugin with 5 actions
+    └── long1eu/               → personal plugin (taper, desk, air conditioner)
 ```
 
 ## Monorepo Structure
@@ -22,29 +22,30 @@ Flutter macOS App (WS Client / Plugin)
 packages/
   streamdeck_client/           # Pure Dart — SD WebSocket protocol client
     lib/src/
-      client.dart              # WebSocket client, reconnection, scoped API
-      connection.dart          # ConnectionInfo, Connection state (freezed)
-      protocol.dart            # Typed event/command models (freezed)
+      client.dart              # Client (connection, plugin-wide commands), ActionClient (per-action commands)
+      registration.dart        # RegistrationParameters, RegistrationInfo, DeviceInfo: the launch arguments (freezed)
+      protocol.dart            # Sealed event models, ActionInfo, payloads (freezed)
 
   streamdeck_flutter/          # Flutter — headless rendering framework
     lib/src/                   # flat layout, exported via lib/streamdeck_flutter.dart
       action.dart              # StreamDeckAction — dispatches SD events to callbacks
-      binding.dart             # HeadlessBinding for hidden macOS windows
+      binding.dart             # HeadlessBinding for hidden macOS windows (not exported)
       boundary.dart            # RepaintBoundary widget wrapping each action
       context.dart             # StreamDeck InheritedWidget (context access)
       dial.dart                # Dial — positions encoder touchscreen strip
       fps.dart                 # FPS counter overlay (debug only)
+      frame_sender.dart        # FrameSender — sends frames, holds them back while the app falls behind (not exported)
       grid.dart                # buildGrid — device grid with empty-slot placeholders
-      headless.dart            # runHeadless — detached render tree, no on-screen window
+      headless.dart            # runHeadless — detached render tree, no on-screen window (not exported)
       keypad.dart              # Keypad — positions key in grid
       layout.dart              # Layout — per-device grid/key/encoder geometry
       logging.dart             # Plugin logging setup
-      manifest.dart            # Manifest models for manifest.json generation (freezed); ManifestAction.build renders the action
+      manifest.dart            # Manifest models for manifest.json generation (freezed); ManifestAction.builder renders the action
       png_worker.dart          # PngWorker — background isolate that PNG-encodes tiles
-      raster.dart              # Raster — capture, FNV change detection, dispatch to PngWorker
+      raster.dart              # Raster — captures repainted tiles, FNV change detection, dispatch to PngWorker
       registration.dart        # Action registration (CaptureBoundary ↔ Raster); gesture injection (unused headless)
-      streamdeck.dart          # StreamDeckPlugin top-level widget + StreamDeck access
-      task.dart                # RenderTask model (freezed)
+      streamdeck.dart          # runStreamDeckPlugin entry point, StreamDeckPlugin top-level widget
+      tile.dart                # Tile model: one action's capture state and latest frame (freezed)
       timing.dart              # Frame timing / fps models (freezed)
     bin/
       streamdeck_flutter.dart  # CLI entrypoint: `build` and `run` subcommands
@@ -58,11 +59,14 @@ packages/
       layout_test.dart         # Layout constant and device ID tests
       raster_test.dart         # FNV hash tests
       raster_dirty_test.dart   # Registration and dirty tracking tests
+      raster_capture_test.dart # Real capture pipeline: one frame per visual change
+      frame_sender_test.dart   # Ping only while frames move, holding frames under congestion
+      plugin_lifecycle_test.dart # Exit when the connection is lost or never comes up
       gesture_injection_test.dart  # Tap and scroll injection from SD events
       helpers.dart             # Test harness utilities
     example/                   # Demo plugin (Flutter macOS app, workspace member)
       lib/
-        main.dart              # Plugin entry (runHeadless): manifest + 4 actions
+        main.dart              # Plugin entry (runStreamDeckPlugin): manifest + actions
         widgets/
           tapper.dart          # REST polling, dose logging (+ tapper_settings.dart)
           animation_key.dart   # animation styles, dial speed control
@@ -76,26 +80,14 @@ packages/
 
   long1eu/                     # Personal plugin (UUID eu.long1.streamdeck.flutter)
     lib/
-      main.dart                # Plugin entry (runHeadless): ~7 actions, maxFps 16
-      src/                     # one folder per category; action file(s) at the folder root,
-        animation/             #   with data/ (models, clients) and widgets/ beneath
-          animation_action.dart#   AnimationAction — one tile, painter+speed chosen in the PI (res/ui/animation.html)
-          painters.dart        #   9 size-aware painters (wave, pulse, orbit, bars, …, ring)
-        counter/
-          counter_action.dart  # CounterAction — simple tap counter
-        quality/
-          quality_test.dart    # QualityTestAction — diagnostic for image encoding quality
-        taper/                 # Taper category
-          info.dart            #   TaperInfoAction
-          dose.dart            #   TaperDoseAction
-          history.dart         #   TaperHistoryAction
-          provider.dart        #   shared Taper state
-          data/                #   api.dart + models
-          widgets/             #   gauge, displays, badges
-        desk/                  # Desk category
-          desk_height.dart     #   DeskHeightAction — standing-desk control
-          data/client.dart     #   HaosClient: Home Assistant WebSocket client (+ models)
-          widgets/             #   display / editing / mode / saved
+      main.dart                # Plugin entry (runStreamDeckPlugin): 3 actions
+      src/                     # one folder per category, action file at the folder root
+        air/                   # AirConditionerAction
+        desk/                  # DeskHeightAction, widgets: display / editing / mode / saved
+        ha/                    # HaosClient: Home Assistant WebSocket client (+ models)
+        taper/                 # TaperAction, provider (shared state), data/ (api + models), widgets/
+        animation/             # Size-aware painters
+        widgets/               # Shared widgets
     res/{images,ui}/           # Icons + property inspector HTML
 ```
 
@@ -115,13 +107,15 @@ The SD app launches the plugin with CLI args: `-port`, `-pluginUUID`, `-register
 
 - **Registration**: connect to `ws://localhost:{port}`, send `{"event": registerEvent, "uuid": pluginUUID}`
 - **Inbound events**: `willAppear`, `willDisappear`, `keyDown`, `keyUp`, `touchTap`, `dialRotate`, `dialDown`, `dialUp`, `didReceiveSettings`
-- **Outbound commands**: `setImage` (base64 image for keys), `setFeedback` (base64 image for encoder touchscreen via `canvas` key) — both take a `mimeType` (default `image/png`, which the renderer sends) — `setTitle`, `setFeedbackLayout`, `setSettings`, `showAlert`, `showOk`, `setState`
+- **Outbound commands, per action** (`ActionClient`): `setImage` (base64 image for keys), `setFeedback` (base64 image for encoder touchscreen via `canvas` key) — both take a `mimeType` (default `image/png`, which the renderer sends) — `setSettings`, `getSettings`, `showAlert`, `showOk`, `setState`, `setResources`, `getResources`, `setTriggerDescription`, `sendToPropertyInspector`
+- **Outbound commands, plugin-wide** (`Client`): `getGlobalSettings`, `setGlobalSettings`, `getSecrets`, `switchToProfile` (all sent with the plugin UUID as context), `openUrl`, `logMessage` (no context)
+- **Not implemented**: `setTitle`, `setFeedbackLayout`
 
 ## Layout (`Layout` in `streamdeck_flutter`)
 
-`Layout` is a per-device model, not a fixed constant set. Get one with `Layout.forDevice(DeviceType)` or `Layout.fromDevice(DeviceData)` (uses the connected device's reported grid size). Fields: `cols`, `rows`, `keyWidth`/`keyHeight`, `margin`, `cornerRadius`, `touchWidth`/`touchHeight`, `encoders`. `width`/`height` are computed (keys laid out with margins; encoder strip added below when `encoders > 0`).
+`Layout` is a per-device model, not a fixed constant set. Get one with `Layout.forDevice(DeviceType)` or `Layout.fromDevice(DeviceInfo)` (uses the connected device's reported grid size). Fields: `columns`, `rows`, `keyWidth`/`keyHeight`, `margin`, `cornerRadius`, `touchWidth`/`touchHeight`, `encoders`. `width`/`height` are computed (keys laid out with margins; encoder strip added below when `encoders > 0`).
 
-`Layout` lives in `streamdeck_flutter` (it's a rendering concern, not protocol). It's plain Dart numbers — `keyWidth`/`keyHeight`, `touchWidth`/`touchHeight`, `margin`, `cornerRadius` — which the rendering layer maps onto `Size`/`EdgeInsets`/`BorderRadius`. The device's grid size (cols/rows) comes from the protocol (`DeviceData.size` via registration/`willAppear`), so the client needs no geometry.
+`Layout` lives in `streamdeck_flutter` (it's a rendering concern, not protocol). It's plain Dart numbers — `keyWidth`/`keyHeight`, `touchWidth`/`touchHeight`, `margin`, `cornerRadius` — which the rendering layer maps onto `Size`/`EdgeInsets`/`BorderRadius`. The device's grid size (columns/rows) comes from the protocol (`DeviceInfo.size` via registration/`willAppear`), so the client needs no geometry.
 
 Stream Deck + (`Layout.sdPlus()`): 4×2 keys at 118×118, `margin` = 16, `touch` = 200×100, `encoders` = 4.
 
@@ -154,16 +148,26 @@ flutter pub run streamdeck_flutter run -i eu.long1.streamdeck.flutter -u     # -
 dart run build_runner build --delete-conflicting-outputs
 ```
 
+Flutter 3.41.6 can't build a release app with Xcode 27.1, because `lipo -verify_arch` now rejects two architectures. Until the repo moves to Flutter 3.44.9 or later, force a single architecture for the build:
+
+```bash
+FLUTTER_XCODE_ARCHS=arm64 FLUTTER_XCODE_ONLY_ACTIVE_ARCH=YES flutter pub run streamdeck_flutter build -i eu.long1.streamdeck.flutter -m release
+```
+
 ## Key Design Decisions
 
+- **Entry point**: `runStreamDeckPlugin(args, manifest:, wrap:)` is the only call a plugin's `main` needs. It sets up `HeadlessBinding`, parses the launch arguments and mounts the plugin headless, so the order can't go wrong.
+- **Client split**: `Client` holds the connection and the plugin-wide commands, `ActionClient` (`client.forAction(context)`, `StreamDeck.clientOf`, `StreamDeckMixin.client`) holds the per-action commands and reaches `Client` through `plugin`. A command can't be sent with the wrong kind of context. Names follow Elgato's SDK where one exists.
+- **No reconnection**: the Stream Deck app gives a plugin its port at launch, and relaunches it within about 3 seconds after it stops (measured). `StreamDeckPlugin` exits when the connection is lost or the first connection fails, as Elgato's SDK has no reconnection either.
+- **Congestion**: `FrameSender` measures latency with a `getGlobalSettings` round trip, since the reply queues behind any `setImage` backlog, and holds frames (newest per tile) while it is above 20 ms. Each round trip costs the Stream Deck app a keychain lookup and a log line, so it only runs while frames are moving and stops after about a second of quiet.
 - **Two-package split**: `streamdeck_client` is strictly the Stream Deck protocol — connection, events, commands, and raw action/device state — pure Dart with no Flutter dependency (usable in CLI tools, servers, non-Flutter plugins). Everything derived or for rendering lives in `streamdeck_flutter`: the manifest models, `Layout` geometry, and `buildGrid` (the device grid with empty-slot placeholders, computed from the client's `actions` + `devices`).
 - **Tile-based rendering**: Each action's `RepaintBoundary` is captured independently (`toImage` at the tile's exact size), located via `GlobalKey`. A tile is captured only after it repaints (`CaptureBoundary` marks it dirty), so an idle deck does no GPU work; set `animating: true` on `StreamDeckAction` for pixels that change without a repaint (`FadeTransition`, `Opacity`, a nested `RepaintBoundary`). Only changed tiles are sent (FNV hash comparison) to minimize WebSocket traffic.
-- **Pixel ratio**: Captures each action's boundary at the device's reported `devicePixelRatio` (`ConnectionInfo.info.devicePixelRatio`), not a fixed value. The Stream Deck + reports `1.0`, so capturing above that only inflates the payload with no visible gain (the panel can't display beyond native res). `Raster.pixelRatio` carries this.
+- **Pixel ratio**: Captures each action's boundary at the device's reported `devicePixelRatio` (`RegistrationInfo.devicePixelRatio`), not a fixed value. The Stream Deck + reports `1.0`, so capturing above that only inflates the payload with no visible gain (the panel can't display beyond native res). `Raster.pixelRatio` carries this.
 - **Tile encoding**: The UI isolate captures (`toImage`), reads back RGBA (`toByteData`), and hashes for change detection (`Raster.hashBytes`, folds 4 bytes/step). Only *changed* tiles are sent to a long-lived background isolate (`PngWorker`, `lib/src/png_worker.dart`) that encodes them as lossless RGB PNG at zlib level 1 via `package:image`, off the render thread. RGBA crosses via `TransferableTypedData`; unchanged tiles never touch the isolate. The panel is opaque, so alpha is dropped. In `package:image`, PNG level 1 encodes ~9× faster than JPEG q85 (~0.6 ms vs ~5.5 ms per 144px tile) at ~5× the bytes (~24 KB base64), which only cross localhost. `Raster.mimeType` is passed to `setImage`/`setFeedback`.
-- **Headless**: `runHeadless(widget)` (in `headless.dart`) mounts the plugin in a *detached* render tree — its own `RenderView`/`PipelineOwner` (sized to a fixed `canvas`, default 3200²) attached to the binding's `BuildOwner` so `GlobalKey` per-tile capture still resolves — flushed every frame. Tiles are captured from this detached tree, so the macOS window is never used: the Runner `orderOut`s it and nothing resizes/re-orders it. Both `long1eu` and `example` use `runHeadless`. The only native channel left is `streamdeck.tick` (a GCD timer that pumps frames on the hidden window, where Dart timers are throttled); the `streamdeck.size` resize channel was removed with the window.
+- **Headless**: `runHeadless` (in `headless.dart`, called by `runStreamDeckPlugin`) mounts the plugin in a *detached* render tree — its own `RenderView`/`PipelineOwner` (sized to a fixed `canvas`, default 3200²) attached to the binding's `BuildOwner` so `GlobalKey` per-tile capture still resolves — flushed every frame. Tiles are captured from this detached tree, so the macOS window is never used: the Runner `orderOut`s it and nothing resizes/re-orders it. The only native channel left is `streamdeck.tick` (a GCD timer that pumps frames on the hidden window, where Dart timers are throttled); the `streamdeck.size` resize channel was removed with the window.
 - **Action context tracking**: `willAppear`/`willDisappear` events maintain a map of active action contexts with their controller type and grid position. Tile regions are rebuilt when contexts change.
 - **Input**: `StreamDeckAction` subscribes to the typed event stream (`client.eventsFor(context)`) and surfaces `onKeyDown`/`onKeyUp`/`onDialRotate`/`onDialDown`/`onDialUp`/`onTouchTap`/`onSettings` callbacks. (The older gesture-injection path in `registration.dart` — synthesizing pointer events into the widget tree — is bypassed under headless rendering, since the detached tree isn't in the binding's hit-test pipeline.)
-- **Manifest from code**: `StreamDeckPlugin` takes a single `Manifest`. Each `ManifestAction.build` is the `WidgetBuilder` that renders it (excluded from JSON), so `Manifest.actions` is the one source for both the serialized `manifest.json` and the event→widget dispatch. At startup the running plugin generates the full `manifest.json` from the `Manifest`; the `build` command only writes a minimal *bootstrap* manifest on first install so the SD app can launch the plugin, then the plugin overwrites it and the SD app restarts on the change. Action UUIDs use short IDs auto-prefixed with the plugin UUID; dispatch matches `ActionInfo.id` (the short id) against `ManifestAction.id`.
+- **Manifest from code**: `StreamDeckPlugin` takes a single `Manifest`. Each `ManifestAction.builder` is the `WidgetBuilder` that renders it (excluded from JSON), so `Manifest.actions` is the one source for both the serialized `manifest.json` and the event→widget dispatch. At startup the running plugin generates the full `manifest.json` from the `Manifest`; the `build` command only writes a minimal *bootstrap* manifest on first install so the SD app can launch the plugin, then the plugin overwrites it and the SD app restarts on the change. Action UUIDs use short IDs auto-prefixed with the plugin UUID; dispatch matches `ActionInfo.id` (the short id) against `ManifestAction.id`.
 
 ## SD Plugin Bundle
 

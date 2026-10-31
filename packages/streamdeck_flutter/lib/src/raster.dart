@@ -8,18 +8,13 @@ import 'package:rxdart/rxdart.dart';
 import 'package:streamdeck_client/streamdeck_client.dart';
 import 'package:streamdeck_flutter/src/binding.dart';
 import 'package:streamdeck_flutter/src/png_worker.dart';
-import 'package:streamdeck_flutter/src/task.dart';
+import 'package:streamdeck_flutter/src/tile.dart';
 import 'package:streamdeck_flutter/src/timing.dart';
 
 final _logRaster = Logger('Raster');
 
 class Raster {
-  Raster({this.maxFps = HeadlessBinding.frameRate, this.pixelRatio = 1.0});
-
-  /// Capture rate, matching the native frame tick (which paces the throttled
-  /// event loop on the hidden window). Defaults to [HeadlessBinding.frameRate],
-  /// the fixed framework rate; the tick is what actually gates capture/send.
-  final int maxFps;
+  Raster({this.pixelRatio = 1.0});
 
   /// Capture resolution multiplier. Should match the device's reported
   /// `devicePixelRatio`; capturing above it just inflates payload size with
@@ -32,8 +27,8 @@ class Raster {
   /// Encodes tiles off the UI isolate so encoding doesn't block rendering.
   final _worker = PngWorker();
 
-  final _tasks = <String, RenderTask>{};
-  final _tasksSubject = PublishSubject<RenderTask>();
+  final _tiles = <String, Tile>{};
+  final _framesSubject = PublishSubject<Tile>();
 
   bool _disposed = false;
 
@@ -43,26 +38,24 @@ class Raster {
   int _totalBytes = 0;
   DateTime _lastSummary = .now();
 
-  // frames are always for the right context since the action registers/unregisters itself on init/dispose.
-  Stream<RenderTask> get tasks => _tasksSubject.stream;
+  /// Each tile whose pixels changed, right after it is captured. A tile always
+  /// belongs to a registered action, since actions register and unregister
+  /// themselves on init and dispose.
+  Stream<Tile> get frames => _framesSubject.stream;
 
   void registerAction(ActionInfo action, GlobalKey boundary) {
-    _tasks[action.context] = RenderTask(action: action, boundary: boundary);
-    _logRaster.fine('registerAction: ${action.context} (${_tasks.length} total)');
+    _tiles[action.context] = Tile(action: action, boundary: boundary);
+    _logRaster.fine('registerAction: ${action.context} (${_tiles.length} total)');
   }
 
   void unregisterAction(String context) {
-    _tasks.remove(context);
+    _tiles.remove(context);
     _logRaster.fine('unregisterAction: $context');
   }
 
   void markDirty(String context) {
-    final RenderTask? task = _tasks[context];
-    if (task == null) {
-      return;
-    }
-
-    _tasks.update(context, (frame) => frame.copyWith(dirty: true));
+    if (!_tiles.containsKey(context)) return;
+    _tiles.update(context, (tile) => tile.copyWith(dirty: true));
   }
 
   StreamSubscription<void>? _captureSub;
@@ -72,8 +65,8 @@ class Raster {
       _logRaster.info('start() called but already capturing');
       return;
     }
-    _logRaster.fine('Starting capture loop: maxFps=$maxFps');
-    final interval = Duration(milliseconds: 1000 ~/ maxFps);
+    _logRaster.fine('Starting capture loop: ${HeadlessBinding.frameRate} fps');
+    final interval = Duration(milliseconds: 1000 ~/ HeadlessBinding.frameRate);
     _captureSub =
         Stream.periodic(interval) //
             .exhaustMap((_) => Stream.fromFuture(_captureFrame()))
@@ -86,14 +79,14 @@ class Raster {
   }
 
   void startAnimating(String context) {
-    if (_tasks.containsKey(context)) {
-      _tasks.update(context, (value) => value.copyWith(animating: true));
+    if (_tiles.containsKey(context)) {
+      _tiles.update(context, (tile) => tile.copyWith(animating: true));
     }
   }
 
   void stopAnimating(String context) {
-    if (_tasks.containsKey(context)) {
-      _tasks.update(context, (value) => value.copyWith(animating: false));
+    if (_tiles.containsKey(context)) {
+      _tiles.update(context, (tile) => tile.copyWith(animating: false));
     }
   }
 
@@ -101,12 +94,12 @@ class Raster {
     stop();
     _disposed = true;
     _worker.dispose();
-    _tasksSubject.close();
+    _framesSubject.close();
   }
 
   Future<void> _captureFrame() async {
     if (_captureSub == null) return;
-    final timeout = Duration(milliseconds: 1000 ~/ maxFps * 3);
+    final timeout = Duration(milliseconds: 1000 ~/ HeadlessBinding.frameRate * 3);
     await _doCaptureFrame().timeout(
       timeout,
       onTimeout: () {
@@ -117,14 +110,14 @@ class Raster {
 
   Future<void> _doCaptureFrame() async {
     // Mark animating actions as dirty so they're always captured.
-    for (final entry in _tasks.entries) {
+    for (final entry in _tiles.entries) {
       if (entry.value.animating) {
-        _tasks[entry.key] = entry.value.copyWith(dirty: true);
+        _tiles[entry.key] = entry.value.copyWith(dirty: true);
       }
     }
 
-    final frames = _tasks.values.where((task) => task.dirty).toList();
-    if (frames.isEmpty) {
+    final dirtyTiles = _tiles.values.where((tile) => tile.dirty).toList();
+    if (dirtyTiles.isEmpty) {
       return;
     }
 
@@ -132,11 +125,11 @@ class Raster {
     final sw = Stopwatch()..start();
 
     // Clear dirty flag before capture.
-    for (final frame in frames) {
-      _tasks.update(frame.action.context, (frame) => frame.copyWith(dirty: false));
+    for (final tile in dirtyTiles) {
+      _tiles.update(tile.action.context, (tile) => tile.copyWith(dirty: false));
     }
 
-    await Future.wait(frames.map(_captureAction));
+    await Future.wait(dirtyTiles.map(_captureTile));
 
     final totalMs = sw.elapsedMilliseconds;
     _totalFrameUs += totalMs * 1000;
@@ -152,13 +145,14 @@ class Raster {
     }
   }
 
-  Future<FrameTiming?> _captureAction(RenderTask frame) async {
-    final task = _tasks[frame.action.context];
-    if (task == null) {
+  Future<FrameTiming?> _captureTile(Tile dirtyTile) async {
+    final context = dirtyTile.action.context;
+    final tile = _tiles[context];
+    if (tile == null) {
       return null;
     }
 
-    final boundary = _findBoundary(task.boundary);
+    final boundary = _findBoundary(tile.boundary);
     if (boundary == null) {
       return null;
     }
@@ -179,12 +173,12 @@ class Raster {
     final hash = hashBytes(rawBytes);
     final hash$ = sw.elapsedMicroseconds;
 
-    if (_tasks[frame.action.context]?.hash == hash) {
+    if (_tiles[context]?.hash == hash) {
       image.dispose();
       return null;
     }
 
-    _tasks.update(frame.action.context, (frame) => frame.copyWith(hash: hash));
+    _tiles.update(context, (tile) => tile.copyWith(hash: hash));
 
     // Encode from the raw RGBA we already read (avoids a second GPU readback).
     // Only changed actions reach here.
@@ -201,10 +195,10 @@ class Raster {
     }
 
     if (!_disposed) {
-      _tasks.update(frame.action.context, (frame) => frame.copyWith(bytes: asUint8List));
+      _tiles.update(context, (tile) => tile.copyWith(bytes: asUint8List));
       _frameCount++;
       _totalBytes += asUint8List.length;
-      _tasksSubject.add(_tasks[frame.action.context]!);
+      _framesSubject.add(_tiles[context]!);
     }
     return FrameTiming(capture: capture$, hash: hash$, png: png$);
   }

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:streamdeck_client/streamdeck_client.dart';
-import 'package:streamdeck_flutter/src/task.dart';
+import 'package:streamdeck_flutter/src/tile.dart';
 
 /// Sends captured frames to the Stream Deck app, holding them back while the
 /// app is falling behind.
@@ -27,7 +27,7 @@ class FrameSender {
 
   /// Latest frame per action context. A new frame overwrites the previous one,
   /// so under lag only the newest is sent, never a backlog of stale frames.
-  final Map<String, RenderTask> _pending = {};
+  final Map<String, Tile> _pending = {};
 
   double _rttMs = 0;
   bool _probing = false;
@@ -36,7 +36,7 @@ class FrameSender {
 
   /// Sends [frame] now if the app is keeping up, otherwise holds it until the
   /// app recovers.
-  void add(RenderTask frame) {
+  void add(Tile frame) {
     _pending[frame.action.context] = frame;
     _idleProbes = 0;
     _flush();
@@ -56,11 +56,12 @@ class FrameSender {
     final frames = _pending.values.toList();
     _pending.clear();
     for (final frame in frames) {
+      final action = _client.forAction(frame.action.context);
       final bytes = Uint8List.fromList(frame.bytes);
       if (frame.action.payload.controller == .keypad) {
-        _client.setImage(context: frame.action.context, data: bytes, mimeType: mimeType);
+        action.setImage(data: bytes, mimeType: mimeType);
       } else {
-        _client.setFeedback(context: frame.action.context, data: bytes, mimeType: mimeType);
+        action.setFeedback(data: bytes, mimeType: mimeType);
       }
     }
   }

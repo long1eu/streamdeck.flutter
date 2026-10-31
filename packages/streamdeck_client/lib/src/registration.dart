@@ -2,21 +2,26 @@ import 'dart:convert';
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'connection.freezed.dart';
-part 'connection.g.dart';
+part 'registration.freezed.dart';
+part 'registration.g.dart';
 
+/// The arguments the Stream Deck app launches a plugin with.
 @freezed
-sealed class ConnectionInfo with _$ConnectionInfo {
-  const factory ConnectionInfo({
+sealed class RegistrationParameters with _$RegistrationParameters {
+  const factory RegistrationParameters({
     required int port,
-    required String uuid,
-    required String registerEvent,
-    required DeviceInfo info,
-  }) = _ConnectionInfo;
 
-  factory ConnectionInfo.fromArgs(List<String> args) {
+    /// The `-pluginUUID` argument: an opaque value for this launch that
+    /// identifies the plugin on the socket. Not the manifest's UUID, which is
+    /// in [RegistrationInfo.plugin].
+    required String pluginUuid,
+    required String registerEvent,
+    required RegistrationInfo info,
+  }) = _RegistrationParameters;
+
+  factory RegistrationParameters.fromArgs(List<String> args) {
     int? port;
-    String? uuid;
+    String? pluginUuid;
     String? registerEvent;
     Map<String, dynamic>? infoJson;
 
@@ -31,7 +36,7 @@ sealed class ConnectionInfo with _$ConnectionInfo {
           if (++i >= args.length) {
             throw ArgumentError('Missing value for -pluginUUID');
           }
-          uuid = args[i];
+          pluginUuid = args[i];
         case '-registerEvent':
           if (++i >= args.length) {
             throw ArgumentError('Missing value for -registerEvent');
@@ -45,58 +50,63 @@ sealed class ConnectionInfo with _$ConnectionInfo {
       }
     }
 
-    if (port == null || uuid == null || registerEvent == null || infoJson == null) {
+    if (port == null || pluginUuid == null || registerEvent == null || infoJson == null) {
       throw ArgumentError('Missing required arguments');
     }
 
-    return ConnectionInfo(port: port, uuid: uuid, registerEvent: registerEvent, info: DeviceInfo.fromJson(infoJson));
+    return RegistrationParameters(
+      port: port,
+      pluginUuid: pluginUuid,
+      registerEvent: registerEvent,
+      info: RegistrationInfo.fromJson(infoJson),
+    );
   }
 
-  factory ConnectionInfo.fromJson(Map<String, dynamic> json) => _$ConnectionInfoFromJson(json);
+  factory RegistrationParameters.fromJson(Map<String, dynamic> json) => _$RegistrationParametersFromJson(json);
 }
 
 @freezed
-sealed class DeviceInfo with _$DeviceInfo {
-  const factory DeviceInfo({
-    required DeviceApplication application,
-    required DeviceColors colors,
+sealed class RegistrationInfo with _$RegistrationInfo {
+  const factory RegistrationInfo({
+    required ApplicationInfo application,
+    required ThemeColors colors,
     required double devicePixelRatio,
-    required List<DeviceData> devices,
-    required DevicePlugin plugin,
-  }) = _DeviceInfo;
+    required List<DeviceInfo> devices,
+    required PluginInfo plugin,
+  }) = _RegistrationInfo;
 
-  factory DeviceInfo.fromJson(Map<String, dynamic> json) => _$DeviceInfoFromJson(json);
+  factory RegistrationInfo.fromJson(Map<String, dynamic> json) => _$RegistrationInfoFromJson(json);
 }
 
 @freezed
-sealed class DeviceApplication with _$DeviceApplication {
-  const factory DeviceApplication({
+sealed class ApplicationInfo with _$ApplicationInfo {
+  const factory ApplicationInfo({
     required String font,
     required String language,
     required String platform,
     required String platformVersion,
     required String version,
-  }) = _DeviceApplication;
+  }) = _ApplicationInfo;
 
-  factory DeviceApplication.fromJson(Map<String, dynamic> json) => _$DeviceApplicationFromJson(json);
+  factory ApplicationInfo.fromJson(Map<String, dynamic> json) => _$ApplicationInfoFromJson(json);
 }
 
 @freezed
-sealed class DeviceColors with _$DeviceColors {
-  const factory DeviceColors({
+sealed class ThemeColors with _$ThemeColors {
+  const factory ThemeColors({
     String? buttonMouseOverBackgroundColor,
     String? buttonPressedBackgroundColor,
     String? buttonPressedBorderColor,
     String? buttonPressedTextColor,
     String? highlightColor,
-  }) = _DeviceColors;
+  }) = _ThemeColors;
 
-  factory DeviceColors.fromJson(Map<String, dynamic> json) => _$DeviceColorsFromJson(json);
+  factory ThemeColors.fromJson(Map<String, dynamic> json) => _$ThemeColorsFromJson(json);
 }
 
 @freezed
-sealed class DeviceData with _$DeviceData {
-  const factory DeviceData({
+sealed class DeviceInfo with _$DeviceInfo {
+  const factory DeviceInfo({
     required String id,
     required String name,
     required DeviceSize size,
@@ -104,18 +114,18 @@ sealed class DeviceData with _$DeviceData {
     // (e.g. "MCP Actions", type 14). Decode unknowns to `unknown` so a single
     // unrecognized device can't crash plugin startup in `fromArgs`.
     @JsonKey(unknownEnumValue: DeviceType.unknown) required DeviceType type,
-  }) = _DeviceData;
+  }) = _DeviceInfo;
 
-  factory DeviceData.fromJson(Map<String, dynamic> json) => _$DeviceDataFromJson(json);
+  factory DeviceInfo.fromJson(Map<String, dynamic> json) => _$DeviceInfoFromJson(json);
 
-  const DeviceData._();
+  const DeviceInfo._();
 }
 
 @freezed
-sealed class DevicePlugin with _$DevicePlugin {
-  const factory DevicePlugin({required String uuid, required String version}) = _DevicePlugin;
+sealed class PluginInfo with _$PluginInfo {
+  const factory PluginInfo({required String uuid, required String version}) = _PluginInfo;
 
-  factory DevicePlugin.fromJson(Map<String, dynamic> json) => _$DevicePluginFromJson(json);
+  factory PluginInfo.fromJson(Map<String, dynamic> json) => _$PluginInfoFromJson(json);
 }
 
 @JsonEnum(valueField: 'id')

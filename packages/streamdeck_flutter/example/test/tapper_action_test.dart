@@ -25,6 +25,7 @@ void main() {
 
   group('TapperAction keypad', () {
     late MockClient client;
+    late MockActionClient actionClient;
     late MockRaster capture;
     late MockHttpClient httpClient;
 
@@ -32,7 +33,7 @@ void main() {
       client = MockClient();
       capture = MockRaster();
       httpClient = MockHttpClient();
-      stubStreamDeckDefaults(client, capture);
+      actionClient = stubStreamDeckDefaults(client, capture);
 
       when(
         () => httpClient.get(any(), headers: any(named: 'headers')),
@@ -54,12 +55,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('100'), findsOneWidget);
-      verify(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: any(named: 'settings'),
-        ),
-      ).called(1);
+      verify(() => actionClient.setSettings(settings: any(named: 'settings'))).called(1);
     });
 
     testWidgets('persists fetched data via setSettings', (tester) async {
@@ -80,12 +76,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      final captured = verify(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: captureAny(named: 'settings'),
-        ),
-      ).captured;
+      final captured = verify(() => actionClient.setSettings(settings: captureAny(named: 'settings'))).captured;
       final saved = TapperSettings.fromJson(captured.last as Map<String, dynamic>);
       expect(saved.remaining, 77);
       expect(saved.usedToday, 12);
@@ -110,32 +101,27 @@ void main() {
       await tester.pump();
 
       expect(find.text('0'), findsWidgets);
-      verifyNever(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: any(named: 'settings'),
-        ),
-      );
+      verifyNever(() => actionClient.setSettings(settings: any(named: 'settings')));
     });
   });
 
   group('TapperAction encoder', () {
     late MockClient client;
+    late MockActionClient actionClient;
     late MockRaster capture;
     late MockHttpClient httpClient;
-    late PublishSubject<SdEvent> eventSubject;
+    late PublishSubject<StreamDeckEvent> eventSubject;
 
     setUp(() {
       client = MockClient();
       capture = MockRaster();
       httpClient = MockHttpClient();
-      eventSubject = PublishSubject<SdEvent>();
-      stubStreamDeckDefaults(client, capture);
+      eventSubject = PublishSubject<StreamDeckEvent>();
+      actionClient = stubStreamDeckDefaults(client, capture);
 
       when(() => client.events).thenAnswer((_) => eventSubject.stream);
       when(() => client.eventsFor(any())).thenAnswer(
-        (inv) =>
-            eventSubject.stream.whereType<CommonReceivedEvent>().where((e) => e.context == inv.positionalArguments[0]),
+        (inv) => eventSubject.stream.whereType<ActionEvent>().where((e) => e.context == inv.positionalArguments[0]),
       );
 
       when(
@@ -215,14 +201,9 @@ void main() {
       ).thenAnswer((_) async => http.Response('ok', 200));
 
       await pumpEncoder(tester, settings: {'lastDose': 5});
-      clearInteractions(client);
-      when(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: any(named: 'settings'),
-        ),
-      ).thenReturn(null);
-      when(() => client.showAlert(any())).thenReturn(null);
+      clearInteractions(actionClient);
+      when(() => actionClient.setSettings(settings: any(named: 'settings'))).thenReturn(null);
+      when(() => actionClient.showAlert()).thenReturn(null);
 
       eventSubject.add(
         DialDownEvent(
@@ -238,13 +219,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 4));
 
-      verify(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: any(named: 'settings'),
-        ),
-      ).called(greaterThanOrEqualTo(1));
-      verifyNever(() => client.showAlert(any()));
+      verify(() => actionClient.setSettings(settings: any(named: 'settings'))).called(greaterThanOrEqualTo(1));
+      verifyNever(() => actionClient.showAlert());
     });
 
     testWidgets('POST failure calls showAlert', (tester) async {
@@ -273,19 +249,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 4));
 
-      verify(() => client.showAlert(any())).called(1);
+      verify(() => actionClient.showAlert()).called(1);
     });
 
     testWidgets('dial rotate adjusts lastDose', (tester) async {
       await pumpEncoder(tester, settings: {'lastDose': 25});
-      clearInteractions(client);
-      when(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: any(named: 'settings'),
-        ),
-      ).thenReturn(null);
-      when(() => client.showAlert(any())).thenReturn(null);
+      clearInteractions(actionClient);
+      when(() => actionClient.setSettings(settings: any(named: 'settings'))).thenReturn(null);
+      when(() => actionClient.showAlert()).thenReturn(null);
 
       eventSubject.add(
         DialRotateEvent(
@@ -304,26 +275,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(seconds: 4));
 
-      final captured = verify(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: captureAny(named: 'settings'),
-        ),
-      ).captured;
+      final captured = verify(() => actionClient.setSettings(settings: captureAny(named: 'settings'))).captured;
       final rotateSettings = TapperSettings.fromJson(captured.first as Map<String, dynamic>);
       expect(rotateSettings.lastDose, 30);
     });
 
     testWidgets('dial rotate clamps lastDose to 0', (tester) async {
       await pumpEncoder(tester, settings: {'lastDose': 2});
-      clearInteractions(client);
-      when(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: any(named: 'settings'),
-        ),
-      ).thenReturn(null);
-      when(() => client.showAlert(any())).thenReturn(null);
+      clearInteractions(actionClient);
+      when(() => actionClient.setSettings(settings: any(named: 'settings'))).thenReturn(null);
+      when(() => actionClient.showAlert()).thenReturn(null);
 
       eventSubject.add(
         DialRotateEvent(
@@ -342,12 +303,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await tester.pump(const Duration(seconds: 4));
 
-      final captured = verify(
-        () => client.setSettings(
-          context: any(named: 'context'),
-          settings: captureAny(named: 'settings'),
-        ),
-      ).captured;
+      final captured = verify(() => actionClient.setSettings(settings: captureAny(named: 'settings'))).captured;
       final rotateSettings = TapperSettings.fromJson(captured.first as Map<String, dynamic>);
       expect(rotateSettings.lastDose, 0);
     });
