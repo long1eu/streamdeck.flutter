@@ -21,6 +21,7 @@
 ### Fixed
 - Stream Deck + tiles were captured at 114×114 and 196×96 and scaled up by the deck. A 2 px border sat outside the captured area, and the key size was wrong. They are now captured at 120×120 and 200×100.
 - `animating: false` was ignored, so every visible tile was captured 16 times a second. Tiles are now captured only after they repaint. Idle CPU went from 10.12% to 0.97% of one core, and memory from 294 MB to 66 MB.
+- A repaint inside a nested `RepaintBoundary`, such as the content of a liquid glass card, didn't mark its tile for capture, so the deck kept showing the old image.
 - The latency ping ran 4 times a second all the time, costing the Stream Deck app a keychain lookup and a log line each time. It now runs only while frames are moving (`FrameSender`).
 - `manifest.json` and `.vm_service` are only written when running from a `.sdPlugin` bundle.
 
