@@ -21,7 +21,7 @@ jobs:
           flutter-version: 3.41.6
       - run: flutter pub get
 
-      # streamdeck_flutter depends on streamdeck_client ^0.4.0, so the client
+      # streamdeck_flutter depends on the matching streamdeck_client, so the client
       # must be live on pub.dev before the framework is validated.
       - name: Publish streamdeck_client
         working-directory: packages/streamdeck_client

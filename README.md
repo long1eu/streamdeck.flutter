@@ -14,7 +14,7 @@ Target device: **Stream Deck +** (4x2 keys at 120px logical, 4 encoder slots wit
 
 A tile is a Flutter widget, so the animation code you would write for an app, such as an `AnimationController` driving a `CustomPainter`, runs on a key or a dial section. The plugin captures tiles at up to 16 fps and sends only the ones that changed.
 
-The images on this page are frames from the [example plugin](packages/streamdeck_flutter/example/) running in [`streamdeck_simulator`](packages/streamdeck_simulator/), not from a physical deck. The tile pixels are what the plugin sent. The dark body and the dials are drawn around them, and [`tool/readme_gifs/`](tool/readme_gifs/) rebuilds the images. The code uses the API on `main`, which is ahead of the published 0.4.0: see `Unreleased` in the [changelog](packages/streamdeck_flutter/CHANGELOG.md).
+The images on this page are frames from the [example plugin](packages/streamdeck_flutter/example/) running in [`streamdeck_simulator`](packages/streamdeck_simulator/), not from a physical deck. The tile pixels are what the plugin sent. The dark body and the dials are drawn around them, and [`tool/readme_gifs/`](tool/readme_gifs/) rebuilds the images.
 
 ### One widget on a key or a dial
 
@@ -195,10 +195,8 @@ Flutter macOS App (WS Client / Plugin)
 
 ```yaml
 dependencies:
-  streamdeck_flutter: ^0.4.0
+  streamdeck_flutter: ^0.5.0
 ```
-
-This guide follows the API on `main`. The published 0.4.0 still has the older API: see `Unreleased` in the [changelog](packages/streamdeck_flutter/CHANGELOG.md).
 
 ### 2. Create your plugin
 

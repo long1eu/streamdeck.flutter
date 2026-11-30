@@ -1,4 +1,4 @@
-## Unreleased
+## 0.5.0
 
 ### Breaking
 - `runStreamDeckPlugin(args, manifest:, wrap:)` replaces `HeadlessBinding.ensureInitialized()` plus `runHeadless(...)` in `main`. `HeadlessBinding` and `runHeadless` are no longer exported.

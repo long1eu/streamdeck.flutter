@@ -1,4 +1,4 @@
-## Unreleased
+## 0.5.0
 
 ### Breaking
 - Per-action commands move to the new `ActionClient`, from `client.forAction(context)`. `Client` keeps the connection and the plugin-wide commands. This replaces `client.scoped(context)` and every `context` parameter on send methods.
@@ -11,14 +11,10 @@
 - Removed `connectionValue`, `actionsValue` and `devicesValue` (use `.value` on the streams), the port-keyed client cache and the `Client(info, context:)` constructor option.
 
 ### Fixed
+- Decode unknown `DeviceInfo.type` values to `DeviceType.unknown` instead of throwing. The Stream Deck app reports device types this enum predates (e.g. "MCP Actions", type 14), and one such device in the `-info` argument crashed `RegistrationParameters.fromArgs` at plugin startup.
 - `getGlobalSettings`, `getSecrets` and `switchToProfile` sent the action's context from a scoped client. They now always send the plugin UUID.
 - `getSecrets` never completed, because it waited on a per-action stream that plugin-level replies never reach.
 - A connection failure other than `SocketException` left the client stuck in `connecting`, and `connect()` then refused to run again.
-
-## 0.4.1
-
-### Fixed
-- Decode unknown `DeviceData.type` values to `DeviceType.unknown` instead of throwing. The Stream Deck app reports newer device types this enum predates (e.g. "MCP Actions", type 14); previously a single unrecognized device in the registration `-info` crashed `ConnectionInfo.fromArgs` at plugin startup.
 
 ## 0.4.0
 

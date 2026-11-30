@@ -33,7 +33,7 @@ Or add the network client entitlement:
 
 ```yaml
 dependencies:
-  streamdeck_flutter: ^0.4.0
+  streamdeck_flutter: ^0.5.0
 ```
 
 ### 2. Create your plugin
