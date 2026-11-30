@@ -3,7 +3,7 @@ description: >
   Build Elgato Stream Deck plugins with Flutter. Renders UI offscreen, slices
   frames into key-sized tiles, and pushes them via the Stream Deck WebSocket
   protocol.
-version: 0.5.0
+version: 0.5.1
 repository: https://github.com/long1eu/streamdeck.flutter/tree/main/packages/streamdeck_flutter
 issue_tracker: https://github.com/long1eu/streamdeck.flutter/issues
 

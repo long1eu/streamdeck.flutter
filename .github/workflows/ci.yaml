@@ -23,6 +23,7 @@ jobs:
       - run: flutter pub get
       - run: dart pub global activate melos
       - run: melos run analyze --no-select
+      - run: tool/check_package_files.sh
 
   format:
     name: Format

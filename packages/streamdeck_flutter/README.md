@@ -12,6 +12,9 @@ Animated examples, with the code behind them, are in the
 
 ## Requirements
 
+**macOS 12 or later.** A new Flutter app targets macOS 10.15, so raise `MACOSX_DEPLOYMENT_TARGET` to `12.0` in
+`macos/Runner.xcodeproj/project.pbxproj` (or set Minimum Deployments to 12.0 in Xcode), or the build fails.
+
 **macOS App Sandbox must be disabled.** The plugin connects to the Stream Deck app via a local WebSocket, which is
 blocked by the default sandbox. Disable it in your entitlements:
 
