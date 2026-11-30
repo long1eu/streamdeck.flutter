@@ -1,3 +1,8 @@
+## 0.5.1
+
+### Fixed
+- The package now includes its macOS plugin code. 0.4.0 and 0.5.0 left out the `macos/` folder, so an app that depended on them from pub.dev failed to link with `Undefined symbols` for `StreamdeckFlutterPlugin`.
+
 ## 0.5.0
 
 ### Breaking

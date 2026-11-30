@@ -6,7 +6,7 @@ A Dart/Flutter monorepo for building Elgato Stream Deck plugins with Flutter. Re
 
 **Platform:** macOS only. The Flutter plugin runs as a headless macOS app — no other platforms are supported.
 
-**macOS App Sandbox must be disabled** (or the network client entitlement added). The plugin connects to the Stream Deck app via a local WebSocket. See the [streamdeck_flutter README](packages/streamdeck_flutter/README.md#requirements) for details.
+The app must target **macOS 12** or later, and the **macOS App Sandbox must be disabled** (or the network client entitlement added). The plugin connects to the Stream Deck app via a local WebSocket. See the [streamdeck_flutter README](packages/streamdeck_flutter/README.md#requirements) for details.
 
 Target device: **Stream Deck +** (4x2 keys at 120px logical, 4 encoder slots with 200x100px logical touchscreen strips). Tiles are captured at the device's reported pixel ratio (the Stream Deck + reports `1.0`).
 
