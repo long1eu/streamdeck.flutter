@@ -53,8 +53,8 @@ void main() {
         expect(settings.usedToday, 0);
         expect(settings.lastDose, 25);
         expect(settings.display, DisplayMode.remaining);
-        expect(settings.statusUrl, 'https://taper.long1.eu/status');
-        expect(settings.logUrl, 'https://taper.long1.eu/log');
+        expect(settings.statusUrl, 'https://example.com/taper/status');
+        expect(settings.logUrl, 'https://example.com/taper/log');
         expect(settings.maxBackoffSeconds, 60);
         expect(settings.maxDose, 100);
         expect(settings.defaultDose, 25);

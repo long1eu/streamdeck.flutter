@@ -220,7 +220,7 @@ return $default(_that.remaining,_that.usedToday,_that.lastDose,_that.display,_th
 @JsonSerializable()
 
 class _TapperSettings extends TapperSettings {
-  const _TapperSettings({this.remaining = 0, this.usedToday = 0, this.lastDose = 25, this.display = DisplayMode.remaining, this.statusUrl = 'https://taper.long1.eu/status', this.logUrl = 'https://taper.long1.eu/log', this.maxBackoffSeconds = 60, this.maxDose = 100, this.defaultDose = 25, this.confirmThreshold = 80, this.units = 'mg', this.bgColor = '#263238', this.barStartColorRemaining = '#FF00BF', this.barEndColorRemaining = '#FF5722', this.barStartColorUsed = '#FFCC00', this.barEndColorUsed = '#00CCFF', this.doseStartColor = '#42A5F5', this.doseEndColor = '#1565C0'}): super._();
+  const _TapperSettings({this.remaining = 0, this.usedToday = 0, this.lastDose = 25, this.display = DisplayMode.remaining, this.statusUrl = 'https://example.com/taper/status', this.logUrl = 'https://example.com/taper/log', this.maxBackoffSeconds = 60, this.maxDose = 100, this.defaultDose = 25, this.confirmThreshold = 80, this.units = 'mg', this.bgColor = '#263238', this.barStartColorRemaining = '#FF00BF', this.barEndColorRemaining = '#FF5722', this.barStartColorUsed = '#FFCC00', this.barEndColorUsed = '#00CCFF', this.doseStartColor = '#42A5F5', this.doseEndColor = '#1565C0'}): super._();
   factory _TapperSettings.fromJson(Map<String, dynamic> json) => _$TapperSettingsFromJson(json);
 
 @override@JsonKey() final  int remaining;
